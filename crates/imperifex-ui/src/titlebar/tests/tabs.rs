@@ -180,14 +180,16 @@ fn the_menu_floats_with_its_names_and_stays_inside_the_window() {
         .map(|run| run.text.as_str())
         .collect();
     assert_eq!(said, ["Windows PowerShell", "WSL"]);
-    let names = ["a", "b", "c", "d", "e"];
+    // So many tabs that the menu's button is against the window's buttons.
+    let names = ["a name long enough"; 6];
     let wide = Model {
         window: (640, 600),
         menu: model.menu,
         ..with_tabs(&names, 0)
     };
-    for item in menu_items(&wide, &FixedWidth) {
-        assert!(item.x >= 0);
-        assert!(item.x + i32::try_from(item.width).expect("small") <= 640);
-    }
+    let list = drawn(&wide, &Pointer::default());
+    // Its outermost box, border included, ends inside the window.
+    let (outside, _) = list.floating_rects[0];
+    let right = outside.x + i32::try_from(outside.width).expect("small");
+    assert!(outside.x >= 0 && right < 640, "{outside:?}");
 }

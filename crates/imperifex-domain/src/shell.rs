@@ -100,7 +100,13 @@ pub fn tab_title(line: &str, set: Option<&str>, language: Language) -> String {
         let is_path = lower.contains(['\\', '/']) && lower.ends_with(".exe");
         is_path && file_stem(title).eq_ignore_ascii_case(program)
     };
-    match set.filter(|title| !own_path(title)) {
+    // `cmd` keeps its path in front of the command it runs: only the command
+    // says something.
+    let said = set.map(|title| match title.split_once(" - ") {
+        Some((before, after)) if own_path(before) => after.trim(),
+        _ => title,
+    });
+    match said.filter(|title| !title.is_empty() && !own_path(title)) {
         Some(title) => title.to_string(),
         None => tab_name(line, language),
     }
@@ -220,6 +226,10 @@ mod tests {
         let path = r"C:\WINDOWS\SYSTEM32\cmd.exe";
         assert_eq!(title("cmd.exe", Some(path)), "Command Prompt");
         assert_eq!(title("cmd.exe", Some("npm run dev")), "npm run dev");
+        let running = format!("{path} - ping  -n 60 127.0.0.1");
+        assert_eq!(title("cmd.exe", Some(&running)), "ping  -n 60 127.0.0.1");
+        // A dash in a title somebody chose cuts nothing.
+        assert_eq!(title("cmd.exe", Some("api - tests")), "api - tests");
         // Another program's path is a title somebody chose.
         let other = r"C:\tools\vim.exe";
         assert_eq!(title("cmd.exe", Some(other)), other);

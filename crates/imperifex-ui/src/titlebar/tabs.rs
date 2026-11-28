@@ -271,7 +271,10 @@ pub fn menu_items(model: &Model, measure: &dyn TextMeasure) -> Vec<Rect> {
     let margin = Space::Xs.px(scale);
     let width = (longest + Space::M.px(scale) * 2).max(metrics::px(metrics::MENU_WIDTH, scale));
     let tall = metrics::px(metrics::TAB_HEIGHT, scale);
-    let furthest = signed(model.window.0.saturating_sub(width + margin * 2));
+    // Room for the margin around the names, the border, and as much as the
+    // margin again to the window's side.
+    let border = metrics::px(metrics::BORDER, scale).max(1);
+    let furthest = signed(model.window.0.saturating_sub(width + margin * 3 + border));
     let x = more.x.min(furthest).max(0) + signed(margin);
     let top = height(scale) + margin * 2;
     (0..names.len())

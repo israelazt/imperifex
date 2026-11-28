@@ -569,7 +569,7 @@ El plan no traía pasos. Donde no decía nada se sigue lo que hace Windows Termi
 - **Cerrar una pestaña:** con el ratón encima, su icono pasa a ser una equis (el lienzo no trae equis, y así no cambia el ancho); también el botón central y `Ctrl`+`Mayús`+`W`. Cerrar la última cierra Imperifex. Una shell que termina se lleva su pestaña.
 - **Atajos:** `Ctrl`+`Mayús`+`T` abre, `Ctrl`+`Tab` y `Ctrl`+`Mayús`+`Tab` cambian (ya no llegan al programa). `Esc` cierra el menú.
 - **Confirmar:** si de la shell cuelga algún proceso (sin contar la consola), la primera vez la barra de estado dice cuáles se terminarán y hay que repetir; cualquier otra cosa es un no. Al cerrar la ventana (también `Alt`+`F4`), igual, con cuántas pestañas tienen algo. Imperifex no termina procesos: cierra la consola y Windows se lo pide.
-- **Nombre (T-D31):** Windows pone al principio como título la ruta del programa (visto con `powershell` y `cmd`); un título que es la ruta del propio programa no cuenta.
+- **Nombre (T-D31):** Windows pone al principio como título la ruta del programa (visto con `powershell` y `cmd`); un título que es la ruta del propio programa no cuenta; `cmd`, mientras corre algo, pone «ruta - orden», y la pestaña dice la orden.
 - Una pestaña nueva arranca en la carpeta desde la que se abrió Imperifex, como la primera. **Fuera de T3.4 por ahora:** reordenar pestañas, saltar a una por su número, el icono de agente y que cada pestaña recuerde su carpeta o variables.
 - El historial de órdenes se lee al abrir la pestaña: lo ejecutado después en otra no aparece hasta abrir una nueva.
 
@@ -641,6 +641,23 @@ Camino más corto a algo que se vea: T1 → T2. A algo que se use: hasta T3. Si 
 | El diseño y los agentes retrasan una terminal usable | Hito de uso diario antes de T5 y T6 |
 
 ## Hechos medidos
+
+### T3.3 y T3.4 · En la ventana real (2026-11-28, `imperifex window` en release, 1000×640 y 640×640 a 100 %, Windows 10.0.26200.9974, una ejecución por caso; ajustes e historial en un `%APPDATA%` temporal)
+
+| Probado | Visto |
+|---|---|
+| Doble clic en una ruta, arrastre de dos líneas, triple clic | Copian la ruta entera, las dos líneas y la línea, con `Ctrl`+`C`, `Ctrl`+`Mayús`+`C` y el botón derecho |
+| Botón derecho sin selección; clic en un bloque | Pega en el editor; el bloque se elige y sale «Copiar salida» (no se pulsó) |
+| Programa de Node en pantalla completa con `?1000`, `?1002` y `?1006` | Le llegan el clic y el arrastre en SGR, en su celda. Arrastrando con `Mayús` se selecciona y se copia |
+| **ConPTY y las peticiones de ratón** (sonda desechable) | Las entrega **solo si el programa activó antes el modo «raw»**: pedidas antes, se las queda y solo pasa `?1049h`. Los informes que le escribimos llegan en los dos casos |
+| Menú, pestaña de `cmd`, `Ctrl`+`Tab` | Cada pestaña conserva lo escrito en su editor |
+| Cerrar con `ping` corriendo (`Ctrl`+`Mayús`+`W` y `Alt`+`F4`) | La primera vez avisa; la segunda no deja ningún proceso (0 de 12 con la ventana entera) |
+| `Ctrl`+`C` sin selección, con `ping` | Lo interrumpe |
+| Siete pestañas; equis y botón central | Se estrechan por igual y queda franja; las dos formas cierran |
+| WSL, sin instalar | Sale en el menú porque `wsl.exe` está en el `PATH`; al abrirlo, **`wsl.exe` ofrece instalarlo con cualquier tecla** |
+| Rueda tras varios bloques | Llega a la primera línea del historial y vuelve |
+
+Visto y sin arreglar: (a) en pantalla completa no hay margen, y los 8 px del borde de la ventana tapan casi toda la primera columna: arrastrar desde ahí cambia el tamaño; (b) con 640 px y seis pestañas, de los nombres solo queda «…»; (c) una orden que se estaba ejecutando mientras la ventana cambió de tamaño quedó sin su duración ni su ✓ (una vez; sin investigar); (d) a 12 px, algún espacio de un nombre de pestaña casi no se ve (el texto sin kerning de T2.8).
 
 ### T2.11 · La consulta del color de fondo y las medidas (2026-11-27, `imperifex window` en release, 960×600 a 100 %, Windows 10.0.26200, una ejecución cada una)
 
@@ -792,9 +809,9 @@ La abrió un script, esperó 5 s, midió 60 s y la cerró pidiéndoselo (`CloseM
 
 ## Estado
 
-- [ ] **T3.4** (2026-11-28): programada, con `tools/check.ps1` y el `clippy` de Linux de las capas portables en verde. Las pestañas y el cierre, con pruebas del servicio y de la interfaz. Con shells reales y sin ventana (sonda desechable, `powershell` y `cmd`, una ejecución): en reposo no cuelga nada de la shell; con `ping` corriendo se ve `PING`; al soltar la consola, la shell y `ping` terminan en unos 115 ms. **Falta que el autor lo use en la ventana** y confirme las decisiones de «T3.4 · Pestañas y perfiles». Los perfiles `pwsh` y `wsl` siguen sin probar. Dependencias: solo una función más de `windows` (la lista de procesos).
+- [ ] **T3.4** (2026-11-28): programada, con `tools/check.ps1` y el `clippy` de Linux de las capas portables en verde. Las pestañas y el cierre, con pruebas del servicio y de la interfaz. Con shells reales y sin ventana (sonda desechable, `powershell` y `cmd`, una ejecución): en reposo no cuelga nada de la shell; con `ping` corriendo se ve `PING`; al soltar la consola, la shell y `ping` terminan en unos 115 ms. Probadas en la ventana real por Claude el 2026-11-28, con permiso del autor (ver «Hechos medidos»); de ahí salieron dos arreglos: el nombre de una pestaña de `cmd` con una orden corriendo, y el borde del menú en una ventana estrecha. **Falta que el autor las use** y confirme las decisiones de «T3.4 · Pestañas y perfiles». Los perfiles `pwsh` y `wsl` siguen sin probar. Dependencias: solo una función más de `windows` (la lista de procesos).
 - [x] **Espacio entre bloques** (T-D30, 2026-11-28): programado, con `tools/check.ps1` y el `clippy` de Linux de las capas portables en verde. El autor lo probó en su Imperifex: «Funciona y se ve bien», sin detalle por caso. Publicado en `20f6daf`, con la CI en verde. Qué filas caben lo decide `domain::row_gaps`, y de ahí leen el dibujo, el ratón y los bloques.
-- [ ] **T3.3** (2026-11-28): programada, con `tools/check.ps1` y el `clippy` de Linux de las capas portables en verde. Probada solo con pruebas (dominio, ventana con shell falsa y el dibujo de la selección). **Falta probarla en la ventana real**, en una shell y en un programa de pantalla completa que pida el ratón; Claude no movió el ratón del autor. También falta que el autor confirme las decisiones de «T3.3 · Ratón y selección». Piezas: `domain::selection`, `domain::mouse_report` (de ahí sale ahora también la rueda), `app::window::pointing`; `Action::Output` sustituye a `Action::SelectBlock`. Sin dependencias nuevas.
+- [ ] **T3.3** (2026-11-28): programada, con `tools/check.ps1` y el `clippy` de Linux de las capas portables en verde. Probada solo con pruebas (dominio, ventana con shell falsa y el dibujo de la selección). Probada en la ventana real por Claude el 2026-11-28, con permiso del autor (ver «Hechos medidos», T3.3 y T3.4). **Falta probarla con Claude Code.** También falta que el autor confirme las decisiones de «T3.3 · Ratón y selección». Piezas: `domain::selection`, `domain::mouse_report` (de ahí sale ahora también la rueda), `app::window::pointing`; `Action::Output` sustituye a `Action::SelectBlock`. Sin dependencias nuevas.
 - 2026-11-27: **actualización del diseño:** editor de órdenes propio bajo la salida (T-D22), con la salida pegada abajo. Tres imágenes de `design/` cambian (oscuro, claro, inglés). El token nuevo `suggestion` se ajusta a 4,5:1. Las preguntas del editor quedan abiertas (A11 a A14), con su tarea T5.6. **T2 no cambia:** el editor necesita la integración de T5.1.
 - 2026-11-27: **diseño nuevo** (T-D20): siete imágenes en `design/`, del lienzo del autor; `design/screen.png` se borra. Paleta, ANSI y medidas en «Diseño: tema» y «Diseño: medidas»; T-D21 oscurece dos ANSI del tema claro; nuevas decisiones abiertas A8 a A10. T2 gana una tarea: **T2.10** aplica el diseño a lo ya hecho, y la revisión con programas reales pasa a **T2.11**. Lo que T2.8 y T2.9 llevan programado no cambia de pasos: se terminan, se suben y después va T2.10.
 - [ ] **Teclado (parte de T3.1) y `Ctrl`+`C`** (2026-11-27). Programado, con `tools/check.ps1` y el `clippy` de Linux en verde, y probado en la ventana (ver «Hechos medidos»). El autor confirmó en su Imperifex que ahora sí funciona (2026-11-28). Publicado. Teclas con modificadores como las escribe xterm, `F1` a `F12`, `Insert`, `RePág` y `AvPág`; `Alt` antepone `ESC`; `AltGr` solo escribe; `Alt`+`F4` y `Alt`+`Espacio` son de Windows. `Mayús`+`Enter` manda `ESC CR` solo a un programa que pide pegado delimitado (como Claude Code). **De T3.1 falta:** probar `AltGr` y teclas muertas en el PC real.
