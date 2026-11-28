@@ -10,6 +10,10 @@ Para quien programa: hazlas **en este orden, una tarea = un commit** con `tools/
 
 - [x] **S1 · El borde en pantalla completa** (hecha el 2026-11-28; falta que el autor la vea con Claude Code) (fallo (a) de «Hechos medidos», T3.3 y T3.4). En pantalla completa (`Model::full_screen`, `crates/imperifex-ui/src/lib.rs`), la salida no tiene margen, y la franja de 8 px para redimensionar (`metrics::RESIZE_EDGE`, `titlebar::edge`) tapa casi toda la primera columna: arrastrar desde ahí cambia el tamaño en vez de seleccionar. **Hecho cuando:** dentro de la zona de la salida, el ratón es de la salida (seleccionar, o el programa si pidió el ratón) y solo redimensiona en la franja que queda fuera de ella. Si esa franja se queda en 0 px por algún lado, el autor decide si basta con los otros lados: `Bloqueo` y pregunta. Prueba de `ui` con `full_screen: true` para un punto de la primera columna y otro del borde. 🖥 Ver a mano con Claude Code en pantalla completa.
 - [ ] **S2 · La duración perdida al cambiar el tamaño** (fallo (c)). Una orden que corría mientras la ventana cambió de tamaño quedó sin su duración ni su ✓. Se vio una vez. **Primero reprodúcelo con una prueba:** marcas OSC 133 `C` y luego un reajuste de la cuadrícula (`crates/imperifex-domain/src/grid/resize.rs` y `reflow.rs`), y después `133;D;0;1234`. Mira si la marca de bloque de la fila de la orden sobrevive al reajuste y si el `D` encuentra su bloque. Si la prueba no falla, prueba con el repintado que manda ConPTY tras un cambio de tamaño (borra y reescribe la pantalla). **Hecho cuando:** la prueba falla sin el arreglo y pasa con él; si no se logra reproducir, anota en «Estado» qué se probó y **para**.
+  - **Bloqueo (2026-11-28), a la espera del autor.** Reproducido: solo ocurre si la ventana se angosta **con un programa en pantalla completa** (con una orden normal, o sin cambiar de ancho, no). La causa es el repintado de ConPTY (ver «Hechos medidos», S2). **No se subió código:** dos reglas en `grid/marks.rs` y `grid/reflow.rs` hacían pasar pruebas del dominio, pero en la ventana real no cambiaban lo que se ve. Salidas, para que el autor elija:
+    - **(a) Dejarlo anotado** como límite de Windows (recomendada): pasa solo en ese caso, la orden se ejecuta bien y lo siguiente que se limpia la pantalla (`cls`) vuelve a quedar en orden (esto último no se probó).
+    - **(b) Usar la consola de Windows Terminal** (`conpty.dll` y `OpenConsole.exe`, de Microsoft) en vez de la de Windows. Es una dependencia que se reparte con Imperifex, y no está probado que no tenga el mismo fallo: antes haría falta una sonda.
+    - **(c) Reinterpretar el repintado** en Imperifex para volver a colocar el texto y las marcas. Toca cómo se lee todo repintado, y el texto que ConPTY ya perdió no vuelve.
 - [ ] **S3 · Buscar dónde se pierde el historial al cambiar el tamaño** (lo apuntado en «Hechos medidos», T2.9: al encoger y volver a agrandar, queda un hueco abajo). **Solo investigar, sin arreglar:** primero comprueba si se pierden filas de verdad o si solo se dibujan mal. Usa la rueda (ya hay desplazamiento) o una prueba de la ventana con shell falsa que imite el repintado de ConPTY. Anota en «Hechos medidos» qué filas se pierden, en qué paso y por qué, con los números. Si la causa es el repintado de ConPTY, propón el arreglo como `Bloqueo` y espera al autor: tocar cómo se interpreta el repintado afecta a todo. Puede ir en el mismo commit que S2 si la causa es la misma.
 - [ ] **S4 · T3.5, la pantalla de Ajustes.** El plan no trae pasos: **antes de programar**, escribe aquí los pasos (qué se ve, dónde se abre, qué atajo y qué campos de `Settings` usa) siguiendo el lienzo de `design/` y lo que hace Windows Terminal donde el lienzo no dice nada. Márcalos «para que el autor lo confirme», como en T3.3 y T3.4, y **para hasta que confirme**. Hecho cuando: lo que dice la tabla de T3.
 - [ ] **S5 · T3.6, búsqueda en el historial y enlaces.** Igual que S4: primero los pasos y que el autor los confirme; después el programa.
@@ -655,6 +659,21 @@ Camino más corto a algo que se vea: T1 → T2. A algo que se use: hasta T3. Si 
 
 ## Hechos medidos
 
+### S2 · La duración perdida al cambiar el tamaño (2026-11-28, Windows 10.0.26200.9974: sondas desechables con Windows PowerShell integrado y `imperifex window` en release; una ejecución por caso)
+
+| Caso | Visto |
+|---|---|
+| Orden normal (`Start-Sleep 3`) y la consola pasa de 110 a 70 columnas | El bloque conserva orden, duración y resultado |
+| Programa de Node en pantalla completa, sin cambiar de tamaño o solo con menos filas | Lo mismo |
+| El mismo, y la ventana pasa de 1000 a 640 px de ancho | La orden queda sin duración ni ✓ en la ventana. El resultado sí se guarda |
+
+La ventana cambia el tamaño de la consola cuatro veces: a 111×30 al entrar en pantalla completa (sin márgenes, T-D5), a 71×30 al angostarla, a 67×28 al salir, y a 107×28 al ensancharla. Con esa misma secuencia en una sonda:
+
+1. En 71 columnas la orden (80 caracteres) ocupa dos filas. Al salir de la pantalla completa, ConPTY la escribe entera pero **no cuenta la segunda fila**: manda el cursor a `ESC[4;1H`, una fila más arriba.
+2. PowerShell escribe ahí su prompt, **encima del final de la orden**: `e-alt.js` se pierde dentro de ConPTY.
+3. En los repintados siguientes ConPTY entrega la orden y el prompt **seguidos, como una sola línea** (`…\imperifPS C:\…>`), sin marcas OSC 133. Las marcas de Imperifex se quedan en sus filas mientras el texto cambia de fila.
+
+
 ### T3.3 y T3.4 · En la ventana real (2026-11-28, `imperifex window` en release, 1000×640 y 640×640 a 100 %, Windows 10.0.26200.9974, una ejecución por caso; ajustes e historial en un `%APPDATA%` temporal)
 
 | Probado | Visto |
@@ -822,6 +841,7 @@ La abrió un script, esperó 5 s, midió 60 s y la cerró pidiéndoselo (`CloseM
 
 ## Estado
 
+- [ ] **S2** (2026-11-28): reproducida y con causa (repintado de ConPTY); **bloqueada** a la espera del autor (ver «Siguiente»). Sin cambios de código. S3 a S5 sin empezar: van después, en orden.
 - [x] **S1** (2026-11-28, T-D32): con prueba de `ui` y vista en la ventana real con un programa de Node en pantalla completa (1000×640 a 100 %, una ejecución): arrastrar desde la primera columna llega al programa en la columna 1 y la ventana no cambia; un clic en el lado derecho le llega; con `Mayús` se copia desde la primera letra; la esquina de la barra de estado sigue cambiando el tamaño. **Falta que el autor la vea con Claude Code** en pantalla completa.
 - [ ] **T3.4** (2026-11-28): programada, con `tools/check.ps1` y el `clippy` de Linux de las capas portables en verde. Las pestañas y el cierre, con pruebas del servicio y de la interfaz. Con shells reales y sin ventana (sonda desechable, `powershell` y `cmd`, una ejecución): en reposo no cuelga nada de la shell; con `ping` corriendo se ve `PING`; al soltar la consola, la shell y `ping` terminan en unos 115 ms. Probadas en la ventana real por Claude el 2026-11-28, con permiso del autor (ver «Hechos medidos»); de ahí salieron dos arreglos: el nombre de una pestaña de `cmd` con una orden corriendo, y el borde del menú en una ventana estrecha. **Falta que el autor las use** y confirme las decisiones de «T3.4 · Pestañas y perfiles». Los perfiles `pwsh` y `wsl` siguen sin probar. Dependencias: solo una función más de `windows` (la lista de procesos).
 - [x] **Espacio entre bloques** (T-D30, 2026-11-28): programado, con `tools/check.ps1` y el `clippy` de Linux de las capas portables en verde. El autor lo probó en su Imperifex: «Funciona y se ve bien», sin detalle por caso. Publicado en `20f6daf`, con la CI en verde. Qué filas caben lo decide `domain::row_gaps`, y de ahí leen el dibujo, el ratón y los bloques.
