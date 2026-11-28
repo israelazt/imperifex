@@ -35,6 +35,10 @@ impl Core {
 
     /// Writes the clipboard in the editor, or else sends it to the program.
     pub fn paste(&mut self) -> Vec<WindowCommand> {
+        // Nothing is pasted behind the settings screen.
+        if self.page.is_open() {
+            return Vec::new();
+        }
         let unselected = self.pointing.unselect();
         let mut commands = self.paste_clipboard();
         if unselected && commands.is_empty() {

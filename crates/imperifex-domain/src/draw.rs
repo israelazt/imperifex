@@ -38,10 +38,13 @@ pub enum Icon {
     /// A new tab, and the menu of those that can be opened.
     Add,
     More,
+    /// The choice before, and the next one.
+    Back,
+    Forward,
 }
 
 impl Icon {
-    pub const ALL: [Self; 10] = [
+    pub const ALL: [Self; 12] = [
         Self::Minimize,
         Self::Maximize,
         Self::Restore,
@@ -52,6 +55,8 @@ impl Icon {
         Self::Copy,
         Self::Add,
         Self::More,
+        Self::Back,
+        Self::Forward,
     ];
 
     /// The same in Segoe Fluent Icons and in Segoe MDL2 Assets.
@@ -67,6 +72,8 @@ impl Icon {
             Self::Copy => '\u{E8C8}',
             Self::Add => '\u{E710}',
             Self::More => '\u{E70D}',
+            Self::Back => '\u{E76B}',
+            Self::Forward => '\u{E76C}',
         }
     }
 }

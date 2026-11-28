@@ -16,6 +16,8 @@ pub struct Model {
     pub active_tab: usize,
     /// The names of the profiles a new tab can open, while their menu is open.
     pub menu: Option<Vec<String>>,
+    /// The settings screen, while it is open: it takes the output's place.
+    pub settings: Option<SettingsView>,
     pub language: Language,
     pub palette: &'static Palette,
     /// The system's scale: 1.0 is 100 %.
@@ -34,6 +36,23 @@ pub struct Model {
     pub warning: Option<String>,
     /// The blocks with rows in view, from the top down.
     pub blocks: Vec<BlockView>,
+}
+
+/// The settings screen as it is to be drawn.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SettingsView {
+    pub rows: Vec<SettingRow>,
+    /// The row the keys change.
+    pub chosen: usize,
+    /// Why the last change was not saved.
+    pub warning: Option<String>,
+    pub version: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SettingRow {
+    pub label: String,
+    pub value: String,
 }
 
 /// A block of the output as it is to be drawn.
@@ -170,6 +189,13 @@ pub enum Action {
     NewTab(Option<usize>),
     /// Open the menu of profiles, or close it.
     ToggleMenu,
+    OpenSettings,
+    CloseSettings,
+    /// Change the setting of a row: to its next choice, or the one before.
+    ChangeSetting {
+        row: usize,
+        forward: bool,
+    },
 }
 
 /// The shape the mouse takes.

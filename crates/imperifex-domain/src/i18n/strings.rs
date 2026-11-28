@@ -113,6 +113,94 @@ crate::strings! {
         es: "No se pudo abrir la pestaña: {}",
         en: "The tab could not be opened: {}",
     },
+    Settings {
+        es: "Ajustes",
+        en: "Settings",
+    },
+    SettingTheme {
+        es: "Tema",
+        en: "Theme",
+    },
+    SettingLanguage {
+        es: "Idioma",
+        en: "Language",
+    },
+    SettingFont {
+        es: "Fuente de la terminal",
+        en: "Terminal font",
+    },
+    SettingFontSize {
+        es: "Tamaño de letra",
+        en: "Font size",
+    },
+    SettingShell {
+        es: "Shell de las pestañas nuevas",
+        en: "Shell of new tabs",
+    },
+    SettingContrast {
+        es: "Contraste mínimo",
+        en: "Minimum contrast",
+    },
+    SettingIntegration {
+        es: "Integración con la shell",
+        en: "Shell integration",
+    },
+    SettingEditor {
+        es: "Editor de órdenes",
+        en: "Command editor",
+    },
+    LikeTheSystem {
+        es: "Sistema",
+        en: "System",
+    },
+    ThemeDark {
+        es: "Oscuro",
+        en: "Dark",
+    },
+    ThemeLight {
+        es: "Claro",
+        en: "Light",
+    },
+    SpanishName {
+        es: "Español (Latinoamérica)",
+        en: "Español (Latinoamérica)",
+    },
+    EnglishName {
+        es: "English",
+        en: "English",
+    },
+    Points {
+        es: "{} pt",
+        en: "{} pt",
+    },
+    ShellAutomatic {
+        es: "Automática",
+        en: "Automatic",
+    },
+    Yes {
+        es: "Sí",
+        en: "Yes",
+    },
+    No {
+        es: "No",
+        en: "No",
+    },
+    SettingsKeys {
+        es: "↑ ↓ elegir · ← → cambiar · Esc cerrar",
+        en: "↑ ↓ choose · ← → change · Esc close",
+    },
+    SettingsNewTabs {
+        es: "La shell y su integración se aplican a las pestañas nuevas.",
+        en: "The shell and its integration apply to new tabs.",
+    },
+    SettingsNotSaved {
+        es: "No se guardó: {}",
+        en: "It was not saved: {}",
+    },
+    Version {
+        es: "Imperifex {}",
+        en: "Imperifex {}",
+    },
     CopyOutput {
         es: "Copiar salida",
         en: "Copy output",

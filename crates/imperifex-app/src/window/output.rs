@@ -221,6 +221,9 @@ impl Core {
 
     /// The wheel turned `notches`, up when positive, with the mouse at `at`.
     pub fn wheel(&mut self, notches: f32, at: Point) -> Vec<WindowCommand> {
+        if self.page.is_open() {
+            return Vec::new();
+        }
         let Some(cell) = self.output.cell_at(at) else {
             return Vec::new();
         };
@@ -238,7 +241,7 @@ impl Core {
     }
 
     /// Moves the view a screen back in the history, or forward.
-    pub fn page(&mut self, back: bool) -> Vec<WindowCommand> {
+    pub fn page_view(&mut self, back: bool) -> Vec<WindowCommand> {
         let moved = self.output.tab_mut().is_some_and(|tab| tab.page(back));
         redraw_if(moved)
     }
@@ -313,6 +316,10 @@ impl Core {
 
     /// What the renderer draws of the terminal, if there is one.
     pub fn picture<'a>(&'a self, damage: &'a Damage) -> Option<TerminalPicture<'a>> {
+        // The settings screen takes the output's place.
+        if self.page.is_open() {
+            return None;
+        }
         let cell = self.output.place?.cell;
         let Layout {
             area, first, gaps, ..

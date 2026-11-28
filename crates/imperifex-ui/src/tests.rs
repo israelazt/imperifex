@@ -12,6 +12,7 @@ fn model(theme: Theme) -> Model {
         tabs: vec!["PowerShell".into()],
         active_tab: 0,
         menu: None,
+        settings: None,
         language: Language::Spanish,
         palette: palette(theme),
         scale: 1.25,

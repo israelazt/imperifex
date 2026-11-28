@@ -147,6 +147,8 @@ pub enum Shortcut {
     /// `Ctrl`+`Shift`+`T` and `Ctrl`+`Shift`+`W`.
     NewTab,
     CloseTab,
+    /// `Ctrl`+`,`.
+    Settings,
     /// `Ctrl`+`Tab`, and with `Shift` the other way.
     NextTab {
         back: bool,
@@ -162,6 +164,11 @@ pub fn shortcut(event: &KeyEvent, modifiers: ModifiersState) -> Option<Shortcut>
         Key::Named(Named::Insert) if modifiers.control_key() => Some(Shortcut::Copy),
         Key::Named(Named::Tab) if modifiers.control_key() && !modifiers.alt_key() => {
             Some(Shortcut::NextTab { back: shift })
+        }
+        Key::Character(comma)
+            if comma == "," && modifiers.control_key() && !modifiers.alt_key() =>
+        {
+            Some(Shortcut::Settings)
         }
         // With AltGr, which Windows gives as Ctrl and Alt, a letter writes.
         Key::Character(letter) if modifiers.control_key() && !modifiers.alt_key() => {

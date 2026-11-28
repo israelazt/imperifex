@@ -32,6 +32,7 @@ pub mod scrollback;
 pub mod selection;
 pub mod sequence;
 pub mod settings;
+pub mod settings_page;
 pub mod shell;
 pub mod shell_state;
 pub mod space;

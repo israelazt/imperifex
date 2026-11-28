@@ -13,6 +13,7 @@ mod window;
 fn settings() -> (
     imperifex_domain::settings::Settings,
     imperifex_domain::i18n::Language,
+    Option<imperifex_app::settings::SettingsService>,
 ) {
     use imperifex_app::settings::SettingsService;
     use imperifex_domain::i18n::resolve_language;
@@ -31,10 +32,10 @@ fn settings() -> (
         .map(|(service, _)| service.settings().clone())
         .unwrap_or_default();
     let language = resolve_language(settings.language, WindowsLanguage.locale().as_deref());
-    if let Some(notice) = loaded.and_then(|(_, notice)| notice) {
+    if let Some(notice) = loaded.as_ref().and_then(|(_, notice)| notice.as_ref()) {
         imperifex_domain::log_warn!("{}", notice.text(language));
     }
-    (settings, language)
+    (settings, language, loaded.map(|(service, _)| service))
 }
 
 #[cfg(windows)]
@@ -44,7 +45,7 @@ fn main() {
 
     install_stderr_log();
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let (settings, language) = settings();
+    let (settings, language, store) = settings();
     let command = match Command::parse(&args, language) {
         Ok(command) => command,
         Err(error) => {
@@ -53,7 +54,7 @@ fn main() {
         }
     };
     if command == Command::Window {
-        if let Err(error) = window::run(settings, language) {
+        if let Err(error) = window::run(settings, language, store) {
             imperifex_domain::log_error!("{error}");
             std::process::exit(1);
         }

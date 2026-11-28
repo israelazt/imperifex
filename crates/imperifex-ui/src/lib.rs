@@ -10,6 +10,7 @@ mod editor;
 pub mod layout;
 pub mod metrics;
 mod notice;
+pub mod settings;
 pub mod statusbar;
 #[cfg(test)]
 mod testing;
@@ -75,14 +76,13 @@ pub fn frame(model: &Model, pointer: &Pointer, measure: &dyn TextMeasure) -> Fra
     blocks::draw_labels(model, &on_output, measure, &mut draw);
     notice::draw(model, terminal_area, measure, &mut draw);
     statusbar::draw(model, bottom, measure, &mut draw);
+    if let Some(view) = &model.settings {
+        settings::draw(model, view, below, pointer, measure, &mut draw);
+    }
     let output_area = with_editor(model, terminal_area, bottom.y, measure, &mut draw);
     titlebar::draw_help(model, pointer, measure, &mut draw);
     let (action, cursor) = titlebar::input(model, pointer, measure);
-    let action = action
-        .or_else(|| in_editor(model, pointer, bottom.y, measure))
-        .or_else(|| blocks::input(model, pointer, measure))
-        // Whatever nothing else takes: the application knows where the grid is.
-        .or_else(|| pointer.position.map(|_| Action::Output(*pointer)));
+    let action = action.or_else(|| under_the_bar(model, pointer, below, bottom.y, measure));
     Frame {
         draw,
         actions: action.into_iter().collect(),
@@ -90,6 +90,26 @@ pub fn frame(model: &Model, pointer: &Pointer, measure: &dyn TextMeasure) -> Fra
         output_area,
         cursor,
     }
+}
+
+/// What the mouse asks of what is under the title bar, in `below`, whose
+/// status bar starts at `bottom`.
+fn under_the_bar(
+    model: &Model,
+    pointer: &Pointer,
+    below: Rect,
+    bottom: i32,
+    measure: &dyn TextMeasure,
+) -> Option<Action> {
+    let on_settings = || {
+        let view = model.settings.as_ref()?;
+        settings::input(view, below, model.scale, pointer)
+    };
+    on_settings()
+        .or_else(|| in_editor(model, pointer, bottom, measure))
+        .or_else(|| blocks::input(model, pointer, measure))
+        // Whatever nothing else takes: the application knows where the grid is.
+        .or_else(|| pointer.position.map(|_| Action::Output(*pointer)))
 }
 
 /// Draws the editor, when there is one, against `bottom`, and says what of the

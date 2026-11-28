@@ -86,6 +86,13 @@ impl DirectWriteText {
         self.found
     }
 
+    /// Whether a family is installed; one that cannot be asked about is not.
+    pub fn has_family(&self, name: &str) -> bool {
+        face::family(&self.collection, name)
+            .map_err(|error| log_warn!("{name}: {error}"))
+            .is_ok_and(|found| found.is_some())
+    }
+
     /// The cell of the grid for letters of `points` at the window's `scale`.
     pub fn cell(&self, points: f32, scale: f32) -> Result<CellSize, String> {
         let faces = self.faces.borrow();

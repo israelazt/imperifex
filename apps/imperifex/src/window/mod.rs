@@ -10,16 +10,18 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Instant;
 
+use imperifex_app::settings::SettingsService;
 use imperifex_app::window::{Core, WindowCommand};
 use imperifex_domain::i18n::{text, Language, Text};
 use imperifex_domain::mouse::Mouse;
-use imperifex_domain::ports::{Clock, Renderer, Wake};
+use imperifex_domain::ports::{Clock, Renderer, SystemLanguage, Wake};
 use imperifex_domain::settings::Settings;
+use imperifex_domain::settings_page::FONTS;
 use imperifex_domain::view::{Action, Button, Pointer};
 use imperifex_domain::{log_error, log_info, log_warn};
 use imperifex_platform::{
     D3dRenderer, DirectWriteText, DiskFolders, FileCommandHistory, PathPrograms, SystemClock,
-    WindowsAppearance, WindowsClipboard, WindowsProcesses,
+    WindowsAppearance, WindowsClipboard, WindowsLanguage, WindowsProcesses,
 };
 use winit::application::ApplicationHandler;
 use winit::dpi::PhysicalPosition;
@@ -37,7 +39,11 @@ enum Told {
 }
 
 /// Opens the window and stays until it is closed.
-pub fn run(settings: Settings, language: Language) -> Result<(), String> {
+pub fn run(
+    settings: Settings,
+    language: Language,
+    store: Option<SettingsService>,
+) -> Result<(), String> {
     let events = EventLoop::<Told>::with_user_event()
         .build()
         .map_err(|e| format!("no event loop: {e}"))?;
@@ -52,6 +58,12 @@ pub fn run(settings: Settings, language: Language) -> Result<(), String> {
     core.use_folders(Box::new(DiskFolders));
     core.use_programs(Box::new(PathPrograms));
     core.watch_processes(Box::new(WindowsProcesses));
+    let offered = FONTS.iter().filter(|family| letters.has_family(family));
+    let fonts = offered.map(|family| family.to_string()).collect();
+    core.offer(fonts, WindowsLanguage.locale());
+    if let Some(store) = store {
+        core.keep_settings(store);
+    }
     match FileCommandHistory::in_app_data() {
         Ok(history) => core.keep_history(Box::new(history)),
         Err(error) => log_warn!("the commands run will not be remembered: {error}"),
@@ -153,6 +165,10 @@ impl App {
             self.obey_all(event_loop, commands);
             return;
         }
+        if command == WindowCommand::ChangeFont {
+            self.change_font();
+            return;
+        }
         let Some(shown) = &self.shown else { return };
         let window = &shown.window;
         let moved = match command {
@@ -178,13 +194,30 @@ impl App {
                 }
                 Ok(())
             }
-            WindowCommand::Redraw | WindowCommand::OpenTab(_) => {
+            WindowCommand::Redraw | WindowCommand::OpenTab(_) | WindowCommand::ChangeFont => {
                 window.request_redraw();
                 Ok(())
             }
         };
         if let Err(error) = moved {
             log_warn!("the window did not obey {command:?}: {error}");
+        }
+    }
+
+    /// The letters of the family now chosen, and a renderer that draws them. If
+    /// they cannot be had, those there are stay.
+    fn change_font(&mut self) {
+        let letters = match DirectWriteText::new(self.core.font_family()) {
+            Ok(letters) => Rc::new(letters),
+            Err(error) => {
+                log_error!("the font could not be changed: {error}");
+                return;
+            }
+        };
+        self.letters = letters;
+        if let Some(shown) = &mut self.shown {
+            shown.renderer = None;
+            shown.window.request_redraw();
         }
     }
 
@@ -210,7 +243,8 @@ impl App {
         {
             if event.state == ElementState::Pressed {
                 let commands = match translate::shortcut(event, self.modifiers) {
-                    Some(Shortcut::Page { back }) => self.core.page(back),
+                    Some(Shortcut::Page { back }) => self.core.page_view(back),
+                    Some(Shortcut::Settings) => self.core.open_settings(),
                     Some(Shortcut::ToggleEditor) => self.core.toggle_editor(),
                     Some(Shortcut::Paste) => self.core.paste(),
                     Some(Shortcut::Copy) => self.core.copy_selection(),

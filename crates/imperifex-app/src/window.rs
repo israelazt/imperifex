@@ -5,6 +5,7 @@ mod blocks;
 mod clipboard;
 mod output;
 mod pointing;
+mod settings;
 mod tabs;
 mod typing;
 
@@ -36,6 +37,8 @@ pub enum WindowCommand {
     /// Open a tab with the shell of this profile, or the usual one: then
     /// [`Core::new_tab`] is to be asked.
     OpenTab(Option<&'static str>),
+    /// The grid's letters are of another family: [`Core::font_family`].
+    ChangeFont,
 }
 
 pub struct Core {
@@ -57,6 +60,7 @@ pub struct Core {
     chosen_block: Option<u32>,
     pointing: pointing::Pointing,
     strip: tabs::Strip,
+    page: settings::Page,
 }
 
 impl Core {
@@ -74,6 +78,7 @@ impl Core {
             chosen_block: None,
             pointing: pointing::Pointing::default(),
             strip: tabs::Strip::default(),
+            page: settings::Page::default(),
             typing,
             settings,
             appearance,
@@ -104,6 +109,7 @@ impl Core {
             tabs: self.tab_titles(),
             active_tab: self.output.active,
             menu: self.strip.menu(),
+            settings: self.settings_view(),
             language: self.language,
             palette: palette(self.theme),
             scale: self.scale,
@@ -115,9 +121,13 @@ impl Core {
                 .tab()
                 .is_some_and(|tab| tab.terminal().on_alternate_screen()),
             notice: self.notice(),
-            editor: self.editor_view(),
+            editor: self.editor_view().filter(|_| !self.page.is_open()),
             warning: self.warning(),
-            blocks: self.block_views(),
+            blocks: if self.page.is_open() {
+                Vec::new()
+            } else {
+                self.block_views()
+            },
         }
     }
 
@@ -153,9 +163,16 @@ impl Core {
                 self.typing.place_cursor(line, column);
                 return redraw_if(true);
             }
+            // The output is under the settings screen.
+            Action::Output(_) if self.page.is_open() => return Vec::new(),
             Action::Output(pointer) => return self.pointed(pointer),
+            Action::OpenSettings => return self.open_settings(),
+            Action::CloseSettings => return redraw_if(self.page.close()),
+            Action::ChangeSetting { row, forward } => {
+                return self.change_setting(row, forward);
+            }
             Action::SelectTab(index) => {
-                let closed = self.strip.close_menu();
+                let closed = self.strip.close_menu() | self.page.close();
                 return redraw_if(self.switch_to(index) || closed);
             }
             Action::CloseTab(index) => {
@@ -187,7 +204,10 @@ impl Core {
             | Action::SelectTab(_)
             | Action::CloseTab(_)
             | Action::NewTab(_)
-            | Action::ToggleMenu => WindowCommand::Redraw,
+            | Action::ToggleMenu
+            | Action::OpenSettings
+            | Action::CloseSettings
+            | Action::ChangeSetting { .. } => WindowCommand::Redraw,
         }]
     }
 

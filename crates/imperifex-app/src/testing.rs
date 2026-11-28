@@ -49,7 +49,7 @@ impl SystemAppearance for FakeAppearance {
 }
 
 /// A settings file in memory that records what it was asked to write.
-#[derive(Default)]
+#[derive(Default, Clone)]
 pub struct FakeStore {
     /// What `load` answers.
     pub file: Option<String>,

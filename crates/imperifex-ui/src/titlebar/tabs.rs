@@ -2,6 +2,7 @@
 //! profiles: where each is, how it looks and what the mouse asks of it.
 
 use imperifex_domain::draw::{shortened, DrawList, Icon, Rect, Rounded, UiFont};
+use imperifex_domain::i18n::{text, Text};
 use imperifex_domain::ports::TextMeasure;
 use imperifex_domain::space::Space;
 use imperifex_domain::view::{Action, Button as MouseButton, Model, Point, Pointer};
@@ -252,10 +253,17 @@ fn draw_tab(
     }
 }
 
+/// What the open menu lists: the profiles and, after them, the settings.
+fn menu_names(model: &Model) -> Option<Vec<String>> {
+    let mut names = model.menu.clone()?;
+    names.push(text(model.language, Text::Settings).into());
+    Some(names)
+}
+
 /// Where each name of the open menu is: under its button, one over the other,
 /// and pushed in if they would leave the window.
 pub fn menu_items(model: &Model, measure: &dyn TextMeasure) -> Vec<Rect> {
-    let Some(names) = &model.menu else {
+    let Some(names) = menu_names(model) else {
         return Vec::new();
     };
     let Some(more) = places(model, measure).more else {
@@ -290,7 +298,8 @@ pub fn menu_items(model: &Model, measure: &dyn TextMeasure) -> Vec<Rect> {
 /// The open menu, over everything else.
 pub fn draw_menu(model: &Model, pointer: &Pointer, measure: &dyn TextMeasure, into: &mut DrawList) {
     let items = menu_items(model, measure);
-    let (Some(names), Some(first), Some(last)) = (&model.menu, items.first(), items.last()) else {
+    let (Some(names), Some(first), Some(last)) = (menu_names(model), items.first(), items.last())
+    else {
         return;
     };
     let margin = Space::Xs.px(model.scale);
@@ -316,7 +325,7 @@ pub fn draw_menu(model: &Model, pointer: &Pointer, measure: &dyn TextMeasure, in
         color: model.palette.text,
     };
     let line = measure.line_height(letters.font, letters.size);
-    for (item, name) in items.iter().zip(names) {
+    for (item, name) in items.iter().zip(&names) {
         if pointer.position.is_some_and(|at| contains(*item, at)) {
             into.floating_rects.push((*item, model.palette.line));
         }
@@ -335,7 +344,12 @@ pub fn menu_input(model: &Model, pointer: &Pointer, measure: &dyn TextMeasure) -
     let at = pointer.position.filter(|_| pointer.pressed)?;
     let items = menu_items(model, measure);
     if let Some(chosen) = items.iter().position(|&item| contains(item, at)) {
-        return Some(Action::NewTab(Some(chosen)));
+        let settings = chosen + 1 == items.len();
+        return Some(if settings {
+            Action::OpenSettings
+        } else {
+            Action::NewTab(Some(chosen))
+        });
     }
     // The button of the menu closes it when the press on it is let go of.
     let on_its_button = places(model, measure).at(at) == Some(Part::More);

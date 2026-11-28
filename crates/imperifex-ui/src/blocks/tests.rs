@@ -14,6 +14,7 @@ fn model(blocks: Vec<BlockView>) -> Model {
         tabs: Vec::new(),
         active_tab: 0,
         menu: None,
+        settings: None,
         language: Language::Spanish,
         palette: palette(Theme::Dark),
         scale: 1.0,

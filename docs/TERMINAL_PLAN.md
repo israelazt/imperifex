@@ -15,7 +15,7 @@ Para quien programa: hazlas **en este orden, una tarea = un commit** con `tools/
     - **(b) Usar la consola de Windows Terminal** (`conpty.dll` y `OpenConsole.exe`, de Microsoft) en vez de la de Windows. Es una dependencia que se reparte con Imperifex, y no está probado que no tenga el mismo fallo: antes haría falta una sonda.
     - **(c) Reinterpretar el repintado** en Imperifex para volver a colocar el texto y las marcas. Toca cómo se lee todo repintado, y el texto que ConPTY ya perdió no vuelve.
 - [x] **S3 · Buscar dónde se pierde el historial al cambiar el tamaño** (hecha el 2026-11-28; además **se arregló**, T-D33: la causa estaba en nuestro reajuste y no en cómo se lee el repintado, y el autor había delegado las decisiones; falta verlo en la ventana) (lo apuntado en «Hechos medidos», T2.9: al encoger y volver a agrandar, queda un hueco abajo). **Solo investigar, sin arreglar:** primero comprueba si se pierden filas de verdad o si solo se dibujan mal. Usa la rueda (ya hay desplazamiento) o una prueba de la ventana con shell falsa que imite el repintado de ConPTY. Anota en «Hechos medidos» qué filas se pierden, en qué paso y por qué, con los números. Si la causa es el repintado de ConPTY, propón el arreglo como `Bloqueo` y espera al autor: tocar cómo se interpreta el repintado afecta a todo. Puede ir en el mismo commit que S2 si la causa es la misma.
-- [ ] **S4 · T3.5, la pantalla de Ajustes.** El plan no trae pasos: **antes de programar**, escribe aquí los pasos (qué se ve, dónde se abre, qué atajo y qué campos de `Settings` usa) siguiendo el lienzo de `design/` y lo que hace Windows Terminal donde el lienzo no dice nada. Márcalos «para que el autor lo confirme», como en T3.3 y T3.4, y **para hasta que confirme**. Hecho cuando: lo que dice la tabla de T3.
+- [ ] **S4 · T3.5, la pantalla de Ajustes** (programada el 2026-11-28; falta verla en la ventana y que el autor confirme los pasos). El plan no trae pasos: **antes de programar**, escribe aquí los pasos (qué se ve, dónde se abre, qué atajo y qué campos de `Settings` usa) siguiendo el lienzo de `design/` y lo que hace Windows Terminal donde el lienzo no dice nada. Márcalos «para que el autor lo confirme», como en T3.3 y T3.4, y **para hasta que confirme**. Hecho cuando: lo que dice la tabla de T3.
 - [ ] **S5 · T3.6, búsqueda en el historial y enlaces.** Igual que S4: primero los pasos y que el autor los confirme; después el programa.
 
 Pendiente del autor (no lo hace Sonnet; se le recuerda al terminar S1 a S3): usar T3.3 y T3.4, también con Claude Code, y confirmar las decisiones de sus secciones; probar clics, pegar y «Copiar salida»; `AltGr` y teclas muertas (á, ñ, @, `\`); paso 6 de T2.10 y paso 2 de T2.11. Con T3 cerrado viene el **hito de un día de uso** y después T4.
@@ -591,6 +591,16 @@ El plan no traía pasos. Donde no decía nada se sigue lo que hace Windows Termi
 - Una pestaña nueva arranca en la carpeta desde la que se abrió Imperifex, como la primera. **Fuera de T3.4 por ahora:** reordenar pestañas, saltar a una por su número, el icono de agente y que cada pestaña recuerde su carpeta o variables.
 - El historial de órdenes se lee al abrir la pestaña: lo ejecutado después en otra no aparece hasta abrir una nueva.
 
+#### T3.5 · La pantalla de Ajustes (pasos escritos el 2026-11-28, **para que el autor los confirme**)
+El lienzo no la dibuja. Claude escribió los pasos y la programó en la misma sesión porque el autor delegó las decisiones; todo se puede cambiar.
+1. **Cómo se abre:** `Ctrl`+`,` (como Windows Terminal) o «Ajustes», al final del menú `⌄`. Se cierra con `Esc`, la equis o yendo a una pestaña; abrir una pestaña también la cierra.
+2. **Dónde:** ocupa el lugar de la salida (no es una pestaña); las barras se quedan. Mientras está, las teclas, la rueda, pegar y el ratón de la salida no llegan a la shell. La consola no cambia de tamaño.
+3. **Qué se ve:** el título, y una fila por ajuste con su valor entre dos flechas, centrada y de 640 px como mucho; la fila elegida, en `raised`. Debajo, las teclas, el aviso de lo que se aplica a pestañas nuevas y la versión (el «Acerca de» del diseño).
+4. **Filas** (campo de `Settings`): Tema (`theme`: Sistema, Oscuro, Claro); Idioma (`language`: Sistema, Español (Latinoamérica), English); Fuente (`font.family`: las instaladas de una lista de monoespaciadas, y la escrita a mano si hay otra); Tamaño (`font.size`: de punto en punto, 6 a 72); Shell (`shell`: Automática y las instaladas); Contraste mínimo (`adjust_contrast`); Integración (`shell_integration`); Editor de órdenes (`command_editor`).
+5. **Con el teclado:** `↑` `↓` (o `Tab`) eligen fila; `←` `→` (o `Enter`) la cambian. **Con el ratón:** las flechas, o el valor para el siguiente.
+6. **Cuándo se aplica:** todo al instante, menos la shell y su integración (pestañas nuevas). Cada cambio se guarda; si no se puede, se dice en la pantalla y el cambio vale hasta cerrar.
+- **Fuera por ahora:** escribir un valor a mano, listar todas las fuentes del sistema y la pestaña «Agentes» (T6). Los controles son todos iguales (flechas); botones segmentados o interruptores quedan para el repaso visual (T5.5).
+
 **Hito:** el autor trabaja un día completo en Imperifex, incluido Claude Code, y anota lo que falta (A6).
 
 ### T4 · Medir y optimizar
@@ -856,6 +866,7 @@ La abrió un script, esperó 5 s, midió 60 s y la cerró pidiéndoselo (`CloseM
 
 ## Estado
 
+- [ ] **S4 · T3.5** (2026-11-28): programada, con `tools/check.ps1` y el `clippy` de Linux de las capas portables en verde; pruebas del dominio, de la ventana (tema e idioma cambian al instante y se guardan) y de la interfaz. **Falta verla en la ventana** (la pantalla del equipo estaba bloqueada), el cambio de fuente en caliente incluido, y que el autor confirme «T3.5 · La pantalla de Ajustes».
 - [x] **S3** (2026-11-28): causa hallada y arreglada (T-D33), con prueba del dominio que falla sin el arreglo y la sonda con shells reales (ver «Hechos medidos»). **Pendiente: verlo en la ventana** (encoger, agrandar y subir con la rueda); la pantalla estaba bloqueada.
 - [x] **S2** (2026-11-28): reproducida y con causa (repintado de ConPTY); **cerrada como límite conocido** (salida (a), decisión delegada por el autor). Sin cambios de código.
 - [x] **S1** (2026-11-28, T-D32): con prueba de `ui` y vista en la ventana real con un programa de Node en pantalla completa (1000×640 a 100 %, una ejecución): arrastrar desde la primera columna llega al programa en la columna 1 y la ventana no cambia; un clic en el lado derecho le llega; con `Mayús` se copia desde la primera letra; la esquina de la barra de estado sigue cambiando el tamaño. **Falta que el autor la vea con Claude Code** en pantalla completa.

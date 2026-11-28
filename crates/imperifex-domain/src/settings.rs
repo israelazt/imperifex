@@ -12,7 +12,7 @@ use crate::theme::ThemeChoice;
 const VERSION: u32 = 1;
 
 /// The sizes a font can have, in points.
-const FONT_SIZES: std::ops::RangeInclusive<f64> = 6.0..=72.0;
+pub(crate) const FONT_SIZES: std::ops::RangeInclusive<f64> = 6.0..=72.0;
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct FontSettings {

@@ -154,7 +154,11 @@ fn the_buttons_after_the_tabs_open_one_and_the_menu() {
 fn the_open_menu_opens_the_name_pressed_and_any_other_press_closes_it() {
     let model = with_menu();
     let items = menu_items(&model, &FixedWidth);
-    assert_eq!(items.len(), 2);
+    assert_eq!(items.len(), 3, "two profiles and the settings");
+    assert_eq!(
+        press(&model, middle_of(items[2])),
+        Some(Action::OpenSettings)
+    );
     assert!(items[0].y >= 40, "under the bar");
     assert_eq!(
         press(&model, middle_of(items[1])),
@@ -179,7 +183,7 @@ fn the_menu_floats_with_its_names_and_stays_inside_the_window() {
         .iter()
         .map(|run| run.text.as_str())
         .collect();
-    assert_eq!(said, ["Windows PowerShell", "WSL"]);
+    assert_eq!(said, ["Windows PowerShell", "WSL", "Ajustes"]);
     // So many tabs that the menu's button is against the window's buttons.
     let names = ["a name long enough"; 6];
     let wide = Model {

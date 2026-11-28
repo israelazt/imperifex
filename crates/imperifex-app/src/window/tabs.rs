@@ -69,6 +69,11 @@ impl Strip {
         Some(choices.iter().map(|(_, name)| name.clone()).collect())
     }
 
+    /// What says which shells are installed, if something does.
+    pub fn programs(&self) -> Option<&dyn Programs> {
+        self.programs.as_deref()
+    }
+
     /// Closes the menu; `true` if it was open.
     pub fn close_menu(&mut self) -> bool {
         self.menu.take().is_some()
@@ -125,6 +130,7 @@ impl Core {
     /// every new tab opens, and goes to it.
     pub fn new_tab(&mut self, start: &Start<'_>, chosen: Option<&str>) -> Vec<WindowCommand> {
         self.strip.forget();
+        self.page.close();
         if let Err(why) = self.open_tab(start, chosen) {
             self.strip.not_opened = Some(why);
         }

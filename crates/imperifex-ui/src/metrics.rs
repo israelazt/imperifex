@@ -15,6 +15,10 @@ pub const ADD_WIDTH: f32 = 32.0;
 pub const MORE_WIDTH: f32 = 24.0;
 pub const ADD_ICON: f32 = 12.0;
 pub const MENU_WIDTH: f32 = 220.0;
+/// The settings screen: its widest, each row, and the room of a row's value.
+pub const SETTINGS_WIDTH: f32 = 640.0;
+pub const SETTING_HEIGHT: f32 = 44.0;
+pub const SETTING_VALUE: f32 = 220.0;
 pub const STATUS_BAR_HEIGHT: f32 = 28.0;
 pub const BLOCK_RADIUS: f32 = 4.0;
 pub const RESULT_ICON: f32 = 14.0;
@@ -25,6 +29,7 @@ pub const BORDER: f32 = 1.0;
 
 /// The sizes of letters and icons.
 pub const TEXT: f32 = 13.0;
+pub const TITLE_TEXT: f32 = 20.0;
 pub const SECONDARY_TEXT: f32 = 12.0;
 pub const BUTTON_ICON: f32 = 10.0;
 pub const TAB_ICON: f32 = 14.0;

@@ -218,7 +218,7 @@ fn the_wheel_moves_what_is_drawn_and_asks_for_a_frame() {
     assert_eq!(core.wheel(1.0, (100, 100)), [WindowCommand::Redraw]);
     let damage = core.take_damage();
     assert_eq!(core.picture(&damage).expect("a picture").first, -3);
-    assert_eq!(core.page(false), [WindowCommand::Redraw]);
+    assert_eq!(core.page_view(false), [WindowCommand::Redraw]);
     assert_eq!(core.wheel(-1.0, (100, 100)), []);
 }
 
@@ -244,4 +244,5 @@ fn the_wheel_tells_the_program_the_cell_under_the_mouse_or_the_closest() {
 
 mod editor;
 mod pointing;
+mod settings;
 mod tabs;
