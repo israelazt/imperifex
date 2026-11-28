@@ -113,18 +113,18 @@ fn first_line(screen: &Grid) -> i64 {
 }
 
 /// Which line of those kept is the one named `line`, if it is still one.
-fn kept(screen: &Grid, line: i64) -> Option<usize> {
+pub(crate) fn kept(screen: &Grid, line: i64) -> Option<usize> {
     let index = usize::try_from(line.checked_sub(first_line(screen))?).ok()?;
     (index < screen.lines()).then_some(index)
 }
 
-fn named(screen: &Grid, index: usize) -> i64 {
+pub(crate) fn named(screen: &Grid, index: usize) -> i64 {
     first_line(screen).saturating_add(i64::try_from(index).unwrap_or(i64::MAX))
 }
 
 /// The first and the last of the lines that `index` is a part of: what did not
 /// fit in a row goes on in the next.
-fn whole(screen: &Grid, index: usize) -> (usize, usize) {
+pub(crate) fn whole(screen: &Grid, index: usize) -> (usize, usize) {
     let mut first = index;
     while first > 0 && screen.goes_on(first - 1) {
         first -= 1;

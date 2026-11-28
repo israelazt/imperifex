@@ -21,7 +21,7 @@ use imperifex_domain::view::{Action, Button, Pointer};
 use imperifex_domain::{log_error, log_info, log_warn};
 use imperifex_platform::{
     D3dRenderer, DirectWriteText, DiskFolders, FileCommandHistory, PathPrograms, SystemClock,
-    WindowsAppearance, WindowsClipboard, WindowsLanguage, WindowsProcesses,
+    WindowsAppearance, WindowsClipboard, WindowsLanguage, WindowsLinks, WindowsProcesses,
 };
 use winit::application::ApplicationHandler;
 use winit::dpi::PhysicalPosition;
@@ -58,6 +58,7 @@ pub fn run(
     core.use_folders(Box::new(DiskFolders));
     core.use_programs(Box::new(PathPrograms));
     core.watch_processes(Box::new(WindowsProcesses));
+    core.use_links(Box::new(WindowsLinks));
     let offered = FONTS.iter().filter(|family| letters.has_family(family));
     let fonts = offered.map(|family| family.to_string()).collect();
     core.offer(fonts, WindowsLanguage.locale());
@@ -245,6 +246,7 @@ impl App {
                 let commands = match translate::shortcut(event, self.modifiers) {
                     Some(Shortcut::Page { back }) => self.core.page_view(back),
                     Some(Shortcut::Settings) => self.core.open_settings(),
+                    Some(Shortcut::Search) => self.core.toggle_search(),
                     Some(Shortcut::ToggleEditor) => self.core.toggle_editor(),
                     Some(Shortcut::Paste) => self.core.paste(),
                     Some(Shortcut::Copy) => self.core.copy_selection(),
@@ -385,6 +387,11 @@ impl ApplicationHandler<Told> for App {
         if let WindowEvent::ModifiersChanged(modifiers) = &event {
             self.modifiers = modifiers.state();
             self.mouse.hold(translate::keys(self.modifiers));
+        }
+        // `Ctrl` going down or up shows or hides the link under the mouse.
+        if matches!(event, WindowEvent::ModifiersChanged(_)) {
+            let pointer = self.pointer();
+            self.mouse_did(event_loop, pointer);
         }
         self.key_event(event_loop, &event);
         self.wheel_event(event_loop, &event);

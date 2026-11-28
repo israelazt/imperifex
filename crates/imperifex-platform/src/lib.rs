@@ -13,6 +13,8 @@ mod history_file;
 #[cfg(any(windows, test))]
 mod instances;
 mod language;
+#[cfg(windows)]
+mod links;
 mod log_console;
 mod parser;
 mod programs;
@@ -37,6 +39,8 @@ pub use folders::DiskFolders;
 pub use history_file::FileCommandHistory;
 #[cfg(windows)]
 pub use language::WindowsLanguage;
+#[cfg(windows)]
+pub use links::WindowsLinks;
 pub use log_console::install_stderr_log;
 pub use parser::VteParser;
 pub use programs::PathPrograms;

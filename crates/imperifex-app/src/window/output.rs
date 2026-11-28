@@ -162,6 +162,9 @@ impl Core {
             tab.unread = read.more && !read.ended;
             if index == active {
                 self.pointing.check(tab.shell.terminal());
+                if read.redraw {
+                    self.finding.forget_link();
+                }
                 redraw |= read.redraw;
             }
             // Its title is in sight whichever tab is seen.
@@ -325,9 +328,15 @@ impl Core {
             area, first, gaps, ..
         } = self.layout()?;
         let terminal = self.output.tab()?.terminal();
+        // The match of a search is shown as what is selected.
+        let selected = self
+            .finding
+            .shown(terminal)
+            .or_else(|| self.pointing.stretch(terminal));
         Some(TerminalPicture {
             terminal,
-            selected: self.pointing.stretch(terminal),
+            selected,
+            link: self.finding.link(terminal),
             damage,
             first,
             gaps,

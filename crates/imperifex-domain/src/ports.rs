@@ -109,6 +109,11 @@ pub trait Clipboard {
     fn write(&self, text: &str) -> Result<(), String>;
 }
 
+/// Opening web addresses with the program the system has for them.
+pub trait LinkOpener {
+    fn open(&self, address: &str) -> Result<(), String>;
+}
+
 /// What is in a folder.
 pub trait Folders {
     /// The name of each thing in `path`, and whether it is a folder.

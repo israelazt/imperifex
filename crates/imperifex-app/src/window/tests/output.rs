@@ -244,5 +244,6 @@ fn the_wheel_tells_the_program_the_cell_under_the_mouse_or_the_closest() {
 
 mod editor;
 mod pointing;
+mod search;
 mod settings;
 mod tabs;

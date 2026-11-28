@@ -13,6 +13,8 @@ fn model(theme: Theme) -> Model {
         active_tab: 0,
         menu: None,
         settings: None,
+        search: None,
+        on_link: false,
         language: Language::Spanish,
         palette: palette(theme),
         scale: 1.25,

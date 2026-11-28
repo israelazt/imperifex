@@ -38,13 +38,15 @@ pub enum Icon {
     /// A new tab, and the menu of those that can be opened.
     Add,
     More,
+    /// Upwards.
+    Up,
     /// The choice before, and the next one.
     Back,
     Forward,
 }
 
 impl Icon {
-    pub const ALL: [Self; 12] = [
+    pub const ALL: [Self; 13] = [
         Self::Minimize,
         Self::Maximize,
         Self::Restore,
@@ -55,6 +57,7 @@ impl Icon {
         Self::Copy,
         Self::Add,
         Self::More,
+        Self::Up,
         Self::Back,
         Self::Forward,
     ];
@@ -72,6 +75,7 @@ impl Icon {
             Self::Copy => '\u{E8C8}',
             Self::Add => '\u{E710}',
             Self::More => '\u{E70D}',
+            Self::Up => '\u{E70E}',
             Self::Back => '\u{E76B}',
             Self::Forward => '\u{E76C}',
         }

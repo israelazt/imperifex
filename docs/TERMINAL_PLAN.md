@@ -16,7 +16,7 @@ Para quien programa: hazlas **en este orden, una tarea = un commit** con `tools/
     - **(c) Reinterpretar el repintado** en Imperifex para volver a colocar el texto y las marcas. Toca cómo se lee todo repintado, y el texto que ConPTY ya perdió no vuelve.
 - [x] **S3 · Buscar dónde se pierde el historial al cambiar el tamaño** (hecha el 2026-11-28; además **se arregló**, T-D33: la causa estaba en nuestro reajuste y no en cómo se lee el repintado, y el autor había delegado las decisiones; falta verlo en la ventana) (lo apuntado en «Hechos medidos», T2.9: al encoger y volver a agrandar, queda un hueco abajo). **Solo investigar, sin arreglar:** primero comprueba si se pierden filas de verdad o si solo se dibujan mal. Usa la rueda (ya hay desplazamiento) o una prueba de la ventana con shell falsa que imite el repintado de ConPTY. Anota en «Hechos medidos» qué filas se pierden, en qué paso y por qué, con los números. Si la causa es el repintado de ConPTY, propón el arreglo como `Bloqueo` y espera al autor: tocar cómo se interpreta el repintado afecta a todo. Puede ir en el mismo commit que S2 si la causa es la misma.
 - [ ] **S4 · T3.5, la pantalla de Ajustes** (programada el 2026-11-28; falta verla en la ventana y que el autor confirme los pasos). El plan no trae pasos: **antes de programar**, escribe aquí los pasos (qué se ve, dónde se abre, qué atajo y qué campos de `Settings` usa) siguiendo el lienzo de `design/` y lo que hace Windows Terminal donde el lienzo no dice nada. Márcalos «para que el autor lo confirme», como en T3.3 y T3.4, y **para hasta que confirme**. Hecho cuando: lo que dice la tabla de T3.
-- [ ] **S5 · T3.6, búsqueda en el historial y enlaces.** Igual que S4: primero los pasos y que el autor los confirme; después el programa.
+- [ ] **S5 · T3.6, búsqueda en el historial y enlaces** (programada el 2026-11-28; falta verla en la ventana y que el autor confirme los pasos). Igual que S4: primero los pasos y que el autor los confirme; después el programa.
 
 Pendiente del autor (no lo hace Sonnet; se le recuerda al terminar S1 a S3): usar T3.3 y T3.4, también con Claude Code, y confirmar las decisiones de sus secciones; probar clics, pegar y «Copiar salida»; `AltGr` y teclas muertas (á, ñ, @, `\`); paso 6 de T2.10 y paso 2 de T2.11. Con T3 cerrado viene el **hito de un día de uso** y después T4.
 
@@ -601,6 +601,15 @@ El lienzo no la dibuja. Claude escribió los pasos y la programó en la misma se
 6. **Cuándo se aplica:** todo al instante, menos la shell y su integración (pestañas nuevas). Cada cambio se guarda; si no se puede, se dice en la pantalla y el cambio vale hasta cerrar.
 - **Fuera por ahora:** escribir un valor a mano, listar todas las fuentes del sistema y la pestaña «Agentes» (T6). Los controles son todos iguales (flechas); botones segmentados o interruptores quedan para el repaso visual (T5.5).
 
+#### T3.6 · Búsqueda en el historial y enlaces (pasos escritos el 2026-11-28, **para que el autor los confirme**)
+El lienzo no los dibuja. Como en S4, Claude escribió los pasos y los programó en la misma sesión porque el autor delegó las decisiones.
+1. **Abrir:** `Ctrl`+`Mayús`+`F` (como Windows Terminal), y lo mismo la cierra. Un cuadro flota arriba a la derecha de la salida, con lo buscado, «3/17» o «Sin resultados», y los botones anterior (más antigua), siguiente y cerrar.
+2. **Buscar:** en el historial y la pantalla de la pestaña vista, sin distinguir mayúsculas; una línea cortada por no caber se busca entera. Cada tecla busca y va a la coincidencia **más reciente**. `Enter` o `↑`, a una más antigua; `Mayús`+`Enter` o `↓`, a una más reciente; da la vuelta. `Retroceso` borra; pegar escribe la primera línea; `Esc` cierra. Con el cuadro abierto, el teclado no llega a la shell.
+3. **La coincidencia vista** se resalta como una selección (solo esa) y la vista se mueve para enseñarla hacia el centro. Con más de 10.000, se guardan las más recientes. Se vuelve a buscar en cada salto, no con cada salida del programa.
+4. **Enlaces:** con `Ctrl` pulsado, la dirección bajo el ratón se subraya y el puntero es una mano; `Ctrl`+clic la abre en el navegador. **Solo `http://` y `https://`** (nunca archivos ni otros esquemas: lo que escribe un programa no es de fiar), hasta 2048 caracteres, sin el punto ni el paréntesis que cierran la frase; una dirección cortada entre filas es una. Se comprueba otra vez justo antes de pedírselo a Windows. Un programa que pidió el ratón recibe el `Ctrl`+clic.
+- **Fuera por ahora:** resaltar todas las coincidencias a la vez, expresiones regulares, distinguir mayúsculas, y los enlaces que un programa declara con OSC 8.
+- **Medido** (2026-11-28, en release, 10.000 líneas de unos 110 caracteres en 120 columnas, mediana de 7): buscar algo que no está, 13,6 ms; una frase que está en todas, 13,7 ms. Es el coste de cada tecla en el cuadro con el historial lleno.
+
 **Hito:** el autor trabaja un día completo en Imperifex, incluido Claude Code, y anota lo que falta (A6).
 
 ### T4 · Medir y optimizar
@@ -866,6 +875,7 @@ La abrió un script, esperó 5 s, midió 60 s y la cerró pidiéndoselo (`CloseM
 
 ## Estado
 
+- [ ] **S5 · T3.6** (2026-11-28): programada, con `tools/check.ps1` y el `clippy` de Linux de las capas portables en verde; pruebas del dominio, de la ventana y de la interfaz. Abrir un enlace solo se probó con un abridor falso: **no se abrió ningún navegador**. Dependencias: solo `ShellExecuteW`, de `windows`. **Falta verla en la ventana** y que el autor confirme «T3.6».
 - [ ] **S4 · T3.5** (2026-11-28): programada, con `tools/check.ps1` y el `clippy` de Linux de las capas portables en verde; pruebas del dominio, de la ventana (tema e idioma cambian al instante y se guardan) y de la interfaz. **Falta verla en la ventana** (la pantalla del equipo estaba bloqueada), el cambio de fuente en caliente incluido, y que el autor confirme «T3.5 · La pantalla de Ajustes».
 - [x] **S3** (2026-11-28): causa hallada y arreglada (T-D33), con prueba del dominio que falla sin el arreglo y la sonda con shells reales (ver «Hechos medidos»). **Pendiente: verlo en la ventana** (encoger, agrandar y subir con la rueda); la pantalla estaba bloqueada.
 - [x] **S2** (2026-11-28): reproducida y con causa (repintado de ConPTY); **cerrada como límite conocido** (salida (a), decisión delegada por el autor). Sin cambios de código.

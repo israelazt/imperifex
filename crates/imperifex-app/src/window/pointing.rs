@@ -158,6 +158,9 @@ impl Core {
         if self.give_to_program(Button::Left, at, pointer.keys) {
             return redraw_if(self.pointing.unselect());
         }
+        if self.open_link(at, pointer.keys) {
+            return Vec::new();
+        }
         self.start_selecting(at, pointer);
         redraw_if(true)
     }
@@ -284,11 +287,12 @@ impl Core {
                 Vec::new()
             }
             Held::Nothing => {
+                let linked = self.hover_link(at, pointer.keys);
                 let free = pointer.held_from.is_none() && !pointer.keys.shift;
                 if free && self.tracking() == MouseTracking::Moves && self.on_output(at) {
                     self.tell_move(None, at, pointer.keys);
                 }
-                Vec::new()
+                redraw_if(linked)
             }
         }
     }

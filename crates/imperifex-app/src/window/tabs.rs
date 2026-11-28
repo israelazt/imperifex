@@ -152,6 +152,8 @@ impl Core {
         self.pointing = Pointing::default();
         self.chosen_block = None;
         self.pasting.forget();
+        self.finding.close();
+        self.finding.forget_link();
         self.typing.start(shell.line());
         self.strip.opened += 1;
         self.output.tabs.push(Tab {
@@ -186,6 +188,9 @@ impl Core {
         self.swap_aside();
         self.pasting.forget();
         self.strip.forget();
+        // What was being looked for was in the other tab.
+        self.finding.close();
+        self.finding.forget_link();
         self.show_whole_tab();
         true
     }

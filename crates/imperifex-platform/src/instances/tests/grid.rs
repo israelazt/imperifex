@@ -79,6 +79,7 @@ impl Window {
             first: self.first,
             selected: self.selected,
             gaps: self.gaps.clone(),
+            link: None,
         };
         let source = SquareLetters::default();
         let list = DrawList::default();
@@ -385,6 +386,7 @@ fn what_floats_is_drawn_over_the_grid() {
         focused: true,
         selected: None,
         gaps: RowGaps::default(),
+        link: None,
         first: 0,
     };
     let list = DrawList {

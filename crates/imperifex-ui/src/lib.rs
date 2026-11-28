@@ -10,6 +10,7 @@ mod editor;
 pub mod layout;
 pub mod metrics;
 mod notice;
+pub mod search;
 pub mod settings;
 pub mod statusbar;
 #[cfg(test)]
@@ -67,28 +68,69 @@ pub fn frame(model: &Model, pointer: &Pointer, measure: &dyn TextMeasure) -> Fra
     draw.rects.push((window, model.palette.background));
     draw.rects.push((below, model.palette.surface));
     titlebar::draw(model, pointer, measure, &mut draw);
-    blocks::draw_behind(model, below.y, &mut draw);
-    // Under the open menu no block is pointed at: its labels float too.
-    let on_output = match model.menu {
-        Some(_) => Pointer::default(),
-        None => *pointer,
-    };
-    blocks::draw_labels(model, &on_output, measure, &mut draw);
-    notice::draw(model, terminal_area, measure, &mut draw);
+    in_the_output(model, pointer, (below, terminal_area), measure, &mut draw);
     statusbar::draw(model, bottom, measure, &mut draw);
     if let Some(view) = &model.settings {
         settings::draw(model, view, below, pointer, measure, &mut draw);
     }
     let output_area = with_editor(model, terminal_area, bottom.y, measure, &mut draw);
-    titlebar::draw_help(model, pointer, measure, &mut draw);
+    over_all(model, pointer, terminal_area, measure, &mut draw);
     let (action, cursor) = titlebar::input(model, pointer, measure);
-    let action = action.or_else(|| under_the_bar(model, pointer, below, bottom.y, measure));
+    let on_search = || {
+        model.search.as_ref()?;
+        search::input(terminal_area, model.scale, pointer)
+    };
+    let action = action
+        .or_else(on_search)
+        .or_else(|| under_the_bar(model, pointer, below, bottom.y, measure));
     Frame {
         draw,
         actions: action.into_iter().collect(),
         terminal_area,
         output_area,
-        cursor,
+        cursor: over_a_link(model, cursor),
+    }
+}
+
+/// What is drawn where the output goes: the blocks, and what went wrong.
+fn in_the_output(
+    model: &Model,
+    pointer: &Pointer,
+    (below, terminal_area): (Rect, Rect),
+    measure: &dyn TextMeasure,
+    draw: &mut DrawList,
+) {
+    blocks::draw_behind(model, below.y, draw);
+    // Under the open menu no block is pointed at: its labels float too.
+    let on_output = match model.menu {
+        Some(_) => Pointer::default(),
+        None => *pointer,
+    };
+    blocks::draw_labels(model, &on_output, measure, draw);
+    notice::draw(model, terminal_area, measure, draw);
+}
+
+/// What floats over the rest: the search box, and over it the menu and the help
+/// of the title bar.
+fn over_all(
+    model: &Model,
+    pointer: &Pointer,
+    output: Rect,
+    measure: &dyn TextMeasure,
+    draw: &mut DrawList,
+) {
+    if let Some(view) = &model.search {
+        search::draw(model, view, output, pointer, measure, draw);
+    }
+    titlebar::draw_help(model, pointer, measure, draw);
+}
+
+/// On a link the mouse is a hand, unless an edge of the window shapes it.
+fn over_a_link(model: &Model, cursor: CursorIcon) -> CursorIcon {
+    if model.on_link && cursor == CursorIcon::Default {
+        CursorIcon::Hand
+    } else {
+        cursor
     }
 }
 

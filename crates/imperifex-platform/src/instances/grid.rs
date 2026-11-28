@@ -27,6 +27,7 @@ struct MadeFor {
     first: isize,
     selected: Option<Stretch>,
     gaps: RowGaps,
+    link: Option<Stretch>,
     /// Of the atlas, where the glyphs of the rows are.
     atlas: u64,
 }
@@ -204,12 +205,13 @@ fn write_cell(
     result
 }
 
-/// The lines under and through the text of a cell.
+/// The lines under and through the text of a cell; a cell of the link under the
+/// mouse is underlined too.
 fn lines(
     picture: &TerminalPicture<'_>,
     cell: &Cell,
     area: Rect,
-    ink: Rgb,
+    (ink, linked): (Rgb, bool),
     into: &mut Vec<Instance>,
 ) {
     let CellSize {
@@ -226,7 +228,7 @@ fn lines(
         into.push(solid(strip, ink));
     };
     let attributes = cell.style().attributes;
-    if attributes.has(Attributes::UNDERLINE) {
+    if linked || attributes.has(Attributes::UNDERLINE) {
         line(baseline.saturating_add(thick));
     }
     if attributes.has(Attributes::STRIKE) {
@@ -257,6 +259,9 @@ fn make_row(
             picture.palette.selection,
         ));
     }
+    let linked = picture
+        .link
+        .and_then(|stretch| stretch.columns_on(line, columns));
     let mut result = Ok(());
     for column in 0..columns {
         let Some(cell) = cells.get(column) else {
@@ -279,7 +284,8 @@ fn make_row(
         }
         let area = place(picture, row, column, wide);
         result = write_cell(picture, cell, area, ink, letters, &mut into.fronts).and(result);
-        lines(picture, cell, area, ink, &mut into.fronts);
+        let in_link = linked.is_some_and(|(from, to)| (from..to).contains(&column));
+        lines(picture, cell, area, (ink, in_link), &mut into.fronts);
     }
     result
 }
@@ -379,6 +385,7 @@ impl Rows {
             first: picture.first,
             selected: picture.selected,
             gaps: picture.gaps.clone(),
+            link: picture.link,
             atlas: letters.atlas.generation(),
         };
         // From another top row, what each row shows moves with the history,

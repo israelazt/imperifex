@@ -59,6 +59,9 @@ impl Core {
                 return Vec::new();
             }
         };
+        if self.finding.is_open() {
+            return self.paste_in_search(&text);
+        }
         let asked = self.pasting.asked.take();
         let Some(tab) = self.output.tab_mut() else {
             return Vec::new();

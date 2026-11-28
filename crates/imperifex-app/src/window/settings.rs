@@ -65,6 +65,7 @@ impl Core {
         self.strip.forget();
         self.pasting.forget();
         self.pointing.unselect();
+        self.finding.close();
         let programs = self.strip.programs();
         let shells = installed(programs, self.language)
             .into_iter()

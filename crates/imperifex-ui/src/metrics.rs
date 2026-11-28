@@ -15,6 +15,9 @@ pub const ADD_WIDTH: f32 = 32.0;
 pub const MORE_WIDTH: f32 = 24.0;
 pub const ADD_ICON: f32 = 12.0;
 pub const MENU_WIDTH: f32 = 220.0;
+/// The search box.
+pub const SEARCH_WIDTH: f32 = 360.0;
+pub const SEARCH_HEIGHT: f32 = 36.0;
 /// The settings screen: its widest, each row, and the room of a row's value.
 pub const SETTINGS_WIDTH: f32 = 640.0;
 pub const SETTING_HEIGHT: f32 = 44.0;

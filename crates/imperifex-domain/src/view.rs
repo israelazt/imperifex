@@ -18,6 +18,10 @@ pub struct Model {
     pub menu: Option<Vec<String>>,
     /// The settings screen, while it is open: it takes the output's place.
     pub settings: Option<SettingsView>,
+    /// The search box, while it is open.
+    pub search: Option<SearchView>,
+    /// The mouse is on a link that a click would open.
+    pub on_link: bool,
     pub language: Language,
     pub palette: &'static Palette,
     /// The system's scale: 1.0 is 100 %.
@@ -53,6 +57,14 @@ pub struct SettingsView {
 pub struct SettingRow {
     pub label: String,
     pub value: String,
+}
+
+/// The search box as it is to be drawn.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct SearchView {
+    pub query: String,
+    /// Which match is seen, from 1, and how many there are; `None` with none.
+    pub found: Option<(usize, usize)>,
 }
 
 /// A block of the output as it is to be drawn.
@@ -189,6 +201,12 @@ pub enum Action {
     NewTab(Option<usize>),
     /// Open the menu of profiles, or close it.
     ToggleMenu,
+    /// Go to an older match of the search, or a newer one; close its box, or
+    /// only press on it.
+    SearchOlder,
+    SearchNewer,
+    CloseSearch,
+    SearchBox,
     OpenSettings,
     CloseSettings,
     /// Change the setting of a row: to its next choice, or the one before.
@@ -203,5 +221,7 @@ pub enum Action {
 pub enum CursorIcon {
     #[default]
     Default,
+    /// On something a click opens.
+    Hand,
     Resize(Edge),
 }

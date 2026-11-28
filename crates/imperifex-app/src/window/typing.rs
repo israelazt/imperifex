@@ -171,6 +171,9 @@ impl Core {
         if let Some(done) = self.key_on_settings(input) {
             return done;
         }
+        if let Some(done) = self.key_on_search(input) {
+            return done;
+        }
         // `Esc` with the menu of profiles open only closes it.
         if writes && self.strip.close_menu() && input.key == Some(NamedKey::Escape) {
             return redraw_if(true);

@@ -20,6 +20,8 @@ pub struct TerminalPicture<'a> {
     pub first: isize,
     /// What of the text is selected, its lines counted as rows of the screen.
     pub selected: Option<Stretch>,
+    /// The link under the mouse, to be underlined; counted as `selected`.
+    pub link: Option<Stretch>,
     /// The room left between its blocks.
     pub gaps: RowGaps,
     /// Where the grid goes. Its top left cell is at the area's, and only whole

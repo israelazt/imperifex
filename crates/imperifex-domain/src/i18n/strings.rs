@@ -113,6 +113,18 @@ crate::strings! {
         es: "No se pudo abrir la pestaña: {}",
         en: "The tab could not be opened: {}",
     },
+    SearchHint {
+        es: "Buscar",
+        en: "Search",
+    },
+    SearchNone {
+        es: "Sin resultados",
+        en: "No results",
+    },
+    SearchCount {
+        es: "{}/{}",
+        en: "{}/{}",
+    },
     Settings {
         es: "Ajustes",
         en: "Settings",

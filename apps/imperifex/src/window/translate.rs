@@ -149,6 +149,8 @@ pub enum Shortcut {
     CloseTab,
     /// `Ctrl`+`,`.
     Settings,
+    /// `Ctrl`+`Shift`+`F`.
+    Search,
     /// `Ctrl`+`Tab`, and with `Shift` the other way.
     NextTab {
         back: bool,
@@ -188,6 +190,7 @@ pub fn shortcut(event: &KeyEvent, modifiers: ModifiersState) -> Option<Shortcut>
 fn with_shift(letter: &str) -> Option<Shortcut> {
     match letter.to_ascii_lowercase().as_str() {
         "e" => Some(Shortcut::ToggleEditor),
+        "f" => Some(Shortcut::Search),
         "t" => Some(Shortcut::NewTab),
         "w" => Some(Shortcut::CloseTab),
         _ => None,
@@ -219,6 +222,7 @@ pub fn direction(edge: Edge) -> ResizeDirection {
 pub fn cursor(icon: CursorIcon) -> Cursor {
     match icon {
         CursorIcon::Default => Cursor::Default,
+        CursorIcon::Hand => Cursor::Pointer,
         CursorIcon::Resize(edge) => direction(edge).into(),
     }
 }

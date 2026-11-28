@@ -5,6 +5,7 @@ mod blocks;
 mod clipboard;
 mod output;
 mod pointing;
+mod search;
 mod settings;
 mod tabs;
 mod typing;
@@ -61,6 +62,7 @@ pub struct Core {
     pointing: pointing::Pointing,
     strip: tabs::Strip,
     page: settings::Page,
+    finding: search::Finding,
 }
 
 impl Core {
@@ -79,6 +81,7 @@ impl Core {
             pointing: pointing::Pointing::default(),
             strip: tabs::Strip::default(),
             page: settings::Page::default(),
+            finding: search::Finding::default(),
             typing,
             settings,
             appearance,
@@ -110,6 +113,8 @@ impl Core {
             active_tab: self.output.active,
             menu: self.strip.menu(),
             settings: self.settings_view(),
+            search: self.search_view(),
+            on_link: self.is_on_link(),
             language: self.language,
             palette: palette(self.theme),
             scale: self.scale,
@@ -158,57 +163,60 @@ impl Core {
 
     /// What the user asked through the interface, as orders for the window.
     pub fn apply(&mut self, action: Action) -> Vec<WindowCommand> {
-        match action {
-            Action::PlaceCursor { line, column } => {
-                self.typing.place_cursor(line, column);
-                return redraw_if(true);
-            }
-            // The output is under the settings screen.
-            Action::Output(_) if self.page.is_open() => return Vec::new(),
-            Action::Output(pointer) => return self.pointed(pointer),
-            Action::OpenSettings => return self.open_settings(),
-            Action::CloseSettings => return redraw_if(self.page.close()),
-            Action::ChangeSetting { row, forward } => {
-                return self.change_setting(row, forward);
-            }
-            Action::SelectTab(index) => {
-                let closed = self.strip.close_menu() | self.page.close();
-                return redraw_if(self.switch_to(index) || closed);
-            }
-            Action::CloseTab(index) => {
-                self.strip.close_menu();
-                return self.close_tab(index);
-            }
-            Action::NewTab(choice) => return self.asked_for_tab(choice),
-            Action::ToggleMenu => {
-                self.toggle_menu();
-                return redraw_if(true);
-            }
-            Action::Close => return self.quit(),
-            Action::CopyBlock(id) => {
-                self.copy_block(id);
-                return Vec::new();
-            }
-            _ => {}
+        match self.of_the_real_window(action) {
+            Some(command) => vec![command],
+            None => self.of_the_core(action),
         }
-        vec![match action {
+    }
+
+    /// What of the interface only the real window can do.
+    fn of_the_real_window(&self, action: Action) -> Option<WindowCommand> {
+        Some(match action {
             Action::Minimize => WindowCommand::Minimize,
             Action::ToggleMaximize => WindowCommand::SetMaximized(!self.maximized),
             Action::Drag => WindowCommand::Drag,
             Action::Resize(edge) => WindowCommand::Resize(edge),
             Action::SystemMenu => WindowCommand::ShowSystemMenu,
-            Action::Close
-            | Action::PlaceCursor { .. }
-            | Action::Output(_)
-            | Action::CopyBlock(_)
-            | Action::SelectTab(_)
-            | Action::CloseTab(_)
-            | Action::NewTab(_)
-            | Action::ToggleMenu
-            | Action::OpenSettings
-            | Action::CloseSettings
-            | Action::ChangeSetting { .. } => WindowCommand::Redraw,
-        }]
+            _ => return None,
+        })
+    }
+
+    fn of_the_core(&mut self, action: Action) -> Vec<WindowCommand> {
+        match action {
+            Action::PlaceCursor { line, column } => {
+                self.typing.place_cursor(line, column);
+                redraw_if(true)
+            }
+            // The output is under the settings screen.
+            Action::Output(pointer) if !self.page.is_open() => self.pointed(pointer),
+            Action::CopyBlock(id) => {
+                self.copy_block(id);
+                Vec::new()
+            }
+            Action::SearchOlder => self.go_to_match(search::Toward::Older),
+            Action::SearchNewer => self.go_to_match(search::Toward::Newer),
+            Action::CloseSearch => redraw_if(self.finding.close()),
+            Action::OpenSettings => self.open_settings(),
+            Action::CloseSettings => redraw_if(self.page.close()),
+            Action::ChangeSetting { row, forward } => self.change_setting(row, forward),
+            Action::SelectTab(index) => {
+                let closed = self.strip.close_menu() | self.page.close();
+                redraw_if(self.switch_to(index) || closed)
+            }
+            Action::CloseTab(index) => {
+                self.strip.close_menu();
+                self.close_tab(index)
+            }
+            Action::NewTab(choice) => self.asked_for_tab(choice),
+            Action::ToggleMenu => {
+                self.toggle_menu();
+                redraw_if(true)
+            }
+            Action::Close => self.quit(),
+            // A press on the search box stays there; the rest are the real
+            // window's, or the output under the settings screen.
+            _ => Vec::new(),
+        }
     }
 
     pub fn system_theme_changed(&mut self) -> Vec<WindowCommand> {

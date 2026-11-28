@@ -13,6 +13,8 @@ fn model(scale: f32, maximized: bool) -> Model {
         active_tab: 0,
         menu: None,
         settings: None,
+        search: None,
+        on_link: false,
         language: Language::Spanish,
         palette: palette(Theme::Dark),
         scale,

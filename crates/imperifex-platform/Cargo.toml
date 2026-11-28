@@ -36,6 +36,9 @@ windows = { workspace = true, features = [
     "Win32_System_ProcessStatus",
     "Win32_System_Registry",
     "Win32_System_Threading",
+    # Opening a web address with the browser (T3.6).
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
 ] }
 # Named by `#[implement]`, for the font fallback of DirectWrite.
 windows-core.workspace = true

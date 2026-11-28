@@ -59,7 +59,7 @@ impl Core {
         Some((top, area.y.saturating_add(tall)))
     }
 
-    pub(super) fn on_output(&self, (x, y): Point) -> bool {
+    pub(in crate::window) fn on_output(&self, (x, y): Point) -> bool {
         let Some(Layout { area, .. }) = self.layout() else {
             return false;
         };
@@ -71,7 +71,7 @@ impl Core {
                 .is_some_and(|(top, bottom)| (top..bottom).contains(&y))
     }
 
-    pub(super) fn spot(&self, at: Point) -> Option<Spot> {
+    pub(in crate::window) fn spot(&self, at: Point) -> Option<Spot> {
         let found = self.on_grid(at)?;
         let added = self.output.tab()?.terminal().screen().history_added();
         let added = i64::try_from(added).unwrap_or(i64::MAX);
