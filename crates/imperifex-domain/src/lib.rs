@@ -24,6 +24,7 @@ pub mod mouse_report;
 pub mod paste;
 pub mod picture;
 pub mod ports;
+pub mod processes;
 pub mod prompt_icon;
 pub mod resize_wait;
 pub mod row_gaps;

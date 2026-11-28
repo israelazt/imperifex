@@ -66,6 +66,8 @@ pub struct Terminal {
     pub blocks: Blocks,
     /// The folder it says it is in (OSC 9;9).
     pub folder: Option<String>,
+    /// What its program asked to be called (OSC 0 and 2).
+    pub title: Option<String>,
     history_limit: usize,
 }
 
@@ -82,6 +84,7 @@ impl Terminal {
             modes: Modes::default(),
             shell: ShellState::default(),
             folder: None,
+            title: None,
             blocks: Blocks::default(),
             history_limit: lines,
         }

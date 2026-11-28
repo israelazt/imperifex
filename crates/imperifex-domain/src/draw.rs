@@ -35,10 +35,13 @@ pub enum Icon {
     Check,
     Cross,
     Copy,
+    /// A new tab, and the menu of those that can be opened.
+    Add,
+    More,
 }
 
 impl Icon {
-    pub const ALL: [Self; 8] = [
+    pub const ALL: [Self; 10] = [
         Self::Minimize,
         Self::Maximize,
         Self::Restore,
@@ -47,6 +50,8 @@ impl Icon {
         Self::Check,
         Self::Cross,
         Self::Copy,
+        Self::Add,
+        Self::More,
     ];
 
     /// The same in Segoe Fluent Icons and in Segoe MDL2 Assets.
@@ -60,8 +65,23 @@ impl Icon {
             Self::Check => '\u{E73E}',
             Self::Cross => '\u{E711}',
             Self::Copy => '\u{E8C8}',
+            Self::Add => '\u{E710}',
+            Self::More => '\u{E70D}',
         }
     }
+}
+
+/// As much of `text` as `fits`, ending in `…` if it was cut; nothing if not
+/// even that does.
+pub fn shortened(text: &str, fits: &dyn Fn(&str) -> bool) -> String {
+    if fits(text) {
+        return text.into();
+    }
+    text.char_indices()
+        .rev()
+        .map(|(end, _)| format!("{}…", text[..end].trim_end()))
+        .find(|cut| fits(cut))
+        .unwrap_or_default()
 }
 
 /// One line of text, from its top left corner.
@@ -95,4 +115,19 @@ pub struct DrawList {
     pub texts: Vec<TextRun>,
     pub floating_rects: Vec<(Rect, Rgb)>,
     pub floating_texts: Vec<TextRun>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_long_text_is_cut_to_what_fits_with_an_ellipsis() {
+        let in_five = |text: &str| text.chars().count() <= 5;
+        assert_eq!(shortened("corto", &in_five), "corto");
+        assert_eq!(shortened("ñandú grande", &in_five), "ñand…");
+        // No space is left before the ellipsis.
+        assert_eq!(shortened("uno dos", &in_five), "uno…");
+        assert_eq!(shortened("largo texto", &|_| false), "");
+    }
 }

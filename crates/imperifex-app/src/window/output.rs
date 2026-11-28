@@ -15,8 +15,9 @@ use imperifex_domain::space::Space;
 use imperifex_domain::theme::palette;
 use imperifex_domain::view::Point;
 
+use super::tabs::Tab;
 use super::{redraw_if, Core, WindowCommand};
-use crate::shell_tab::{Opening, ShellTab};
+use crate::shell_tab::ShellTab;
 
 /// What opening the window's shell needs from the program.
 pub struct Start<'a> {
@@ -25,15 +26,6 @@ pub struct Start<'a> {
     /// Called when there is something to read: then [`Core::read_output`] is
     /// to be asked.
     pub wake: Wake,
-}
-
-#[derive(Default)]
-enum Shell {
-    #[default]
-    NotOpened,
-    Open(Box<ShellTab>),
-    /// No shell started; why the last one did not.
-    Failed(String),
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -59,37 +51,33 @@ pub(super) struct Layout {
 
 #[derive(Default)]
 pub(super) struct Output {
-    shell: Shell,
+    /// From the left.
+    pub tabs: Vec<Tab>,
+    /// Which one is seen.
+    pub active: usize,
+    /// The first shell was asked for.
+    pub tried: bool,
+    /// Why no shell started, while there is no tab.
+    pub failure: Option<String>,
     /// Where the grid goes and the size of its cells, as last drawn.
     place: Option<Place>,
     /// Output asked for a frame that is not on the window yet. Until it is, no
-    /// more is read: a program that does not stop writing would leave the
-    /// window no turn to draw.
-    awaiting_frame: bool,
-    /// There may be output left to read.
-    unread: bool,
+    /// more of the tab seen is read: a program that does not stop writing would
+    /// leave the window no turn to draw.
+    pub awaiting_frame: bool,
 }
 
 impl Output {
     pub fn tab(&self) -> Option<&ShellTab> {
-        match &self.shell {
-            Shell::Open(tab) => Some(tab),
-            _ => None,
-        }
+        self.tabs.get(self.active).map(|tab| &tab.shell)
     }
 
     pub(super) fn tab_mut(&mut self) -> Option<&mut ShellTab> {
-        match &mut self.shell {
-            Shell::Open(tab) => Some(tab),
-            _ => None,
-        }
+        self.tabs.get_mut(self.active).map(|tab| &mut tab.shell)
     }
 
     pub fn failure(&self) -> Option<&str> {
-        match &self.shell {
-            Shell::Failed(why) => Some(why),
-            _ => None,
-        }
+        self.failure.as_deref()
     }
 
     pub fn was_shown(&mut self) {
@@ -124,7 +112,7 @@ impl Output {
     }
 
     /// Columns and rows that fit where the grid goes.
-    fn size(&self) -> Option<(u16, u16)> {
+    pub fn size(&self) -> Option<(u16, u16)> {
         let Place { full, cell, .. } = self.place?;
         Some(cell.fit(full.width, full.height))
     }
@@ -140,37 +128,11 @@ impl Core {
     /// with cells of `cell`.
     pub fn fit(&mut self, full: Rect, seen: Rect, cell: CellSize, now: Duration) {
         self.output.place = Some(Place { full, seen, cell });
-        let size = self.output.size();
-        if let (Some(size), Some(tab)) = (size, self.output.tab_mut()) {
-            tab.room_for(size, now);
-        }
-    }
-
-    /// Opens the shell with the size that fits. Only the first call after
-    /// [`Core::fit`] tries. `true` if there is something new to show.
-    pub fn open_shell(&mut self, start: &Start<'_>) -> bool {
-        let Some(size) = self.output.size() else {
-            return false;
-        };
-        if !matches!(self.output.shell, Shell::NotOpened) {
-            return false;
-        }
-        let opened = ShellTab::open(&Opening {
-            launcher: start.launcher,
-            new_parser: start.new_parser,
-            chosen: self.settings.shell.as_deref(),
-            size,
-            wake: start.wake.clone(),
-            integrate: self.settings.shell_integration,
-        });
-        self.output.shell = match opened {
-            Ok(tab) => {
-                self.typing.start(tab.line());
-                Shell::Open(Box::new(tab))
+        if let Some(size) = self.output.size() {
+            for tab in &mut self.output.tabs {
+                tab.shell.room_for(size, now);
             }
-            Err(why) => Shell::Failed(why),
-        };
-        true
+        }
     }
 
     /// With nothing seen, as when minimized, no frame is waited for.
@@ -182,25 +144,43 @@ impl Core {
         self.output.awaiting_frame && self.is_visible()
     }
 
-    /// Reads what the shell wrote, unless a frame is still to be drawn: then it
-    /// stays for later, and [`Core::has_unread`] says so after the frame. A
-    /// shell that ends closes the window.
+    /// Reads what the shells wrote; of the one seen, not while a frame is
+    /// still to be drawn: then it stays for later, and [`Core::has_unread`]
+    /// says so after the frame. A shell that ends takes its tab with it, and
+    /// the last one the window.
     pub fn read_output(&mut self, clock: &dyn Clock) -> Vec<WindowCommand> {
-        if self.must_wait_for_the_frame() {
-            self.output.unread = true;
-            return Vec::new();
+        let waiting = self.must_wait_for_the_frame();
+        let active = self.output.active;
+        let mut redraw = false;
+        let mut ended = Vec::new();
+        for (index, tab) in self.output.tabs.iter_mut().enumerate() {
+            if index == active && waiting {
+                tab.unread = true;
+                continue;
+            }
+            let read = tab.shell.read(clock);
+            tab.unread = read.more && !read.ended;
+            if index == active {
+                self.pointing.check(tab.shell.terminal());
+                redraw |= read.redraw;
+            }
+            // Its title is in sight whichever tab is seen.
+            redraw |= read.renamed;
+            if read.ended {
+                ended.push(tab.id);
+            }
         }
-        let Some(tab) = self.output.tab_mut() else {
-            return Vec::new();
-        };
-        let read = tab.read(clock);
-        self.pointing.check(tab.terminal());
-        self.output.unread = read.more;
-        if read.ended {
-            self.output.unread = false;
-            return vec![WindowCommand::Close];
+        for id in ended {
+            let index = self.output.tabs.iter().position(|tab| tab.id == id);
+            if let Some(index) = index {
+                self.remove_tab(index);
+                redraw = true;
+            }
+            if self.output.tabs.is_empty() {
+                return vec![WindowCommand::Close];
+            }
         }
-        if !read.redraw {
+        if !redraw {
             return Vec::new();
         }
         self.output.awaiting_frame = true;
@@ -208,9 +188,11 @@ impl Core {
     }
 
     /// Whether [`Core::read_output`] is to be asked again without waiting for
-    /// the shell.
+    /// the shells.
     pub fn has_unread(&self) -> bool {
-        self.output.unread && !self.must_wait_for_the_frame()
+        let waiting = self.must_wait_for_the_frame();
+        let mut tabs = self.output.tabs.iter().enumerate();
+        tabs.any(|(index, tab)| tab.unread && !(waiting && index == self.output.active))
     }
 
     /// The frame could not be drawn: the output is not held back for it.
@@ -218,12 +200,13 @@ impl Core {
         self.output.awaiting_frame = false;
     }
 
-    /// Gives the shell its new size once it has stayed the same long enough.
+    /// Gives the shells their new size once it has stayed the same long
+    /// enough.
     pub fn settle_size(&mut self, now: Duration) -> Vec<WindowCommand> {
-        let changed = self
-            .output
-            .tab_mut()
-            .is_some_and(|tab| tab.resize_if_settled(now));
+        let mut changed = false;
+        for tab in &mut self.output.tabs {
+            changed |= tab.shell.resize_if_settled(now);
+        }
         if let (true, Some(tab)) = (changed, self.output.tab()) {
             self.pointing.check(tab.terminal());
         }
@@ -232,7 +215,8 @@ impl Core {
 
     /// How long from `now` until [`Core::settle_size`] has work.
     pub fn settles_in(&self, now: Duration) -> Option<Duration> {
-        self.output.tab()?.resize_in(now)
+        let tabs = self.output.tabs.iter();
+        tabs.filter_map(|tab| tab.shell.resize_in(now)).min()
     }
 
     /// The wheel turned `notches`, up when positive, with the mouse at `at`.

@@ -29,6 +29,8 @@ windows = { workspace = true, features = [
     "Win32_System_Console",
     # The clipboard, to paste and to copy.
     "Win32_System_DataExchange",
+    # Which programs hang from a shell, before closing its tab.
+    "Win32_System_Diagnostics_ToolHelp",
     "Win32_System_Memory",
     "Win32_System_Pipes",
     "Win32_System_ProcessStatus",

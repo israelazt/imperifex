@@ -9,6 +9,7 @@ use imperifex_domain::view::{Action, CursorIcon, Edge, Model, Point, Pointer};
 use crate::metrics;
 
 mod labels;
+pub mod tabs;
 
 pub fn height(scale: f32) -> u32 {
     metrics::px(metrics::TITLE_BAR_HEIGHT, scale)
@@ -100,8 +101,12 @@ fn contains(area: Rect, at: Point) -> bool {
     inside(at.0, area.x, area.width) && inside(at.1, area.y, area.height)
 }
 
-/// What the mouse asks of the window, and the shape it takes.
-pub fn input(model: &Model, pointer: &Pointer) -> (Option<Action>, CursorIcon) {
+/// What the mouse asks of the window and its tabs, and the shape it takes.
+pub fn input(
+    model: &Model,
+    pointer: &Pointer,
+    measure: &dyn TextMeasure,
+) -> (Option<Action>, CursorIcon) {
     let Some(at) = pointer.position else {
         return (None, CursorIcon::Default);
     };
@@ -110,6 +115,16 @@ pub fn input(model: &Model, pointer: &Pointer) -> (Option<Action>, CursorIcon) {
         Zone::Edge(edge) => CursorIcon::Resize(edge),
         _ => CursorIcon::Default,
     };
+    if let Zone::Edge(_) = zone {
+        return (action(model, pointer, zone), cursor);
+    }
+    if let Some(asked) = tabs::menu_input(model, pointer, measure) {
+        return (Some(asked), cursor);
+    }
+    let places = tabs::places(model, measure);
+    if let Some(part) = places.at(at).filter(|_| !pointer.right_click) {
+        return (tabs::action(part, &places, pointer), cursor);
+    }
     (action(model, pointer, zone), cursor)
 }
 
@@ -130,7 +145,7 @@ fn action(model: &Model, pointer: &Pointer, zone: Zone) -> Option<Action> {
     }
 }
 
-/// The strip, its tab and its buttons, the one under the mouse lit.
+/// The strip, its tabs and its buttons, the one under the mouse lit.
 pub fn draw(model: &Model, pointer: &Pointer, measure: &dyn TextMeasure, into: &mut DrawList) {
     let strip = Rect {
         x: 0,
@@ -139,12 +154,7 @@ pub fn draw(model: &Model, pointer: &Pointer, measure: &dyn TextMeasure, into: &
         height: height(model.scale),
     };
     into.rects.push((strip, model.palette.background));
-    let name = if model.focused {
-        model.palette.text
-    } else {
-        model.palette.muted
-    };
-    labels::tab(model, name, measure, into);
+    tabs::draw(model, pointer, measure, into);
     let hovered = hovered(model, pointer);
     for button in Button::ALL {
         let area = button_area(button, model.window.0, model.scale);
@@ -157,9 +167,10 @@ pub fn draw(model: &Model, pointer: &Pointer, measure: &dyn TextMeasure, into: &
     }
 }
 
-/// The help of the button the mouse rests on. It goes over everything else, so
-/// it is drawn last.
+/// The menu of profiles and the help of the button the mouse rests on. They go
+/// over everything else, so they are drawn last.
 pub fn draw_help(model: &Model, pointer: &Pointer, measure: &dyn TextMeasure, into: &mut DrawList) {
+    tabs::draw_menu(model, pointer, measure, into);
     if let Some(button) = hovered(model, pointer).filter(|_| pointer.rested) {
         labels::help(button, model, measure, into);
     }

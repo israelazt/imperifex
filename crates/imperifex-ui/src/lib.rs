@@ -67,12 +67,17 @@ pub fn frame(model: &Model, pointer: &Pointer, measure: &dyn TextMeasure) -> Fra
     draw.rects.push((below, model.palette.surface));
     titlebar::draw(model, pointer, measure, &mut draw);
     blocks::draw_behind(model, below.y, &mut draw);
-    blocks::draw_labels(model, pointer, measure, &mut draw);
+    // Under the open menu no block is pointed at: its labels float too.
+    let on_output = match model.menu {
+        Some(_) => Pointer::default(),
+        None => *pointer,
+    };
+    blocks::draw_labels(model, &on_output, measure, &mut draw);
     notice::draw(model, terminal_area, measure, &mut draw);
     statusbar::draw(model, bottom, measure, &mut draw);
     let output_area = with_editor(model, terminal_area, bottom.y, measure, &mut draw);
     titlebar::draw_help(model, pointer, measure, &mut draw);
-    let (action, cursor) = titlebar::input(model, pointer);
+    let (action, cursor) = titlebar::input(model, pointer, measure);
     let action = action
         .or_else(|| in_editor(model, pointer, bottom.y, measure))
         .or_else(|| blocks::input(model, pointer, measure))

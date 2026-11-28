@@ -32,15 +32,20 @@ impl App {
             }
             Err(error) => log_error!("the grid could not be measured: {error}"),
         }
-        let start = Start {
-            launcher: &ConPtyLauncher,
-            new_parser: &|| Box::new(VteParser::new()),
-            wake: self.output_arrived.clone(),
-        };
+        let start = self.starting();
         self.core.open_shell(&start);
         // Again: a shell just opened changes what is shown, and the blocks go
         // where the grid now goes.
         self.frame(&self.pointer())
+    }
+
+    /// What opening a shell takes.
+    pub(super) fn starting(&self) -> Start<'static> {
+        Start {
+            launcher: &ConPtyLauncher,
+            new_parser: &|| Box::new(VteParser::new()),
+            wake: self.output_arrived.clone(),
+        }
     }
 
     /// Draws what there is now and shows it.

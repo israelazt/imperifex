@@ -135,13 +135,22 @@ pub fn key(event: &KeyEvent, modifiers: ModifiersState) -> KeyInput {
 /// The keys that are for the window and not for what is written.
 pub enum Shortcut {
     /// `Shift` with `Page Up` or `Page Down`: look back, or forward.
-    Page { back: bool },
+    Page {
+        back: bool,
+    },
     /// `Ctrl`+`Shift`+`E` (T-D25).
     ToggleEditor,
     /// `Ctrl`+`V`, with Shift or not, and `Shift`+`Insert`.
     Paste,
     /// `Ctrl`+`Shift`+`C` and `Ctrl`+`Insert`. `Ctrl`+`C` alone is a key.
     Copy,
+    /// `Ctrl`+`Shift`+`T` and `Ctrl`+`Shift`+`W`.
+    NewTab,
+    CloseTab,
+    /// `Ctrl`+`Tab`, and with `Shift` the other way.
+    NextTab {
+        back: bool,
+    },
 }
 
 pub fn shortcut(event: &KeyEvent, modifiers: ModifiersState) -> Option<Shortcut> {
@@ -151,6 +160,9 @@ pub fn shortcut(event: &KeyEvent, modifiers: ModifiersState) -> Option<Shortcut>
         Key::Named(Named::PageDown) if shift => Some(Shortcut::Page { back: false }),
         Key::Named(Named::Insert) if shift => Some(Shortcut::Paste),
         Key::Named(Named::Insert) if modifiers.control_key() => Some(Shortcut::Copy),
+        Key::Named(Named::Tab) if modifiers.control_key() && !modifiers.alt_key() => {
+            Some(Shortcut::NextTab { back: shift })
+        }
         // With AltGr, which Windows gives as Ctrl and Alt, a letter writes.
         Key::Character(letter) if modifiers.control_key() && !modifiers.alt_key() => {
             if letter.eq_ignore_ascii_case("v") {
@@ -158,9 +170,19 @@ pub fn shortcut(event: &KeyEvent, modifiers: ModifiersState) -> Option<Shortcut>
             } else if shift && letter.eq_ignore_ascii_case("c") {
                 Some(Shortcut::Copy)
             } else {
-                (shift && letter.eq_ignore_ascii_case("e")).then_some(Shortcut::ToggleEditor)
+                with_shift(letter).filter(|_| shift)
             }
         }
+        _ => None,
+    }
+}
+
+/// What `Ctrl`+`Shift` with `letter` is for.
+fn with_shift(letter: &str) -> Option<Shortcut> {
+    match letter.to_ascii_lowercase().as_str() {
+        "e" => Some(Shortcut::ToggleEditor),
+        "t" => Some(Shortcut::NewTab),
+        "w" => Some(Shortcut::CloseTab),
         _ => None,
     }
 }

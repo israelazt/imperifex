@@ -7,6 +7,7 @@ use std::time::Duration;
 
 use crate::draw::{DrawList, UiFont};
 use crate::picture::TerminalPicture;
+use crate::processes::Listed;
 use crate::sequence::Sequence;
 
 /// The clock: a monotonic time to measure how long things take, and waiting.
@@ -86,6 +87,16 @@ pub trait CommandHistory {
     fn append(&self, profile: &str, line: &str) -> Result<(), String>;
     /// Writes the whole file again, to cut it when it grew too long.
     fn replace(&self, profile: &str, text: &str) -> Result<(), String>;
+}
+
+/// The processes running now.
+pub trait Processes {
+    fn list(&self) -> Result<Vec<Listed>, String>;
+}
+
+/// The programs that can be started by their name alone.
+pub trait Programs {
+    fn is_installed(&self, program: &str) -> bool;
 }
 
 /// The text of the system's clipboard.

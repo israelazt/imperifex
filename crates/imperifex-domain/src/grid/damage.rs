@@ -31,7 +31,8 @@ impl Grid {
         self.damaged.contains(&true)
     }
 
-    pub(crate) fn damage_all(&mut self) {
+    /// All of it is to be drawn again.
+    pub fn damage_all(&mut self) {
         self.damaged = vec![true; self.rows()];
     }
 

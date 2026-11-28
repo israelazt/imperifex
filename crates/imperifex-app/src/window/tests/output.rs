@@ -176,9 +176,9 @@ fn the_shell_takes_the_windows_new_size_once_it_settles() {
 #[test]
 fn the_tab_is_named_after_the_shell_that_opened_and_there_is_none_without_it() {
     let (core, _) = running(Script::default());
-    assert_eq!(core.model().tab.as_deref(), Some("PowerShell"));
+    assert_eq!(core.model().profile.as_deref(), Some("PowerShell"));
     let none = core_with(ThemeChoice::Dark, &FakeAppearance::dark(true));
-    assert_eq!(none.model().tab, None);
+    assert_eq!(none.model().profile, None);
 }
 
 #[test]
@@ -244,3 +244,4 @@ fn the_wheel_tells_the_program_the_cell_under_the_mouse_or_the_closest() {
 
 mod editor;
 mod pointing;
+mod tabs;

@@ -101,6 +101,18 @@ crate::strings! {
         es: "Pegar {} líneas las ejecutaría: pega otra vez para enviarlas.",
         en: "Pasting {} lines would run them: paste again to send them.",
     },
+    CloseRunning {
+        es: "Cerrar la pestaña terminará: {}. Repite para cerrarla.",
+        en: "Closing the tab will end: {}. Do it again to close it.",
+    },
+    QuitRunning {
+        es: "Hay pestañas con programas en marcha ({}). Repite para cerrar Imperifex.",
+        en: "Some tabs have programs running ({}). Do it again to close Imperifex.",
+    },
+    TabNotOpened {
+        es: "No se pudo abrir la pestaña: {}",
+        en: "The tab could not be opened: {}",
+    },
     CopyOutput {
         es: "Copiar salida",
         en: "Copy output",

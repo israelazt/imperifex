@@ -15,11 +15,11 @@ use imperifex_domain::i18n::{text, Language, Text};
 use imperifex_domain::mouse::Mouse;
 use imperifex_domain::ports::{Clock, Renderer, Wake};
 use imperifex_domain::settings::Settings;
-use imperifex_domain::view::{Button, Pointer};
+use imperifex_domain::view::{Action, Button, Pointer};
 use imperifex_domain::{log_error, log_info, log_warn};
 use imperifex_platform::{
-    D3dRenderer, DirectWriteText, DiskFolders, FileCommandHistory, SystemClock, WindowsAppearance,
-    WindowsClipboard,
+    D3dRenderer, DirectWriteText, DiskFolders, FileCommandHistory, PathPrograms, SystemClock,
+    WindowsAppearance, WindowsClipboard, WindowsProcesses,
 };
 use winit::application::ApplicationHandler;
 use winit::dpi::PhysicalPosition;
@@ -50,6 +50,8 @@ pub fn run(settings: Settings, language: Language) -> Result<(), String> {
     let mut core = Core::new(settings, language, Box::new(WindowsAppearance));
     core.use_clipboard(Box::new(WindowsClipboard));
     core.use_folders(Box::new(DiskFolders));
+    core.use_programs(Box::new(PathPrograms));
+    core.watch_processes(Box::new(WindowsProcesses));
     match FileCommandHistory::in_app_data() {
         Ok(history) => core.keep_history(Box::new(history)),
         Err(error) => log_warn!("the commands run will not be remembered: {error}"),
@@ -145,6 +147,12 @@ impl App {
     }
 
     fn obey(&mut self, event_loop: &ActiveEventLoop, command: WindowCommand) {
+        if let WindowCommand::OpenTab(chosen) = command {
+            let start = self.starting();
+            let commands = self.core.new_tab(&start, chosen);
+            self.obey_all(event_loop, commands);
+            return;
+        }
         let Some(shown) = &self.shown else { return };
         let window = &shown.window;
         let moved = match command {
@@ -170,7 +178,7 @@ impl App {
                 }
                 Ok(())
             }
-            WindowCommand::Redraw => {
+            WindowCommand::Redraw | WindowCommand::OpenTab(_) => {
                 window.request_redraw();
                 Ok(())
             }
@@ -206,6 +214,9 @@ impl App {
                     Some(Shortcut::ToggleEditor) => self.core.toggle_editor(),
                     Some(Shortcut::Paste) => self.core.paste(),
                     Some(Shortcut::Copy) => self.core.copy_selection(),
+                    Some(Shortcut::NewTab) => self.core.apply(Action::NewTab(None)),
+                    Some(Shortcut::CloseTab) => self.core.close_active_tab(),
+                    Some(Shortcut::NextTab { back }) => self.core.next_tab(back),
                     None => self.core.typed(&translate::key(event, self.modifiers)),
                 };
                 self.obey_all(event_loop, commands);
@@ -348,7 +359,10 @@ impl ApplicationHandler<Told> for App {
             return;
         }
         match event {
-            WindowEvent::CloseRequested => event_loop.exit(),
+            WindowEvent::CloseRequested => {
+                let commands = self.core.quit();
+                self.obey_all(event_loop, commands);
+            }
             WindowEvent::RedrawRequested => self.draw(),
             WindowEvent::Resized(_) => self.resized(),
             WindowEvent::ScaleFactorChanged { scale_factor, .. } => {

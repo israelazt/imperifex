@@ -5,7 +5,7 @@ use imperifex_domain::command_history::{is_kept, line, read};
 use imperifex_domain::completion::{folder_of, options, Word};
 use imperifex_domain::editor::{editor_key, Editor, Outcome};
 use imperifex_domain::font::pixels_of_points;
-use imperifex_domain::input::KeyInput;
+use imperifex_domain::input::{KeyInput, NamedKey};
 use imperifex_domain::integration::submission;
 use imperifex_domain::log_warn;
 use imperifex_domain::ports::{CommandHistory, Folders};
@@ -19,16 +19,23 @@ use crate::shell_tab::ShellTab;
 /// What `Ctrl`+`C` is to a shell.
 const INTERRUPT: &[u8] = b"\x03";
 
+/// What is being written in a tab.
 #[derive(Default)]
-pub(super) struct Typing {
+pub(super) struct Draft {
     editor: Editor,
-    /// Chosen in the settings, and turned on and off while the window is open.
-    pub on: bool,
-    store: Option<Box<dyn CommandHistory>>,
     /// Whose history it is.
     profile: String,
     /// The last command could not be sent whole.
     refused: bool,
+}
+
+#[derive(Default)]
+pub(super) struct Typing {
+    /// That of the tab seen.
+    draft: Draft,
+    /// Chosen in the settings, and turned on and off while the window is open.
+    pub on: bool,
+    store: Option<Box<dyn CommandHistory>>,
     /// Where `Tab` looks for names.
     folders: Option<Box<dyn Folders>>,
 }
@@ -43,8 +50,16 @@ impl Typing {
 
     /// Starts with the history of the profile whose shell `line` opened.
     pub fn start(&mut self, line: &str) {
-        self.profile = profile_of(line).to_string();
-        self.editor = Editor::new(self.remembered());
+        self.draft = Draft {
+            profile: profile_of(line).to_string(),
+            ..Draft::default()
+        };
+        self.draft.editor = Editor::new(self.remembered());
+    }
+
+    /// Changes what is being written with what another tab kept.
+    pub fn swap(&mut self, other: &mut Draft) {
+        std::mem::swap(&mut self.draft, other);
     }
 
     /// The commands of the profile's file, which is cut if it grew too long.
@@ -53,14 +68,14 @@ impl Typing {
         let Some(store) = &self.store else {
             return Vec::new();
         };
-        let text = store.load(&self.profile).unwrap_or_else(|error| {
+        let text = store.load(&self.draft.profile).unwrap_or_else(|error| {
             log_warn!("no history: {error}");
             None
         });
         let (commands, excess) = read(&text.unwrap_or_default());
         if excess {
             let cut: String = commands.iter().map(|command| line(command)).collect();
-            if let Err(error) = store.replace(&self.profile, &cut) {
+            if let Err(error) = store.replace(&self.draft.profile, &cut) {
                 log_warn!("the history was not cut: {error}");
             }
         }
@@ -77,26 +92,26 @@ impl Typing {
             log_warn!("nothing to complete: {error}");
             Vec::new()
         });
-        self.editor.offer(word.start, options(word, &entries))
+        self.draft.editor.offer(word.start, options(word, &entries))
     }
 
     /// Writes a paste in the editor; `false` if there was nothing to write.
     pub fn paste(&mut self, text: &str) -> bool {
-        self.editor.paste(text);
-        self.refused = false;
+        self.draft.editor.paste(text);
+        self.draft.refused = false;
         !text.is_empty()
     }
 
     /// Puts the cursor where the mouse was pressed.
     pub fn place_cursor(&mut self, line: usize, column: usize) {
-        self.editor.move_to(line, column);
+        self.draft.editor.move_to(line, column);
     }
 
     /// Writes `command` in the history if it is to be kept, and says if it was.
     fn remember(&self, command: &str) -> bool {
-        let kept = is_kept(command, self.editor.last());
+        let kept = is_kept(command, self.draft.editor.last());
         if let (true, Some(store)) = (kept, &self.store) {
-            if let Err(error) = store.append(&self.profile, &line(command)) {
+            if let Err(error) = store.append(&self.draft.profile, &line(command)) {
                 log_warn!("the command was not kept: {error}");
             }
         }
@@ -136,14 +151,14 @@ impl Core {
 
     pub(super) fn editor_view(&self) -> Option<EditorView> {
         let prompt = self.typing.prompt(self.output.tab()?)?;
-        let editor = &self.typing.editor;
+        let editor = &self.typing.draft.editor;
         let letters = pixels_of_points(self.settings.font.size, self.scale);
         Some(EditorView {
             prompt: prompt.to_vec(),
             lines: editor.text().split('\n').map(str::to_string).collect(),
             cursor: editor.cursor(),
             suggestion: editor.suggestion().to_string(),
-            refused: self.typing.refused,
+            refused: self.typing.draft.refused,
             // A size of letters is far inside what these hold, never negative.
             letters: letters.round().max(0.0) as u32,
         })
@@ -153,7 +168,12 @@ impl Core {
     pub fn typed(&mut self, input: &KeyInput) -> Vec<WindowCommand> {
         // A key that writes something is a no to a paste that was asked about.
         let writes = input.key.is_some() || input.text.is_some();
-        let warned = writes && self.pasting.forget();
+        // `Esc` with the menu of profiles open only closes it.
+        if writes && self.strip.close_menu() && input.key == Some(NamedKey::Escape) {
+            return redraw_if(true);
+        }
+        let pasted = writes && self.pasting.forget();
+        let warned = (writes && self.strip.forget()) || pasted;
         if let Some(done) = writes.then(|| self.key_on_selection(input)).flatten() {
             return done;
         }
@@ -179,10 +199,10 @@ impl Core {
         let Some(key) = editor_key(input) else {
             return Vec::new();
         };
-        match self.typing.editor.apply(key) {
+        match self.typing.draft.editor.apply(key) {
             Outcome::Unchanged => Vec::new(),
             Outcome::Changed => {
-                self.typing.refused = false;
+                self.typing.draft.refused = false;
                 tab.to_screen();
                 redraw_if(true)
             }
@@ -210,17 +230,17 @@ impl Core {
         let modes = tab.terminal().modes;
         // Only a PowerShell has the integration so far.
         let Some(sent) = submission(command, modes, tab.integrated()) else {
-            self.typing.refused = true;
+            self.typing.draft.refused = true;
             return redraw_if(true);
         };
         if let Err(error) = tab.send(&sent) {
             log_warn!("the command did not reach the shell: {error}");
             return Vec::new();
         }
-        self.typing.refused = false;
+        self.typing.draft.refused = false;
         self.chosen_block = None;
         let kept = self.typing.remember(command);
-        self.typing.editor.sent(kept);
+        self.typing.draft.editor.sent(kept);
         // An empty one only gets another prompt.
         if !command.trim().is_empty() {
             tab.running();

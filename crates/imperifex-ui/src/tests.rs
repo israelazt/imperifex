@@ -8,7 +8,10 @@ use crate::testing::FixedWidth;
 fn model(theme: Theme) -> Model {
     Model {
         title: text(Language::Spanish, Text::AppName).into(),
-        tab: Some("PowerShell".into()),
+        profile: Some("PowerShell".into()),
+        tabs: vec!["PowerShell".into()],
+        active_tab: 0,
+        menu: None,
         language: Language::Spanish,
         palette: palette(theme),
         scale: 1.25,

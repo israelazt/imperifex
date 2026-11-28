@@ -5,6 +5,7 @@ mod blocks;
 mod clipboard;
 mod output;
 mod pointing;
+mod tabs;
 mod typing;
 
 use imperifex_domain::draw::DrawList;
@@ -32,6 +33,9 @@ pub enum WindowCommand {
     ShowSystemMenu,
     /// What is shown is out of date.
     Redraw,
+    /// Open a tab with the shell of this profile, or the usual one: then
+    /// [`Core::new_tab`] is to be asked.
+    OpenTab(Option<&'static str>),
 }
 
 pub struct Core {
@@ -52,6 +56,7 @@ pub struct Core {
     /// The block of the output the user chose.
     chosen_block: Option<u32>,
     pointing: pointing::Pointing,
+    strip: tabs::Strip,
 }
 
 impl Core {
@@ -68,6 +73,7 @@ impl Core {
             pasting: clipboard::Pasting::default(),
             chosen_block: None,
             pointing: pointing::Pointing::default(),
+            strip: tabs::Strip::default(),
             typing,
             settings,
             appearance,
@@ -91,10 +97,13 @@ impl Core {
     pub fn model(&self) -> Model {
         Model {
             title: text(self.language, Text::AppName).into(),
-            tab: self
+            profile: self
                 .output
                 .tab()
                 .map(|tab| tab_name(tab.line(), self.language)),
+            tabs: self.tab_titles(),
+            active_tab: self.output.active,
+            menu: self.strip.menu(),
             language: self.language,
             palette: palette(self.theme),
             scale: self.scale,
@@ -145,6 +154,20 @@ impl Core {
                 return redraw_if(true);
             }
             Action::Output(pointer) => return self.pointed(pointer),
+            Action::SelectTab(index) => {
+                let closed = self.strip.close_menu();
+                return redraw_if(self.switch_to(index) || closed);
+            }
+            Action::CloseTab(index) => {
+                self.strip.close_menu();
+                return self.close_tab(index);
+            }
+            Action::NewTab(choice) => return self.asked_for_tab(choice),
+            Action::ToggleMenu => {
+                self.toggle_menu();
+                return redraw_if(true);
+            }
+            Action::Close => return self.quit(),
             Action::CopyBlock(id) => {
                 self.copy_block(id);
                 return Vec::new();
@@ -154,13 +177,17 @@ impl Core {
         vec![match action {
             Action::Minimize => WindowCommand::Minimize,
             Action::ToggleMaximize => WindowCommand::SetMaximized(!self.maximized),
-            Action::Close => WindowCommand::Close,
             Action::Drag => WindowCommand::Drag,
             Action::Resize(edge) => WindowCommand::Resize(edge),
             Action::SystemMenu => WindowCommand::ShowSystemMenu,
-            Action::PlaceCursor { .. } | Action::Output(_) | Action::CopyBlock(_) => {
-                WindowCommand::Redraw
-            }
+            Action::Close
+            | Action::PlaceCursor { .. }
+            | Action::Output(_)
+            | Action::CopyBlock(_)
+            | Action::SelectTab(_)
+            | Action::CloseTab(_)
+            | Action::NewTab(_)
+            | Action::ToggleMenu => WindowCommand::Redraw,
         }]
     }
 

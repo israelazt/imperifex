@@ -15,10 +15,13 @@ mod instances;
 mod language;
 mod log_console;
 mod parser;
+mod programs;
 #[cfg(windows)]
 mod pty;
 #[cfg(windows)]
 mod render;
+#[cfg(windows)]
+mod running;
 mod settings_file;
 #[cfg(windows)]
 mod text;
@@ -34,10 +37,13 @@ pub use history_file::FileCommandHistory;
 pub use language::WindowsLanguage;
 pub use log_console::install_stderr_log;
 pub use parser::VteParser;
+pub use programs::PathPrograms;
 #[cfg(windows)]
 pub use pty::ConPtyLauncher;
 #[cfg(windows)]
 pub use render::D3dRenderer;
+#[cfg(windows)]
+pub use running::WindowsProcesses;
 pub use settings_file::FileSettingsStore;
 #[cfg(windows)]
 pub use text::DirectWriteText;

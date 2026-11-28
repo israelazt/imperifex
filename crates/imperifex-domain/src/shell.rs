@@ -90,6 +90,34 @@ pub fn tab_name(line: &str, language: Language) -> String {
     }
 }
 
+/// What a tab of the shell that `line` opened is called (T-D31): the title its
+/// program set, or else its profile's name. Windows first gives each console
+/// the path of its program as its title, which nobody chose.
+pub fn tab_title(line: &str, set: Option<&str>, language: Language) -> String {
+    let program = file_stem(line);
+    let own_path = |title: &str| {
+        let lower = title.to_ascii_lowercase();
+        let is_path = lower.contains(['\\', '/']) && lower.ends_with(".exe");
+        is_path && file_stem(title).eq_ignore_ascii_case(program)
+    };
+    match set.filter(|title| !own_path(title)) {
+        Some(title) => title.to_string(),
+        None => tab_name(line, language),
+    }
+}
+
+/// The profiles that can be opened here, each with its name for the menu.
+pub fn installed(
+    is_installed: &dyn Fn(&str) -> bool,
+    language: Language,
+) -> Vec<(&'static str, String)> {
+    PROFILES
+        .into_iter()
+        .filter(|profile| is_installed(profile.program))
+        .map(|profile| (profile.id, tab_name(profile.program, language)))
+        .collect()
+}
+
 /// The name of the file of a program's path, quoted or not, with no extension.
 fn file_stem(line: &str) -> &str {
     let path = line.trim_matches('"');
@@ -184,6 +212,27 @@ mod tests {
         assert_eq!(name("nu.exe"), "nu");
         assert_eq!(name(r#""C:\My Tools\nu.v2.exe""#), "nu.v2");
         assert_eq!(name(".profile"), ".profile");
+    }
+
+    #[test]
+    fn a_tab_takes_the_title_of_its_program_but_not_the_path_windows_gives_it() {
+        let title = |line, set| tab_title(line, set, Language::English);
+        let path = r"C:\WINDOWS\SYSTEM32\cmd.exe";
+        assert_eq!(title("cmd.exe", Some(path)), "Command Prompt");
+        assert_eq!(title("cmd.exe", Some("npm run dev")), "npm run dev");
+        // Another program's path is a title somebody chose.
+        let other = r"C:\tools\vim.exe";
+        assert_eq!(title("cmd.exe", Some(other)), other);
+        assert_eq!(title("cmd.exe", Some("cmd.exe")), "cmd.exe");
+        assert_eq!(title("powershell.exe", None), "Windows PowerShell");
+    }
+
+    #[test]
+    fn the_menu_has_the_profiles_that_are_installed_in_their_order() {
+        let found = installed(&|program| program != "pwsh.exe", Language::Spanish);
+        let ids: Vec<_> = found.iter().map(|(id, _)| *id).collect();
+        assert_eq!(ids, ["powershell", "cmd", "wsl"]);
+        assert_eq!(found[1].1, "Símbolo del sistema");
     }
 
     #[test]

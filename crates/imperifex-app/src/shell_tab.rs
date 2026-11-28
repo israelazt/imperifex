@@ -5,13 +5,14 @@
 use std::time::Duration;
 
 use imperifex_domain::grid::Position;
+use imperifex_domain::i18n::Language;
 use imperifex_domain::input::{bytes, KeyInput};
 use imperifex_domain::integration::integrated;
 use imperifex_domain::log_warn;
 use imperifex_domain::ports::{Clock, PtyLauncher, SequenceParser, Wake};
 use imperifex_domain::resize_wait::ResizeWait;
 use imperifex_domain::scrollback::{Turned, View, Wheel};
-use imperifex_domain::shell::opening_lines;
+use imperifex_domain::shell::{opening_lines, tab_title};
 use imperifex_domain::shell_state::ShellState;
 use imperifex_domain::terminal::Terminal;
 
@@ -29,6 +30,8 @@ pub struct Read {
     pub more: bool,
     /// The shell is gone: there will be no more output.
     pub ended: bool,
+    /// Its program gave it another title.
+    pub renamed: bool,
 }
 
 /// What of the cursor is seen: where it is, if it is shown.
@@ -44,6 +47,8 @@ pub struct ShellTab {
     state: ShellState,
     wait: ResizeWait,
     cursor: Cursor,
+    /// The title its program had set when last looked at.
+    title: Option<String>,
     view: View,
     wheel: Wheel,
 }
@@ -81,6 +86,7 @@ impl ShellTab {
                         session: Session::new(pty, (opening.new_parser)(), terminal),
                         wait: ResizeWait::new(opening.size),
                         cursor: None,
+                        title: None,
                         view: View::default(),
                         wheel: Wheel::default(),
                     });
@@ -99,6 +105,17 @@ impl ShellTab {
 
     pub fn line(&self) -> &str {
         &self.line
+    }
+
+    /// What the tab is called (T-D31).
+    pub fn title(&self, language: Language) -> String {
+        let set = self.session.terminal.title.as_deref();
+        tab_title(&self.line, set, language)
+    }
+
+    /// The number of the shell's process.
+    pub fn process_id(&self) -> u32 {
+        self.session.process_id()
     }
 
     pub fn integrated(&self) -> bool {
@@ -138,6 +155,11 @@ impl ShellTab {
         }
         self.view.follow(self.session.terminal.screen());
         read.redraw = self.looks_different();
+        let title = &self.session.terminal.title;
+        read.renamed = *title != self.title;
+        if read.renamed {
+            self.title.clone_from(title);
+        }
         read
     }
 

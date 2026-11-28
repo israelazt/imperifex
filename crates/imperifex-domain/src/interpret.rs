@@ -30,11 +30,31 @@ pub fn apply(terminal: &mut Terminal, sequence: Sequence<'_>) {
         Sequence::Osc([code, letter, more @ ..]) if *code == b"133" => {
             terminal.mark(letter, more);
         }
+        Sequence::Osc([code, name @ ..]) if *code == b"0" || *code == b"2" => {
+            terminal.title = title_named(name);
+        }
         Sequence::Osc([code, kind, path @ ..]) if *code == b"9" && *kind == b"9" => {
             terminal.folder = folder_named(path);
         }
         Sequence::Esc { .. } | Sequence::Osc(_) => {}
     }
+}
+
+/// More of a title than this is of no use, and what a program writes is not
+/// trusted.
+const LONGEST_TITLE: usize = 256;
+
+/// The title of an OSC 0 or 2, which was cut at each `;` it had, without
+/// control characters; an empty one is none.
+fn title_named(parts: &[&[u8]]) -> Option<String> {
+    let title = String::from_utf8_lossy(&parts.join(&b';')).into_owned();
+    let title: String = title
+        .chars()
+        .filter(|character| !character.is_control())
+        .take(LONGEST_TITLE)
+        .collect();
+    let title = title.trim();
+    (!title.is_empty()).then(|| title.to_string())
 }
 
 /// The path of an OSC 9;9, which was cut at each `;` it had. Some programs

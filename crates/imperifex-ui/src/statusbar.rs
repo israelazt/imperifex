@@ -31,7 +31,7 @@ fn warning(model: &Model, area: Rect, measure: &dyn TextMeasure, into: &mut Draw
 pub fn draw(model: &Model, area: Rect, measure: &dyn TextMeasure, into: &mut DrawList) {
     into.rects.push((area, model.palette.background));
     warning(model, area, measure, into);
-    let Some(name) = &model.tab else { return };
+    let Some(name) = &model.profile else { return };
     let scale = model.scale;
     let icon = metrics::px(metrics::STATUS_ICON, scale);
     let left = area.x.saturating_add(signed(Space::L.px(scale)));

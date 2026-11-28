@@ -28,8 +28,9 @@ impl Core {
 
     /// What the status bar warns of.
     pub(super) fn warning(&self) -> Option<String> {
-        let (_, lines) = self.pasting.asked.as_ref()?;
-        Some(fill(self.language, Text::PasteLines, &[lines]))
+        let pasting = self.pasting.asked.as_ref();
+        let pasting = pasting.map(|(_, lines)| fill(self.language, Text::PasteLines, &[lines]));
+        pasting.or_else(|| self.tab_warning())
     }
 
     /// Writes the clipboard in the editor, or else sends it to the program.

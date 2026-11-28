@@ -10,7 +10,10 @@ use crate::testing::FixedWidth;
 fn model(blocks: Vec<BlockView>) -> Model {
     Model {
         title: String::new(),
-        tab: None,
+        profile: None,
+        tabs: Vec::new(),
+        active_tab: 0,
+        menu: None,
         language: Language::Spanish,
         palette: palette(Theme::Dark),
         scale: 1.0,

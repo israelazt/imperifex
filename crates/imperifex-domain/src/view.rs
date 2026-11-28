@@ -8,8 +8,14 @@ use crate::theme::Palette;
 #[derive(Debug, Clone, PartialEq)]
 pub struct Model {
     pub title: String,
-    /// The name of the profile of the shell that is open, if one is.
-    pub tab: Option<String>,
+    /// The name of the profile of the shell seen, if one is.
+    pub profile: Option<String>,
+    /// What each tab is called, from the left.
+    pub tabs: Vec<String>,
+    /// Which of them is seen.
+    pub active_tab: usize,
+    /// The names of the profiles a new tab can open, while their menu is open.
+    pub menu: Option<Vec<String>>,
     pub language: Language,
     pub palette: &'static Palette,
     /// The system's scale: 1.0 is 100 %.
@@ -156,6 +162,14 @@ pub enum Action {
     Output(Pointer),
     /// Copy what the command of a block wrote.
     CopyBlock(u32),
+    /// Go to the tab at this place.
+    SelectTab(usize),
+    CloseTab(usize),
+    /// Open a tab: with the profile at this place of the menu, or the usual
+    /// one.
+    NewTab(Option<usize>),
+    /// Open the menu of profiles, or close it.
+    ToggleMenu,
 }
 
 /// The shape the mouse takes.

@@ -1,4 +1,20 @@
 use super::*;
+
+#[test]
+fn a_program_names_its_terminal_and_an_empty_name_takes_it_back() {
+    let mut terminal = Terminal::new(10, 3);
+    let mut named = |parts: &[&[u8]]| {
+        apply(&mut terminal, Sequence::Osc(parts));
+        terminal.title.clone()
+    };
+    // What was cut at `;` is joined, and the bell is not part of it.
+    assert_eq!(named(&[b"0", b"a", b"b\x07"]).as_deref(), Some("a;b"));
+    assert_eq!(named(&[b"2", b" x\x01y "]).as_deref(), Some("xy"));
+    assert_eq!(named(&[b"1", b"icon"]).as_deref(), Some("xy"));
+    assert_eq!(named(&[b"0", b""]), None);
+    let long = vec![b'a'; 1000];
+    assert_eq!(named(&[b"0", &long]).map(|title| title.len()), Some(256));
+}
 use crate::grid::{Attributes, Color, Position, Style};
 use crate::sequence::Params;
 

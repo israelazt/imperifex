@@ -8,7 +8,10 @@ use crate::testing::FixedWidth;
 fn model(scale: f32, maximized: bool) -> Model {
     Model {
         title: "Imperifex".into(),
-        tab: Some("PowerShell".into()),
+        profile: Some("PowerShell".into()),
+        tabs: vec!["PowerShell".into()],
+        active_tab: 0,
+        menu: None,
         language: Language::Spanish,
         palette: palette(Theme::Dark),
         scale,
@@ -47,7 +50,7 @@ fn released(from: (i32, i32), x: i32, y: i32) -> Pointer {
 }
 
 fn asked(model: &Model, pointer: &Pointer) -> Option<Action> {
-    input(model, pointer).0
+    input(model, pointer, &FixedWidth).0
 }
 
 #[test]
@@ -111,18 +114,24 @@ fn the_eight_pixels_of_each_edge_resize_and_say_so_with_the_cursor() {
         ((0, 599), Edge::SouthWest),
         ((999, 599), Edge::SouthEast),
     ] {
-        let found = input(&model, &pressed(x, y));
+        let found = input(&model, &pressed(x, y), &FixedWidth);
         let expected = (Some(Action::Resize(edge)), CursorIcon::Resize(edge));
         assert_eq!(found, expected, "{x},{y}");
     }
-    assert_eq!(input(&model, &at(500, 8)).1, CursorIcon::Default);
-    assert_eq!(input(&model, &at(8, 300)).1, CursorIcon::Default);
+    assert_eq!(
+        input(&model, &at(500, 8), &FixedWidth).1,
+        CursorIcon::Default
+    );
+    assert_eq!(
+        input(&model, &at(8, 300), &FixedWidth).1,
+        CursorIcon::Default
+    );
 }
 
 #[test]
 fn a_maximized_window_has_no_edges_and_its_corner_closes() {
     let model = model(1.0, true);
-    let found = input(&model, &released((999, 0), 999, 0));
+    let found = input(&model, &released((999, 0), 999, 0), &FixedWidth);
     assert_eq!(found, (Some(Action::Close), CursorIcon::Default));
     assert_eq!(asked(&model, &pressed(500, 0)), Some(Action::Drag));
 }
@@ -231,27 +240,22 @@ fn the_tab_grows_with_the_windows_scale() {
 }
 
 #[test]
-fn there_is_no_tab_without_a_shell_or_where_it_does_not_fit() {
+fn there_are_no_tabs_or_their_buttons_without_a_shell() {
     let none = Model {
-        tab: None,
+        profile: None,
+        tabs: Vec::new(),
         ..model(1.0, false)
     };
-    let narrow = Model {
-        window: (300, 600),
-        ..model(1.0, false)
-    };
-    for model in [none, narrow] {
-        let found = drawn(&model, &Pointer::default());
-        assert!(found.rounded.is_empty());
-        assert_eq!(found.texts.len(), 3, "only the buttons' icons");
-    }
+    let found = drawn(&none, &Pointer::default());
+    assert!(found.rounded.is_empty());
+    assert_eq!(
+        found.texts.len(),
+        3,
+        "only the icons of the window's buttons"
+    );
 }
 
-#[test]
-fn a_press_on_the_tab_moves_the_window_as_on_the_rest_of_the_strip() {
-    let model = model(1.0, false);
-    assert_eq!(asked(&model, &pressed(60, 20)), Some(Action::Drag));
-}
+mod tabs;
 
 #[test]
 fn the_icon_that_closes_turns_white_on_its_red() {
@@ -272,7 +276,13 @@ fn without_focus_the_tab_and_the_icons_dim() {
     assert!(dim.texts.iter().all(|run| run.color == muted));
     let normal = drawn(&model(1.0, false), &Pointer::default());
     let text = model(1.0, false).palette.text;
-    assert!(normal.texts.iter().all(|run| run.color == text));
+    // The two buttons after the tabs are always dim.
+    let after_the_tabs = [Icon::Add, Icon::More].map(|icon| icon.character().to_string());
+    let others = normal
+        .texts
+        .iter()
+        .filter(|run| !after_the_tabs.contains(&run.text));
+    assert!(others.map(|run| run.color).all(|color| color == text));
 }
 
 fn resting(x: i32, y: i32) -> Pointer {

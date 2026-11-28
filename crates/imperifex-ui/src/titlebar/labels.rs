@@ -1,7 +1,7 @@
-//! What the bar writes: the tab of the shell, the icons of the buttons and the
-//! help of the button the mouse rests on.
+//! What the bar's own buttons show: their icons, and the help of the one the
+//! mouse rests on.
 
-use imperifex_domain::draw::{DrawList, Icon, Rect, Rounded, UiFont};
+use imperifex_domain::draw::{DrawList, Icon, Rect, UiFont};
 use imperifex_domain::i18n::{text, Text};
 use imperifex_domain::ports::TextMeasure;
 use imperifex_domain::space::Space;
@@ -9,58 +9,11 @@ use imperifex_domain::theme::Rgb;
 use imperifex_domain::view::Model;
 
 use super::{button_area, height, Button};
-use crate::text::{half_of_the_rest, Ink};
+use crate::text::Ink;
 use crate::{layout, metrics};
 
 fn signed(pixels: u32) -> i32 {
     i32::try_from(pixels).unwrap_or(i32::MAX)
-}
-
-/// The tab of the shell that is open, at the left of the strip: its icon and
-/// the name of its profile. One that does not fit before the buttons is not
-/// drawn. A press on it moves the window, as on the rest of the strip: with one
-/// tab there is nothing to choose.
-pub fn tab(model: &Model, color: Rgb, measure: &dyn TextMeasure, into: &mut DrawList) {
-    let Some(name) = &model.tab else { return };
-    let scale = model.scale;
-    let (padding, gap) = (Space::M.px(scale), Space::S.px(scale));
-    let icon = metrics::px(metrics::TAB_ICON, scale);
-    let size = metrics::px(metrics::TAB_TEXT, scale);
-    let words = measure.width(name, UiFont::Text, size);
-    let tall = metrics::px(metrics::TAB_HEIGHT, scale);
-    let area = Rect {
-        x: signed(Space::S.px(scale)),
-        y: half_of_the_rest(height(scale), tall),
-        width: padding * 2 + icon + gap + words,
-        height: tall,
-    };
-    let room = button_area(Button::Minimize, model.window.0, scale).x;
-    if area.x.saturating_add(signed(area.width)) > room {
-        return;
-    }
-    into.rounded.push(Rounded {
-        area,
-        radius: metrics::px(metrics::TAB_RADIUS, scale),
-        color: model.palette.raised,
-    });
-    let icon_area = Rect {
-        x: area.x + signed(padding),
-        width: icon,
-        ..area
-    };
-    let glyph = Ink {
-        font: UiFont::Icons,
-        size: icon,
-        color,
-    };
-    glyph.centred(Icon::Shell, icon_area, measure, into);
-    let at = icon_area.x + signed(icon + gap);
-    let letters = Ink {
-        font: UiFont::Text,
-        size,
-        color,
-    };
-    letters.beside(at, area, name.clone(), measure, into);
 }
 
 fn icon_of(button: Button, maximized: bool) -> Icon {

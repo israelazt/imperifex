@@ -562,6 +562,17 @@ El plan no traía pasos. Donde no decía nada se sigue lo que hace Windows Termi
 - La selección se pierde si el programa escribe encima de ella o cambia el tamaño o la pantalla.
 - **Fuera de T3.3 por ahora:** seleccionar dentro de la caja del editor.
 
+#### T3.4 · Pestañas y perfiles (2026-11-28)
+El plan no traía pasos. Donde no decía nada se sigue lo que hace Windows Terminal, **para que el autor lo confirme:**
+- Cada pestaña tiene su shell, lo escrito en su editor, su selección y su bloque elegido. Todas se leen aunque no se vean y todas toman el tamaño de la ventana.
+- **Barra:** las pestañas, `+` (la shell de siempre) y `⌄` (menú con los perfiles instalados, buscados en el `PATH`). Si no caben, se estrechan y el nombre acaba en `…`; las que ni así caben no se dibujan. Se dejan 24 px de franja para mover la ventana.
+- **Cerrar una pestaña:** con el ratón encima, su icono pasa a ser una equis (el lienzo no trae equis, y así no cambia el ancho); también el botón central y `Ctrl`+`Mayús`+`W`. Cerrar la última cierra Imperifex. Una shell que termina se lleva su pestaña.
+- **Atajos:** `Ctrl`+`Mayús`+`T` abre, `Ctrl`+`Tab` y `Ctrl`+`Mayús`+`Tab` cambian (ya no llegan al programa). `Esc` cierra el menú.
+- **Confirmar:** si de la shell cuelga algún proceso (sin contar la consola), la primera vez la barra de estado dice cuáles se terminarán y hay que repetir; cualquier otra cosa es un no. Al cerrar la ventana (también `Alt`+`F4`), igual, con cuántas pestañas tienen algo. Imperifex no termina procesos: cierra la consola y Windows se lo pide.
+- **Nombre (T-D31):** Windows pone al principio como título la ruta del programa (visto con `powershell` y `cmd`); un título que es la ruta del propio programa no cuenta.
+- Una pestaña nueva arranca en la carpeta desde la que se abrió Imperifex, como la primera. **Fuera de T3.4 por ahora:** reordenar pestañas, saltar a una por su número, el icono de agente y que cada pestaña recuerde su carpeta o variables.
+- El historial de órdenes se lee al abrir la pestaña: lo ejecutado después en otra no aparece hasta abrir una nueva.
+
 **Hito:** el autor trabaja un día completo en Imperifex, incluido Claude Code, y anota lo que falta (A6).
 
 ### T4 · Medir y optimizar
@@ -781,6 +792,7 @@ La abrió un script, esperó 5 s, midió 60 s y la cerró pidiéndoselo (`CloseM
 
 ## Estado
 
+- [ ] **T3.4** (2026-11-28): programada, con `tools/check.ps1` y el `clippy` de Linux de las capas portables en verde. Las pestañas y el cierre, con pruebas del servicio y de la interfaz. Con shells reales y sin ventana (sonda desechable, `powershell` y `cmd`, una ejecución): en reposo no cuelga nada de la shell; con `ping` corriendo se ve `PING`; al soltar la consola, la shell y `ping` terminan en unos 115 ms. **Falta que el autor lo use en la ventana** y confirme las decisiones de «T3.4 · Pestañas y perfiles». Los perfiles `pwsh` y `wsl` siguen sin probar. Dependencias: solo una función más de `windows` (la lista de procesos).
 - [x] **Espacio entre bloques** (T-D30, 2026-11-28): programado, con `tools/check.ps1` y el `clippy` de Linux de las capas portables en verde. El autor lo probó en su Imperifex: «Funciona y se ve bien», sin detalle por caso. Publicado en `20f6daf`, con la CI en verde. Qué filas caben lo decide `domain::row_gaps`, y de ahí leen el dibujo, el ratón y los bloques.
 - [ ] **T3.3** (2026-11-28): programada, con `tools/check.ps1` y el `clippy` de Linux de las capas portables en verde. Probada solo con pruebas (dominio, ventana con shell falsa y el dibujo de la selección). **Falta probarla en la ventana real**, en una shell y en un programa de pantalla completa que pida el ratón; Claude no movió el ratón del autor. También falta que el autor confirme las decisiones de «T3.3 · Ratón y selección». Piezas: `domain::selection`, `domain::mouse_report` (de ahí sale ahora también la rueda), `app::window::pointing`; `Action::Output` sustituye a `Action::SelectBlock`. Sin dependencias nuevas.
 - 2026-11-27: **actualización del diseño:** editor de órdenes propio bajo la salida (T-D22), con la salida pegada abajo. Tres imágenes de `design/` cambian (oscuro, claro, inglés). El token nuevo `suggestion` se ajusta a 4,5:1. Las preguntas del editor quedan abiertas (A11 a A14), con su tarea T5.6. **T2 no cambia:** el editor necesita la integración de T5.1.
