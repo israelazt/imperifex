@@ -72,6 +72,8 @@ pub struct SeenBlock {
     pub to: usize,
     /// Its first row is one of the view's.
     pub starts_here: bool,
+    /// Something is written over it: a line is to set it apart.
+    pub follows: bool,
     /// The row of the view with its command, if it ran one and the row is
     /// seen, and how many of its columns are written.
     pub command: Option<(usize, usize)>,
@@ -105,6 +107,13 @@ fn command_line(screen: &Grid, id: u32, from: usize) -> Option<usize> {
         }
     }
     None
+}
+
+/// Whether any line before `line` has something written.
+fn anything_before(screen: &Grid, line: usize) -> bool {
+    (line.saturating_sub(FAR)..line)
+        .rev()
+        .any(|at| written_columns(&screen.line_cells(at)) > 0)
 }
 
 fn written_columns(cells: &[Cell]) -> usize {
@@ -149,6 +158,7 @@ pub fn seen(terminal: &Terminal, first: isize, rows: usize) -> Vec<SeenBlock> {
                 from: line.saturating_sub(top),
                 to: next - top,
                 starts_here: line >= top,
+                follows: anything_before(screen, line),
                 command,
                 ran: terminal.blocks.ran(id),
             }

@@ -26,6 +26,7 @@ pub mod picture;
 pub mod ports;
 pub mod prompt_icon;
 pub mod resize_wait;
+pub mod row_gaps;
 pub mod scrollback;
 pub mod selection;
 pub mod sequence;

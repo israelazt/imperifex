@@ -37,8 +37,8 @@ pub struct BlockView {
     /// Its rows in view, in physical pixels.
     pub top: i32,
     pub height: u32,
-    /// Its first row is one of them.
-    pub starts_here: bool,
+    /// A line goes at its top: it starts in view, after something else.
+    pub divided: bool,
     /// The row of its command, if it is in view.
     pub command: Option<CommandRow>,
     pub ran: Option<RanView>,

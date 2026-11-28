@@ -4,6 +4,7 @@ use imperifex_domain::font::CellSize;
 use imperifex_domain::grid::{Attributes, Color, Damage, Style};
 use imperifex_domain::interpret::apply;
 use imperifex_domain::picture::TerminalPicture;
+use imperifex_domain::row_gaps::RowGaps;
 use imperifex_domain::selection::Stretch;
 use imperifex_domain::sequence::Sequence;
 use imperifex_domain::terminal::Terminal;
@@ -25,6 +26,7 @@ struct Window {
     focused: bool,
     first: isize,
     selected: Option<Stretch>,
+    gaps: RowGaps,
     batch: Batch,
     atlas: Atlas,
 }
@@ -46,6 +48,7 @@ impl Window {
             focused: true,
             first: 0,
             selected: None,
+            gaps: RowGaps::default(),
             batch: Batch::default(),
             atlas: Atlas::new(256),
         }
@@ -75,6 +78,7 @@ impl Window {
             focused: self.focused,
             first: self.first,
             selected: self.selected,
+            gaps: self.gaps.clone(),
         };
         let source = SquareLetters::default();
         let list = DrawList::default();
@@ -168,6 +172,18 @@ fn what_is_selected_has_one_background_even_past_the_text_and_letting_go_removes
     window.selected = None;
     let found = window.frame_with(&untouched());
     assert_eq!(solids(&found).len(), 1, "only the program's red");
+}
+
+#[test]
+fn a_row_with_room_above_it_is_drawn_that_much_lower_and_so_are_those_after() {
+    let mut window = Window::new();
+    window.write("a");
+    window.terminal.screen_mut().move_to(1, 0);
+    window.write("b");
+    window.frame();
+    window.gaps = RowGaps::new(8, vec![1]);
+    let found = glyphs(&window.frame_with(&untouched()));
+    assert_eq!(found, [[101.0, 60.0, 4.0, 6.0], [101.0, 88.0, 4.0, 6.0]]);
 }
 
 #[test]
@@ -368,6 +384,7 @@ fn what_floats_is_drawn_over_the_grid() {
         line: 1,
         focused: true,
         selected: None,
+        gaps: RowGaps::default(),
         first: 0,
     };
     let list = DrawList {

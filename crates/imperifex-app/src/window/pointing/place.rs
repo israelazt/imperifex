@@ -28,21 +28,21 @@ impl OnGrid {
 
 impl Core {
     pub(super) fn on_grid(&self, (x, y): Point) -> Option<OnGrid> {
-        let Layout { area, first, .. } = self.layout()?;
+        let Layout {
+            area, first, gaps, ..
+        } = self.layout()?;
         let cell = self.output.cell()?;
         let screen = self.output.tab()?.terminal().screen();
         let (wide, tall) = (cell.width.max(1), cell.height.max(1));
         let columns = usize::try_from(area.width / wide).unwrap_or(0);
         let columns = columns.min(screen.columns());
-        let rows = usize::try_from(area.height / tall).unwrap_or(0);
-        let rows = rows.min(screen.rows());
+        let rows = gaps.rows_in(area.height, tall).min(screen.rows());
         let (last_column, last_row) = (columns.checked_sub(1)?, rows.checked_sub(1)?);
         let from = |at: i32, start: i32| u32::try_from(at.saturating_sub(start)).unwrap_or(0);
         let across = from(x, area.x);
         let column = usize::try_from(across / wide).unwrap_or(0);
         let right_half = column > last_column || across % wide >= wide / 2;
-        let row = usize::try_from(from(y, area.y) / tall).unwrap_or(0);
-        let row = row.min(last_row);
+        let row = gaps.row_at(from(y, area.y), tall, rows).min(last_row);
         Some(OnGrid {
             column: column.min(last_column),
             right_half,

@@ -4,11 +4,12 @@
 use crate::draw::Rect;
 use crate::font::CellSize;
 use crate::grid::Damage;
+use crate::row_gaps::RowGaps;
 use crate::selection::Stretch;
 use crate::terminal::Terminal;
 use crate::theme::Palette;
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 pub struct TerminalPicture<'a> {
     pub terminal: &'a Terminal,
     /// The rows that changed since the last picture given to the same renderer.
@@ -19,6 +20,8 @@ pub struct TerminalPicture<'a> {
     pub first: isize,
     /// What of the text is selected, its lines counted as rows of the screen.
     pub selected: Option<Stretch>,
+    /// The room left between its blocks.
+    pub gaps: RowGaps,
     /// Where the grid goes. Its top left cell is at the area's, and only whole
     /// cells are drawn.
     pub area: Rect,

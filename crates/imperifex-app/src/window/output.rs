@@ -5,11 +5,13 @@ use std::time::Duration;
 
 use imperifex_domain::draw::Rect;
 use imperifex_domain::font::{pixels_of_points, CellSize};
-use imperifex_domain::grid::Damage;
+use imperifex_domain::grid::{Damage, Mark};
 use imperifex_domain::log_warn;
 use imperifex_domain::picture::TerminalPicture;
 use imperifex_domain::ports::{Clock, PtyLauncher, SequenceParser, Wake};
+use imperifex_domain::row_gaps::{Anchor, RowGaps};
 use imperifex_domain::shell_state::ShellState;
+use imperifex_domain::space::Space;
 use imperifex_domain::theme::palette;
 use imperifex_domain::view::Point;
 
@@ -44,13 +46,15 @@ struct Place {
 }
 
 /// What of the terminal is drawn, and where.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct Layout {
     pub area: Rect,
     /// The row of the screen at the top of the area: negative, of the history.
     pub first: isize,
-    /// Rows at the top of the screen out of sight though the view is not back.
+    /// How much further than the history the view can be moved back.
     hidden: usize,
+    /// The room left between blocks.
+    pub gaps: RowGaps,
 }
 
 #[derive(Default)]
@@ -262,16 +266,17 @@ impl Core {
         let Place { full, seen, cell } = self.output.place?;
         let tab = self.output.tab()?;
         let terminal = tab.terminal();
-        let back = isize::try_from(tab.back()).unwrap_or(isize::MAX);
         let anchored = self.typing.on
             && tab.integrated()
             && terminal.shell != ShellState::Unknown
             && !terminal.on_alternate_screen();
         if !anchored {
+            let back = isize::try_from(tab.back()).unwrap_or(isize::MAX);
             return Some(Layout {
                 area: full,
                 first: -back,
                 hidden: 0,
+                gaps: RowGaps::default(),
             });
         }
         let screen = terminal.screen();
@@ -280,21 +285,32 @@ impl Core {
             Some(prompt) => (screen.cursor().row + 1).saturating_sub(prompt.len()),
             None => screen.used_rows(),
         };
-        let fit = usize::try_from(seen.height / cell.height.max(1)).unwrap_or(0);
         let history = screen.history_len();
-        let shown = fit.min(history + end).min(screen.rows());
-        let base = end as isize - shown as isize;
-        let oldest = -isize::try_from(history).unwrap_or(isize::MAX);
-        let tall = u32::try_from(shown).unwrap_or(0) * cell.height;
-        let under = i32::try_from(seen.height.saturating_sub(tall)).unwrap_or(0);
+        let found = Anchor {
+            oldest: -isize::try_from(history).unwrap_or(isize::MAX),
+            end: isize::try_from(end).unwrap_or(isize::MAX),
+            back: tab.back(),
+            room: seen.height,
+            tall: cell.height.max(1),
+            // The same over and under the line that goes between two blocks.
+            gap: 2 * Space::S.px(self.scale),
+            most: screen.rows(),
+        }
+        .rows(&|row| {
+            let line = history.checked_add_signed(row);
+            let mark = line.and_then(|line| screen.mark_of(line));
+            matches!(mark, Some(Mark::Prompt { .. }))
+        });
+        let under = seen.height.saturating_sub(found.height);
         Some(Layout {
             area: Rect {
-                y: seen.y.saturating_add(under),
-                height: tall,
+                y: seen.y.saturating_add(i32::try_from(under).unwrap_or(0)),
+                height: found.height,
                 ..seen
             },
-            first: base.saturating_sub(back).max(oldest),
-            hidden: usize::try_from(base).unwrap_or(0),
+            first: found.first,
+            hidden: found.hidden,
+            gaps: found.gaps,
         })
     }
 
@@ -314,13 +330,16 @@ impl Core {
     /// What the renderer draws of the terminal, if there is one.
     pub fn picture<'a>(&'a self, damage: &'a Damage) -> Option<TerminalPicture<'a>> {
         let cell = self.output.place?.cell;
-        let Layout { area, first, .. } = self.layout()?;
+        let Layout {
+            area, first, gaps, ..
+        } = self.layout()?;
         let terminal = self.output.tab()?.terminal();
         Some(TerminalPicture {
             terminal,
             selected: self.pointing.stretch(terminal),
             damage,
             first,
+            gaps,
             area,
             palette: palette(self.theme),
             adjust_contrast: self.settings.adjust_contrast,

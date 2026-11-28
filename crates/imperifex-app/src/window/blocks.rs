@@ -15,40 +15,51 @@ impl Core {
             return Vec::new();
         };
         let terminal = tab.terminal();
-        let (Some(Layout { area, first, .. }), Some(cell)) = (self.layout(), self.output.cell())
-        else {
+        let (Some(layout), Some(cell)) = (self.layout(), self.output.cell()) else {
             return Vec::new();
         };
         if terminal.on_alternate_screen() {
             return Vec::new();
         }
+        let Layout {
+            area, first, gaps, ..
+        } = layout;
         let tall = cell.height.max(1);
-        let rows = usize::try_from(area.height / tall).unwrap_or(0);
-        let pixels = |rows: usize| u32::try_from(rows).unwrap_or(0).saturating_mul(tall);
-        let down = |rows: usize| {
-            let down = i32::try_from(pixels(rows)).unwrap_or(i32::MAX);
-            area.y.saturating_add(down)
+        let rows = gaps.rows_in(area.height, tall);
+        let down = |pixels: u32| {
+            let pixels = i32::try_from(pixels).unwrap_or(i32::MAX);
+            area.y.saturating_add(pixels)
         };
-        let view = |block: SeenBlock| BlockView {
-            id: block.id,
-            top: down(block.from),
-            height: pixels(block.to - block.from),
-            starts_here: block.starts_here,
-            command: block.command.map(|(row, columns)| {
-                let written = u32::try_from(columns).unwrap_or(u32::MAX);
-                CommandRow {
-                    y: down(row),
-                    height: tall,
-                    free: area
-                        .width
-                        .saturating_sub(written.saturating_mul(cell.width)),
-                }
-            }),
-            ran: block.ran.map(|ran| RanView {
-                code: ran.code,
-                took: ran.millis.map(|millis| duration(self.language, millis)),
-            }),
-            selected: self.chosen_block == Some(block.id),
+        // With room between blocks, each takes half of it on either side.
+        let margin = |row: usize| gaps.before(row) / 2;
+        let view = |block: SeenBlock| {
+            let (from, last) = (block.from, block.to.saturating_sub(1));
+            let over = if block.starts_here { margin(from) } else { 0 };
+            let top = gaps.top(from, tall).saturating_sub(over);
+            // The last one in view has no next to share the room with.
+            let under = if block.to < rows { margin(block.to) } else { 0 };
+            let bottom = gaps.top(last, tall) + tall + under;
+            BlockView {
+                id: block.id,
+                top: down(top),
+                height: bottom.saturating_sub(top),
+                divided: block.starts_here && block.follows,
+                command: block.command.map(|(row, columns)| {
+                    let written = u32::try_from(columns).unwrap_or(u32::MAX);
+                    CommandRow {
+                        y: down(gaps.top(row, tall)),
+                        height: tall,
+                        free: area
+                            .width
+                            .saturating_sub(written.saturating_mul(cell.width)),
+                    }
+                }),
+                ran: block.ran.map(|ran| RanView {
+                    code: ran.code,
+                    took: ran.millis.map(|millis| duration(self.language, millis)),
+                }),
+                selected: self.chosen_block == Some(block.id),
+            }
         };
         seen(terminal, first, rows).into_iter().map(view).collect()
     }

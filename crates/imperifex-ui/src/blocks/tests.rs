@@ -31,7 +31,7 @@ fn block(free: u32, code: i32) -> BlockView {
         id: 4,
         top: 100,
         height: 60,
-        starts_here: true,
+        divided: true,
         command: Some(CommandRow {
             y: 100,
             height: 20,
@@ -72,9 +72,9 @@ fn said(list: &DrawList) -> Vec<String> {
 
 #[test]
 fn a_line_goes_over_each_block_that_starts_in_view_but_not_at_the_very_top() {
-    let model_with = |starts_here, top| {
+    let model_with = |divided, top| {
         model(vec![BlockView {
-            starts_here,
+            divided,
             top,
             ..block(700, 0)
         }])

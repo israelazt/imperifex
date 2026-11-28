@@ -6,6 +6,7 @@ use imperifex_domain::draw::Rect;
 use imperifex_domain::font::CellSize;
 use imperifex_domain::grid::{Attributes, Cell, Grid, Span};
 use imperifex_domain::picture::TerminalPicture;
+use imperifex_domain::row_gaps::RowGaps;
 use imperifex_domain::selection::Stretch;
 use imperifex_domain::theme::{cell_colors, selected_ink, Palette, Rgb};
 
@@ -13,7 +14,7 @@ use super::{solid, Full, GridLook, Instance, Letters};
 
 /// What the instances of every row depend on, besides what the row says. With
 /// any of it changed they are all made again.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 struct MadeFor {
     area: Rect,
     palette: &'static Palette,
@@ -25,6 +26,7 @@ struct MadeFor {
     rows: usize,
     first: isize,
     selected: Option<Stretch>,
+    gaps: RowGaps,
     /// Of the atlas, where the glyphs of the rows are.
     atlas: u64,
 }
@@ -59,9 +61,11 @@ fn seen(picture: &TerminalPicture<'_>) -> Seen {
         columns: screen
             .columns()
             .min(fit(picture.area.width, picture.cell.width)),
-        rows: screen
-            .rows()
-            .min(fit(picture.area.height, picture.cell.height)),
+        rows: screen.rows().min(
+            picture
+                .gaps
+                .rows_in(picture.area.height, picture.cell.height),
+        ),
     }
 }
 
@@ -80,7 +84,7 @@ fn place(picture: &TerminalPicture<'_>, row: usize, column: usize, columns: u32)
         y: picture
             .area
             .y
-            .saturating_add(offset(row, picture.cell.height)),
+            .saturating_add(offset(1, picture.gaps.top(row, picture.cell.height))),
         width: picture.cell.width.saturating_mul(columns),
         height: picture.cell.height,
     }
@@ -374,11 +378,12 @@ impl Rows {
             rows: seen.rows,
             first: picture.first,
             selected: picture.selected,
+            gaps: picture.gaps.clone(),
             atlas: letters.atlas.generation(),
         };
         // From another top row, what each row shows moves with the history,
         // which the damage of the screen does not tell.
-        let all = self.made_for != Some(wanted) || picture.first != 0;
+        let all = self.made_for.as_ref() != Some(&wanted) || picture.first != 0;
         self.made_for = Some(wanted);
         self.rows.resize_with(seen.rows, Row::default);
         let mut result = Ok(());

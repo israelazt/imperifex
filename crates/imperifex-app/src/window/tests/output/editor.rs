@@ -305,7 +305,10 @@ fn each_command_in_view_is_a_block_that_can_be_chosen_and_copied() {
     assert_eq!((ran.code, ran.took.as_deref()), (0, Some("0.1 s")));
     let command = blocks[0].command.expect("its command");
     // Four columns of 40 are written.
-    assert_eq!((command.y, command.free), (blocks[0].top, 360));
+    // Half the room between blocks is over its command, and with nothing before
+    // it there is no line to set it apart.
+    assert_eq!((command.y, command.free), (blocks[0].top + 8, 360));
+    assert!(!blocks[0].divided);
     let id = blocks[0].id;
     let on_it = (blocks[0].top + 1, 100);
     click(&mut core, (on_it.1, on_it.0));

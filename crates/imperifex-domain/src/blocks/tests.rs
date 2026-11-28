@@ -70,6 +70,15 @@ fn each_command_is_a_block_from_its_prompt_to_the_next_with_how_it_ended() {
 }
 
 #[test]
+fn only_a_block_with_something_written_over_it_is_to_be_set_apart() {
+    let follows: Vec<_> = seen(&two(), 0, 10)
+        .iter()
+        .map(|block| block.follows)
+        .collect();
+    assert_eq!(follows, [false, true, true]);
+}
+
+#[test]
 fn what_a_command_wrote_can_be_had_without_its_prompt_or_the_next() {
     let terminal = two();
     assert_eq!(output(&terminal, 1).as_deref(), Some("a\nb"));

@@ -45,7 +45,8 @@ pub fn draw_behind(model: &Model, ceiling: i32, into: &mut DrawList) {
                 color: model.palette.raised,
             });
         }
-        if block.starts_here && block.top > ceiling {
+        // The chosen one's background already sets it apart.
+        if block.divided && !block.selected && block.top > ceiling {
             let line = Rect {
                 x: signed(side),
                 y: block.top,
