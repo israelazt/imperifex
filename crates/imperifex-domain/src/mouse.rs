@@ -5,7 +5,7 @@
 
 use std::time::Duration;
 
-use crate::view::{Point, Pointer};
+use crate::view::{Button, Keys, Point, Pointer};
 
 /// The longest time between the two presses of a double click.
 const DOUBLE_CLICK: Duration = Duration::from_millis(400);
@@ -19,8 +19,10 @@ pub struct Mouse {
     position: Option<Point>,
     /// Where the left button went down, while it is down.
     held_from: Option<Point>,
-    /// When and where of a press that a second one would make double.
-    first_press: Option<(Duration, Point)>,
+    /// When and where of the last press, and which of a row of them it was,
+    /// while one more would go on with the row.
+    last_press: Option<(Duration, Point, u8)>,
+    keys: Keys,
     /// Since when it is still, unless a press or leaving ended the wait.
     still_since: Option<Duration>,
 }
@@ -61,7 +63,23 @@ impl Mouse {
         Pointer {
             position: self.position,
             held_from: self.held_from,
+            keys: self.keys,
             ..Pointer::default()
+        }
+    }
+
+    /// The keys held from now on.
+    pub fn hold(&mut self, keys: Keys) {
+        self.keys = keys;
+    }
+
+    /// The pointer went out of the window. While the button is held it goes on
+    /// being followed, as when what is dragged goes past the edge.
+    pub fn gone(&mut self) -> Pointer {
+        if self.held_from.is_some() {
+            self.place()
+        } else {
+            self.left()
         }
     }
 
@@ -78,12 +96,16 @@ impl Mouse {
     pub fn pressed(&mut self, at: Duration) -> Pointer {
         self.held_from = self.position;
         self.still_since = None;
-        let double = self.is_second_press(at);
-        // A third press starts again: three are not two double clicks.
-        self.first_press = self.position.filter(|_| !double).map(|place| (at, place));
+        let count = self.in_a_row(at);
+        // A fourth press starts again: four are not two double clicks.
+        self.last_press = self
+            .position
+            .filter(|_| count < 3)
+            .map(|place| (at, place, count));
         Pointer {
             pressed: true,
-            double_click: double,
+            double_click: count == 2,
+            triple_click: count == 3,
             ..self.place()
         }
     }
@@ -99,20 +121,34 @@ impl Mouse {
     }
 
     pub fn right_pressed(&mut self) -> Pointer {
-        self.first_press = None;
-        self.still_since = None;
+        self.last_press = None;
         Pointer {
             right_click: true,
+            ..self.other(Button::Right, true)
+        }
+    }
+
+    /// The middle button went down or up, or the right one went up.
+    pub fn other(&mut self, button: Button, down: bool) -> Pointer {
+        self.still_since = None;
+        Pointer {
+            other: Some((button, down)),
             ..self.place()
         }
     }
 
-    fn is_second_press(&self, at: Duration) -> bool {
-        let (Some((first, place)), Some(here)) = (self.first_press, self.position) else {
-            return false;
+    /// Which press in a row one at `at` is: 1 if it starts a new one.
+    fn in_a_row(&self, at: Duration) -> u8 {
+        let (Some((last, place, count)), Some(here)) = (self.last_press, self.position) else {
+            return 1;
         };
         let near = |a: i32, b: i32| a.abs_diff(b) <= DOUBLE_CLICK_SLACK;
-        at.saturating_sub(first) <= DOUBLE_CLICK && near(place.0, here.0) && near(place.1, here.1)
+        let soon = at.saturating_sub(last) <= DOUBLE_CLICK;
+        if soon && near(place.0, here.0) && near(place.1, here.1) {
+            count + 1
+        } else {
+            1
+        }
     }
 }
 
@@ -144,14 +180,37 @@ mod tests {
     }
 
     #[test]
-    fn two_presses_soon_and_close_are_a_double_click_and_a_third_is_not() {
+    fn a_third_press_in_a_row_is_a_triple_click_and_a_fourth_starts_again() {
+        let mut mouse = Mouse::default();
+        mouse.moved((10, 10), ms(0));
+        let found: Vec<_> = (0..5)
+            .map(|at| {
+                let pointer = mouse.pressed(ms(at * 100));
+                mouse.released();
+                (pointer.double_click, pointer.triple_click)
+            })
+            .collect();
+        let (single, double, triple) = ((false, false), (true, false), (false, true));
+        assert_eq!(found, [single, double, triple, single, double]);
+    }
+
+    #[test]
+    fn going_out_with_the_button_held_goes_on_being_followed() {
+        let mut mouse = Mouse::default();
+        mouse.moved((5, 5), ms(0));
+        mouse.pressed(ms(0));
+        assert_eq!(mouse.gone().held_from, Some((5, 5)));
+        mouse.released();
+        assert_eq!(mouse.gone(), Pointer::default());
+    }
+
+    #[test]
+    fn two_presses_soon_and_close_are_a_double_click() {
         let mut mouse = Mouse::default();
         mouse.moved((100, 20), ms(0));
         assert!(!click(&mut mouse, 1000));
         mouse.moved((106, 14), ms(0));
         assert!(click(&mut mouse, 1400));
-        assert!(!click(&mut mouse, 1500));
-        assert!(click(&mut mouse, 1600));
     }
 
     #[test]

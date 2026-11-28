@@ -5,6 +5,7 @@ use std::time::Duration;
 use imperifex_domain::draw::Rect;
 use imperifex_domain::font::CellSize;
 use imperifex_domain::input::KeyInput;
+use imperifex_domain::terminal::MouseTracking;
 
 use super::*;
 use crate::testing::{data, fake_parser, no_wake, FakeClock, FakeLauncher, Script};
@@ -48,9 +49,9 @@ fn running(script: Script) -> (Core, FakeLauncher) {
 
 impl Core {
     /// As if the program had asked to be told of the mouse, in digits.
-    fn ask_for_the_mouse(&mut self) {
+    fn ask_for_the_mouse(&mut self, tracking: MouseTracking) {
         let tab = self.output.tab_mut().expect("a shell");
-        tab.terminal_mut().modes.mouse_reports = true;
+        tab.terminal_mut().modes.mouse = tracking;
         tab.terminal_mut().modes.mouse_digits = true;
     }
 }
@@ -234,7 +235,7 @@ fn the_wheel_tells_the_program_the_cell_under_the_mouse_or_the_closest() {
         ((9000, 9000), "40;10"),
     ] {
         launcher.asked.borrow_mut().written.clear();
-        core.ask_for_the_mouse();
+        core.ask_for_the_mouse(MouseTracking::Clicks);
         core.wheel(1.0, at);
         let sent = launcher.asked.borrow().written.clone();
         assert_eq!(sent, format!("\x1b[<64;{cell}M").into_bytes(), "{at:?}");
@@ -242,3 +243,4 @@ fn the_wheel_tells_the_program_the_cell_under_the_mouse_or_the_closest() {
 }
 
 mod editor;
+mod pointing;

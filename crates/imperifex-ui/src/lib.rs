@@ -75,7 +75,9 @@ pub fn frame(model: &Model, pointer: &Pointer, measure: &dyn TextMeasure) -> Fra
     let (action, cursor) = titlebar::input(model, pointer);
     let action = action
         .or_else(|| in_editor(model, pointer, bottom.y, measure))
-        .or_else(|| blocks::input(model, pointer, measure));
+        .or_else(|| blocks::input(model, pointer, measure))
+        // Whatever nothing else takes: the application knows where the grid is.
+        .or_else(|| pointer.position.map(|_| Action::Output(*pointer)));
     Frame {
         draw,
         actions: action.into_iter().collect(),

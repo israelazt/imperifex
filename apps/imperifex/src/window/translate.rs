@@ -1,7 +1,7 @@
 //! From the words of the interface to winit's, and back.
 
 use imperifex_domain::input::{KeyInput, NamedKey};
-use imperifex_domain::view::{CursorIcon, Edge, Point};
+use imperifex_domain::view::{CursorIcon, Edge, Keys, Point};
 use winit::dpi::{LogicalSize, PhysicalPosition};
 use winit::event::{KeyEvent, MouseScrollDelta};
 use winit::keyboard::{Key, ModifiersState, NamedKey as Named};
@@ -110,6 +110,14 @@ fn text_of(event: &KeyEvent, modifiers: ModifiersState) -> Option<String> {
     })
 }
 
+pub fn keys(modifiers: ModifiersState) -> Keys {
+    Keys {
+        shift: modifiers.shift_key(),
+        ctrl: modifiers.control_key(),
+        alt: modifiers.alt_key(),
+    }
+}
+
 pub fn key(event: &KeyEvent, modifiers: ModifiersState) -> KeyInput {
     if is_the_systems(event, modifiers) {
         return KeyInput::default();
@@ -132,6 +140,8 @@ pub enum Shortcut {
     ToggleEditor,
     /// `Ctrl`+`V`, with Shift or not, and `Shift`+`Insert`.
     Paste,
+    /// `Ctrl`+`Shift`+`C` and `Ctrl`+`Insert`. `Ctrl`+`C` alone is a key.
+    Copy,
 }
 
 pub fn shortcut(event: &KeyEvent, modifiers: ModifiersState) -> Option<Shortcut> {
@@ -140,10 +150,13 @@ pub fn shortcut(event: &KeyEvent, modifiers: ModifiersState) -> Option<Shortcut>
         Key::Named(Named::PageUp) if shift => Some(Shortcut::Page { back: true }),
         Key::Named(Named::PageDown) if shift => Some(Shortcut::Page { back: false }),
         Key::Named(Named::Insert) if shift => Some(Shortcut::Paste),
+        Key::Named(Named::Insert) if modifiers.control_key() => Some(Shortcut::Copy),
         // With AltGr, which Windows gives as Ctrl and Alt, a letter writes.
         Key::Character(letter) if modifiers.control_key() && !modifiers.alt_key() => {
             if letter.eq_ignore_ascii_case("v") {
                 Some(Shortcut::Paste)
+            } else if shift && letter.eq_ignore_ascii_case("c") {
+                Some(Shortcut::Copy)
             } else {
                 (shift && letter.eq_ignore_ascii_case("e")).then_some(Shortcut::ToggleEditor)
             }

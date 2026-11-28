@@ -15,7 +15,7 @@ use imperifex_domain::i18n::{text, Language, Text};
 use imperifex_domain::mouse::Mouse;
 use imperifex_domain::ports::{Clock, Renderer, Wake};
 use imperifex_domain::settings::Settings;
-use imperifex_domain::view::Pointer;
+use imperifex_domain::view::{Button, Pointer};
 use imperifex_domain::{log_error, log_info, log_warn};
 use imperifex_platform::{
     D3dRenderer, DirectWriteText, DiskFolders, FileCommandHistory, SystemClock, WindowsAppearance,
@@ -205,6 +205,7 @@ impl App {
                     Some(Shortcut::Page { back }) => self.core.page(back),
                     Some(Shortcut::ToggleEditor) => self.core.toggle_editor(),
                     Some(Shortcut::Paste) => self.core.paste(),
+                    Some(Shortcut::Copy) => self.core.copy_selection(),
                     None => self.core.typed(&translate::key(event, self.modifiers)),
                 };
                 self.obey_all(event_loop, commands);
@@ -243,13 +244,20 @@ impl App {
                 let at = self.clock.monotonic();
                 self.mouse.moved(translate::point(position), at)
             }
-            WindowEvent::CursorLeft { .. } | WindowEvent::Focused(false) => self.mouse.left(),
+            WindowEvent::CursorLeft { .. } => self.mouse.gone(),
+            WindowEvent::Focused(false) => self.mouse.left(),
             WindowEvent::MouseInput { state, button, .. } => match (button, state) {
                 (MouseButton::Left, ElementState::Pressed) => {
                     self.mouse.pressed(self.clock.monotonic())
                 }
                 (MouseButton::Left, ElementState::Released) => self.mouse.released(),
                 (MouseButton::Right, ElementState::Pressed) => self.mouse.right_pressed(),
+                (MouseButton::Right, ElementState::Released) => {
+                    self.mouse.other(Button::Right, false)
+                }
+                (MouseButton::Middle, state) => self
+                    .mouse
+                    .other(Button::Middle, state == ElementState::Pressed),
                 _ => return None,
             },
             _ => return None,
@@ -291,7 +299,8 @@ impl ApplicationHandler<Told> for App {
         // size to settle.
         if matches!(cause, StartCause::ResumeTimeReached { .. }) {
             self.redraw_if_changed();
-            let commands = self.core.settle_size(self.clock.monotonic());
+            let mut commands = self.core.settle_size(self.clock.monotonic());
+            commands.extend(self.core.autoscroll());
             self.obey_all(event_loop, commands);
         }
         if self.core.has_unread() {
@@ -301,7 +310,11 @@ impl ApplicationHandler<Told> for App {
 
     fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
         let now = self.clock.monotonic();
-        let waits = [self.mouse.rests_in(now), self.core.settles_in(now)];
+        let waits = [
+            self.mouse.rests_in(now),
+            self.core.settles_in(now),
+            self.core.autoscrolls_in(),
+        ];
         event_loop.set_control_flow(match waits.into_iter().flatten().min() {
             // There is output left: back at once, after what else is waiting.
             _ if self.core.has_unread() => ControlFlow::Poll,
@@ -326,6 +339,7 @@ impl ApplicationHandler<Told> for App {
         }
         if let WindowEvent::ModifiersChanged(modifiers) = &event {
             self.modifiers = modifiers.state();
+            self.mouse.hold(translate::keys(self.modifiers));
         }
         self.key_event(event_loop, &event);
         self.wheel_event(event_loop, &event);

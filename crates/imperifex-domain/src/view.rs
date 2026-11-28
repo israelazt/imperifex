@@ -94,8 +94,30 @@ pub struct Pointer {
     pub released: bool,
     pub double_click: bool,
     pub right_click: bool,
+    /// Another button than the left one, and whether it went down or up.
+    pub other: Option<(Button, bool)>,
+    /// The press is the third of three in a row.
+    pub triple_click: bool,
+    /// The keys held.
+    pub keys: Keys,
     /// It has been still long enough to be told what is under it.
     pub rested: bool,
+}
+
+/// A button of the mouse.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Button {
+    Left,
+    Middle,
+    Right,
+}
+
+/// The keys that change what the mouse does.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct Keys {
+    pub shift: bool,
+    pub ctrl: bool,
+    pub alt: bool,
 }
 
 /// A side or a corner of the window.
@@ -129,8 +151,9 @@ pub enum Action {
         line: usize,
         column: usize,
     },
-    /// Choose a block of the output, or let go of it.
-    SelectBlock(u32),
+    /// What the mouse does where nothing else of the interface is: on the
+    /// output it selects, chooses a block or reaches the program.
+    Output(Pointer),
     /// Copy what the command of a block wrote.
     CopyBlock(u32),
 }

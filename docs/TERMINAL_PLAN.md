@@ -156,6 +156,7 @@ Valores del diseño nuevo (T-D20), copiados del código del lienzo el 2026-11-27
 | `warning` | `#F5C451` | `#7A5200` | Aviso |
 | `error` | `#FF7B72` | `#B3261E` | Falló |
 | `waiting` | `#C4A7FF` | `#6A3FC0` | El agente espera al autor |
+| `selection` (nuevo, T3.3) | `#2F5B4D` | `#BFE1D9` | Fondo del texto seleccionado: `accent` mezclado con `surface`. `text` da al menos 4,5:1 sobre él; la letra de un programa que baje de 3:1 se cambia por `text` |
 | `line` (nuevo) | `#383838` | `#DEDEE2` | Separador entre bloques y borde del panel. Es decoración: no lleva texto |
 | `close_hover` (nuevo) | `#C42B1C` | `#C42B1C` | Fondo de cerrar al pasar el ratón, con la equis en `#FFFFFF` (5,66:1), como en Windows |
 | `suggestion` (nuevo, T-D22) | `#949494` | `#686870` | Sugerencia en gris del editor, sobre `raised`. El lienzo trae `#858585` y `#74747D` (3,73 y 3,82:1); se ajustan lo mínimo para llegar a 4,5:1 (4,54 y 4,56), como en T-D21 |
@@ -550,6 +551,16 @@ Va después del commit de T2.9 y antes de mirar programas reales: así T2.11 los
 | T3.5 | Pantalla de Ajustes: tema, idioma, fuente, tamaño y shell por defecto | **Tema e idioma cambian sin reiniciar** y se recuerdan |
 | T3.6 | Búsqueda en el historial y enlaces | Pruebas y uso real |
 
+#### T3.3 · Ratón y selección (2026-11-28)
+El plan no traía pasos. Donde no decía nada se sigue lo que hace Windows Terminal, **para que el autor lo confirme:**
+- Arrastrar selecciona por caracteres (la celda entra al pasar su mitad); doble clic, una palabra (rutas y direcciones enteras; las comillas, paréntesis y líneas de cajas cortan); triple clic, la línea entera; `Mayús`+clic alarga. Arrastrar fuera de la salida mueve la vista una fila cada 50 ms.
+- `Ctrl`+`C` **con algo seleccionado copia** y quita la selección; sin selección interrumpe como antes. `Ctrl`+`Mayús`+`C` y `Ctrl`+`Insert` copian. `Esc` solo quita la selección. Escribir o pegar la quita y sigue. No se copia al soltar.
+- **Clic derecho:** copia si hay selección; si no, pega.
+- Un programa que pidió el ratón (`?1000`, `?1002`, `?1003`) recibe clics, arrastres y movimientos según lo que pidió, también con el botón central y el derecho. Con `Mayús`, el ratón es de la ventana.
+- Un bloque se elige **al soltar** un clic que no seleccionó nada (antes, al apretar). Un clic que quita una selección no elige bloque.
+- La selección se pierde si el programa escribe encima de ella o cambia el tamaño o la pantalla.
+- **Fuera de T3.3 por ahora:** seleccionar dentro de la caja del editor.
+
 **Hito:** el autor trabaja un día completo en Imperifex, incluido Claude Code, y anota lo que falta (A6).
 
 ### T4 · Medir y optimizar
@@ -769,6 +780,7 @@ La abrió un script, esperó 5 s, midió 60 s y la cerró pidiéndoselo (`CloseM
 
 ## Estado
 
+- [ ] **T3.3** (2026-11-28): programada, con `tools/check.ps1` y el `clippy` de Linux de las capas portables en verde. Probada solo con pruebas (dominio, ventana con shell falsa y el dibujo de la selección). **Falta probarla en la ventana real**, en una shell y en un programa de pantalla completa que pida el ratón; Claude no movió el ratón del autor. También falta que el autor confirme las decisiones de «T3.3 · Ratón y selección». Piezas: `domain::selection`, `domain::mouse_report` (de ahí sale ahora también la rueda), `app::window::pointing`; `Action::Output` sustituye a `Action::SelectBlock`. Sin dependencias nuevas.
 - 2026-11-27: **actualización del diseño:** editor de órdenes propio bajo la salida (T-D22), con la salida pegada abajo. Tres imágenes de `design/` cambian (oscuro, claro, inglés). El token nuevo `suggestion` se ajusta a 4,5:1. Las preguntas del editor quedan abiertas (A11 a A14), con su tarea T5.6. **T2 no cambia:** el editor necesita la integración de T5.1.
 - 2026-11-27: **diseño nuevo** (T-D20): siete imágenes en `design/`, del lienzo del autor; `design/screen.png` se borra. Paleta, ANSI y medidas en «Diseño: tema» y «Diseño: medidas»; T-D21 oscurece dos ANSI del tema claro; nuevas decisiones abiertas A8 a A10. T2 gana una tarea: **T2.10** aplica el diseño a lo ya hecho, y la revisión con programas reales pasa a **T2.11**. Lo que T2.8 y T2.9 llevan programado no cambia de pasos: se terminan, se suben y después va T2.10.
 - [ ] **Teclado (parte de T3.1) y `Ctrl`+`C`** (2026-11-27). Programado, con `tools/check.ps1` y el `clippy` de Linux en verde, y probado en la ventana (ver «Hechos medidos»). El autor confirmó en su Imperifex que ahora sí funciona (2026-11-28). Publicado. Teclas con modificadores como las escribe xterm, `F1` a `F12`, `Insert`, `RePág` y `AvPág`; `Alt` antepone `ESC`; `AltGr` solo escribe; `Alt`+`F4` y `Alt`+`Espacio` son de Windows. `Mayús`+`Enter` manda `ESC CR` solo a un programa que pide pegado delimitado (como Claude Code). **De T3.1 falta:** probar `AltGr` y teclas muertas en el PC real.

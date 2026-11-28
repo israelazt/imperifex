@@ -57,7 +57,8 @@ impl Grid {
         }
     }
 
-    fn goes_on(&self, line: usize) -> bool {
+    /// Whether the text of a line goes on in the next one.
+    pub(crate) fn goes_on(&self, line: usize) -> bool {
         let wrap = match line.checked_sub(self.history_len()) {
             Some(row) => self.rows.get(row).map(|row| row.wrap),
             None => self.history.get(line).map(|line| line.wrap),

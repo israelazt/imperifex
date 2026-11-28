@@ -144,16 +144,11 @@ fn the_chosen_block_is_raised_and_has_the_button_that_copies() {
     let press = |x, y| input(&model, &pressed(x, y), &FixedWidth);
     let inside = (button.x + 5, button.y + 5);
     assert_eq!(press(inside.0, inside.1), Some(Action::CopyBlock(4)));
-    assert_eq!(press(20, 140), Some(Action::SelectBlock(4)));
+    assert_eq!(press(20, 140), None, "beside the button");
 }
 
 #[test]
-fn only_a_press_on_a_block_that_ran_something_chooses_it() {
-    let mut waiting = block(700, 0);
-    (waiting.command, waiting.ran) = (None, None);
-    let empty = model(vec![waiting]);
-    assert_eq!(input(&empty, &pressed(20, 120), &FixedWidth), None);
+fn a_block_that_is_not_chosen_takes_no_press() {
     let ran = model(vec![block(700, 0)]);
-    assert_eq!(input(&ran, &pressed(20, 500), &FixedWidth), None);
-    assert_eq!(input(&ran, &at(20, 120), &FixedWidth), None, "not pressed");
+    assert_eq!(input(&ran, &pressed(20, 120), &FixedWidth), None);
 }

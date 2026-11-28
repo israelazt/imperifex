@@ -4,6 +4,7 @@
 use crate::draw::Rect;
 use crate::font::CellSize;
 use crate::grid::Damage;
+use crate::selection::Stretch;
 use crate::terminal::Terminal;
 use crate::theme::Palette;
 
@@ -16,6 +17,8 @@ pub struct TerminalPicture<'a> {
     /// The row of the screen at the top of the area: negative ones are of the
     /// history. With any but 0, `damage` says nothing of what is seen.
     pub first: isize,
+    /// What of the text is selected, its lines counted as rows of the screen.
+    pub selected: Option<Stretch>,
     /// Where the grid goes. Its top left cell is at the area's, and only whole
     /// cells are drawn.
     pub area: Rect,

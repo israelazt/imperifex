@@ -32,6 +32,16 @@ pub fn cell_colors(style: Style, palette: &Palette, adjust_contrast: bool) -> (R
     (text, background)
 }
 
+/// The colour of text of `ink` once its cell is selected: the program's if it
+/// is still seen on the selection, and else the theme's.
+pub fn selected_ink(ink: Rgb, palette: &Palette) -> Rgb {
+    if contrast(ink, palette.selection) < ENOUGH {
+        palette.text
+    } else {
+        ink
+    }
+}
+
 fn resolve(colour: Color, default: Rgb, palette: &Palette) -> Rgb {
     match colour {
         Color::Default => default,

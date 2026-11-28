@@ -4,6 +4,7 @@
 mod blocks;
 mod clipboard;
 mod output;
+mod pointing;
 mod typing;
 
 use imperifex_domain::draw::DrawList;
@@ -50,6 +51,7 @@ pub struct Core {
     pasting: clipboard::Pasting,
     /// The block of the output the user chose.
     chosen_block: Option<u32>,
+    pointing: pointing::Pointing,
 }
 
 impl Core {
@@ -65,6 +67,7 @@ impl Core {
         Self {
             pasting: clipboard::Pasting::default(),
             chosen_block: None,
+            pointing: pointing::Pointing::default(),
             typing,
             settings,
             appearance,
@@ -129,6 +132,9 @@ impl Core {
 
     pub fn set_focused(&mut self, focused: bool) {
         self.focused = focused;
+        if !focused {
+            self.pointing.let_go();
+        }
     }
 
     /// What the user asked through the interface, as orders for the window.
@@ -138,10 +144,7 @@ impl Core {
                 self.typing.place_cursor(line, column);
                 return redraw_if(true);
             }
-            Action::SelectBlock(id) => {
-                self.choose_block(id);
-                return redraw_if(true);
-            }
+            Action::Output(pointer) => return self.pointed(pointer),
             Action::CopyBlock(id) => {
                 self.copy_block(id);
                 return Vec::new();
@@ -155,7 +158,7 @@ impl Core {
             Action::Drag => WindowCommand::Drag,
             Action::Resize(edge) => WindowCommand::Resize(edge),
             Action::SystemMenu => WindowCommand::ShowSystemMenu,
-            Action::PlaceCursor { .. } | Action::SelectBlock(_) | Action::CopyBlock(_) => {
+            Action::PlaceCursor { .. } | Action::Output(_) | Action::CopyBlock(_) => {
                 WindowCommand::Redraw
             }
         }]

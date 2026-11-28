@@ -8,6 +8,26 @@ use crate::shell_state::ShellState;
 /// How many rows of history are kept when nobody says another number.
 pub const DEFAULT_HISTORY: usize = 10_000;
 
+/// Which of the things the mouse does a program asked for. Any but `Off` asks
+/// for the wheel.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum MouseTracking {
+    #[default]
+    Off,
+    /// Buttons going down and up (`?1000`).
+    Clicks,
+    /// Those, and moves with one held (`?1002`).
+    Drags,
+    /// Every move (`?1003`).
+    Moves,
+}
+
+impl MouseTracking {
+    pub fn is_on(self) -> bool {
+        self != Self::Off
+    }
+}
+
 /// What a program asked for that the window, not the screen, has to follow.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Modes {
@@ -16,8 +36,8 @@ pub struct Modes {
     pub application_cursor_keys: bool,
     /// Pasted text goes between marks.
     pub bracketed_paste: bool,
-    /// The program is to be told what the mouse does. So far only its wheel is.
-    pub mouse_reports: bool,
+    /// How much of what the mouse does the program is to be told.
+    pub mouse: MouseTracking,
     /// It is told in digits (SGR) and not in the old way.
     pub mouse_digits: bool,
 }
@@ -28,7 +48,7 @@ impl Default for Modes {
             cursor_visible: true,
             application_cursor_keys: false,
             bracketed_paste: false,
-            mouse_reports: false,
+            mouse: MouseTracking::Off,
             mouse_digits: false,
         }
     }

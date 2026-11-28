@@ -3,16 +3,13 @@
 
 use crate::grid::Grid;
 use crate::input::{bytes, KeyInput, NamedKey};
+use crate::mouse_report::{report, Told};
 use crate::terminal::Modes;
+use crate::view::Keys;
 
 /// How many rows one notch of the wheel moves, as Windows has it unless told
 /// otherwise.
 const ROWS_PER_NOTCH: f32 = 3.0;
-/// The buttons a mouse report names the wheel with.
-const WHEEL_UP: u8 = 64;
-const WHEEL_DOWN: u8 = 65;
-/// The furthest place the old kind of mouse report can name, counted from 0.
-const FURTHEST_OLD: u16 = 222;
 
 /// How many rows above the screen the view is: 0 shows the screen.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -90,7 +87,7 @@ impl Wheel {
     /// alternate screen that did not, which has no history to look at, gets the
     /// arrow keys. Otherwise the view moves.
     pub fn turn(&mut self, notches: f32, modes: Modes, alternate: bool, at: (u16, u16)) -> Turned {
-        let per_notch = if modes.mouse_reports {
+        let per_notch = if modes.mouse.is_on() {
             1.0
         } else {
             ROWS_PER_NOTCH
@@ -107,27 +104,15 @@ impl Wheel {
             return Turned::Nothing;
         }
         let times = usize::try_from(steps.unsigned_abs()).unwrap_or(0);
-        if modes.mouse_reports {
-            let button = if steps > 0 { WHEEL_UP } else { WHEEL_DOWN };
-            Turned::Send(report(button, at, modes).repeat(times))
+        let told = Told::Wheel { up: steps > 0 };
+        if let Some(sent) = report(told, at, Keys::default(), modes) {
+            Turned::Send(sent.repeat(times))
         } else if alternate {
             Turned::Send(arrow(steps > 0, modes).repeat(times))
         } else {
             Turned::Scroll(steps)
         }
     }
-}
-
-/// A button on a cell, as the program asked to be told: in digits (SGR), or in
-/// the old way, one byte each.
-fn report(button: u8, (column, row): (u16, u16), modes: Modes) -> Vec<u8> {
-    if modes.mouse_digits {
-        let (column, row) = (u32::from(column) + 1, u32::from(row) + 1);
-        return format!("\x1b[<{button};{column};{row}M").into_bytes();
-    }
-    // 32 is added to each, and places count from 1.
-    let place = |at: u16| u8::try_from(at.min(FURTHEST_OLD) + 33).unwrap_or(u8::MAX);
-    vec![0x1B, b'[', b'M', button + 32, place(column), place(row)]
 }
 
 fn arrow(up: bool, modes: Modes) -> Vec<u8> {

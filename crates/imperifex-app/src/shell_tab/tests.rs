@@ -3,6 +3,7 @@ use imperifex_domain::ports::PtyRead;
 
 use super::*;
 use crate::testing::{data, fake_parser, no_wake, FakeClock, FakeLauncher, Script};
+use imperifex_domain::terminal::MouseTracking;
 
 fn open_with(launcher: &FakeLauncher, chosen: Option<&str>) -> Result<ShellTab, String> {
     ShellTab::open(&Opening {
@@ -224,7 +225,7 @@ fn a_page_is_the_screen_but_one_row_and_stops_at_the_ends() {
 fn a_program_that_asked_for_the_mouse_gets_the_wheel_and_the_view_stays() {
     let launcher = lines_of_output();
     let mut tab = with_history(&launcher);
-    tab.terminal_mut().modes.mouse_reports = true;
+    tab.terminal_mut().modes.mouse = MouseTracking::Clicks;
     tab.terminal_mut().modes.mouse_digits = true;
     assert_eq!(tab.wheel(1.0, (2, 1)), Ok(false));
     assert_eq!(tab.back(), 0);

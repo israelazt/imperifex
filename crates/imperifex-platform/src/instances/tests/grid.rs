@@ -4,6 +4,7 @@ use imperifex_domain::font::CellSize;
 use imperifex_domain::grid::{Attributes, Color, Damage, Style};
 use imperifex_domain::interpret::apply;
 use imperifex_domain::picture::TerminalPicture;
+use imperifex_domain::selection::Stretch;
 use imperifex_domain::sequence::Sequence;
 use imperifex_domain::terminal::Terminal;
 use imperifex_domain::theme::{palette, Palette, Theme};
@@ -23,6 +24,7 @@ struct Window {
     palette: &'static Palette,
     focused: bool,
     first: isize,
+    selected: Option<Stretch>,
     batch: Batch,
     atlas: Atlas,
 }
@@ -43,6 +45,7 @@ impl Window {
             palette: palette(Theme::Dark),
             focused: true,
             first: 0,
+            selected: None,
             batch: Batch::default(),
             atlas: Atlas::new(256),
         }
@@ -71,6 +74,7 @@ impl Window {
             line: 1,
             focused: self.focused,
             first: self.first,
+            selected: self.selected,
         };
         let source = SquareLetters::default();
         let list = DrawList::default();
@@ -137,6 +141,33 @@ fn only_a_background_unlike_the_outputs_is_painted_and_all_go_under_the_letters(
     assert_eq!(solids(&found), [([100.0, 70.0, 10.0, 20.0], red)]);
     // The background of the second row comes before the letter of the first.
     assert!(found[0].glyph < 0.5);
+}
+
+#[test]
+fn what_is_selected_has_one_background_even_past_the_text_and_letting_go_removes_it() {
+    let mut window = Window::new();
+    window.write("a");
+    window.terminal.screen_mut().move_to(1, 0);
+    window.pen(on_red());
+    window.write("b");
+    window.frame();
+    window.selected = Some(Stretch {
+        from: (0, 0),
+        to: (1, 3),
+    });
+    // The damage says nothing changed: the selection alone makes them again.
+    let found = window.frame_with(&untouched());
+    let behind = colour(window.palette.selection);
+    assert_eq!(
+        solids(&found),
+        [
+            ([100.0, 50.0, 60.0, 20.0], behind),
+            ([100.0, 70.0, 30.0, 20.0], behind),
+        ]
+    );
+    window.selected = None;
+    let found = window.frame_with(&untouched());
+    assert_eq!(solids(&found).len(), 1, "only the program's red");
 }
 
 #[test]
@@ -336,6 +367,7 @@ fn what_floats_is_drawn_over_the_grid() {
         letters: 16.0,
         line: 1,
         focused: true,
+        selected: None,
         first: 0,
     };
     let list = DrawList {

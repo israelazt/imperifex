@@ -6,7 +6,8 @@ use imperifex_domain::draw::Rect;
 use imperifex_domain::font::CellSize;
 use imperifex_domain::grid::{Attributes, Cell, Grid, Span};
 use imperifex_domain::picture::TerminalPicture;
-use imperifex_domain::theme::{cell_colors, Palette, Rgb};
+use imperifex_domain::selection::Stretch;
+use imperifex_domain::theme::{cell_colors, selected_ink, Palette, Rgb};
 
 use super::{solid, Full, GridLook, Instance, Letters};
 
@@ -23,6 +24,7 @@ struct MadeFor {
     columns: usize,
     rows: usize,
     first: isize,
+    selected: Option<Stretch>,
     /// Of the atlas, where the glyphs of the rows are.
     atlas: u64,
 }
@@ -239,13 +241,28 @@ fn make_row(
     into.backgrounds.clear();
     into.fronts.clear();
     let cells = picture.terminal.screen().seen_row(picture.first, row);
+    let line = picture.first.saturating_add_unsigned(row) as i64;
+    let selected = picture
+        .selected
+        .and_then(|stretch| stretch.columns_on(line, columns));
+    // One for them all: a row of history has no cells at its end.
+    if let Some((from, to)) = selected {
+        let wide = u32::try_from(to - from).unwrap_or(0);
+        into.backgrounds.push(solid(
+            place(picture, row, from, wide),
+            picture.palette.selection,
+        ));
+    }
     let mut result = Ok(());
     for column in 0..columns {
         let Some(cell) = cells.get(column) else {
             break;
         };
-        let (ink, back) = cell_colors(cell.style(), picture.palette, picture.adjust_contrast);
-        if back != picture.palette.surface {
+        let (mut ink, back) = cell_colors(cell.style(), picture.palette, picture.adjust_contrast);
+        let is_selected = selected.is_some_and(|(from, to)| (from..to).contains(&column));
+        if is_selected {
+            ink = selected_ink(ink, picture.palette);
+        } else if back != picture.palette.surface {
             into.backgrounds
                 .push(solid(place(picture, row, column, 1), back));
         }
@@ -356,6 +373,7 @@ impl Rows {
             columns: seen.columns,
             rows: seen.rows,
             first: picture.first,
+            selected: picture.selected,
             atlas: letters.atlas.generation(),
         };
         // From another top row, what each row shows moves with the history,

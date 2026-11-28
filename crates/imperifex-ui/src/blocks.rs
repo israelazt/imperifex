@@ -73,8 +73,8 @@ pub fn draw_labels(
     }
 }
 
-/// What a press on the output asks: copying, on the button of the chosen
-/// block; else choosing the block under the mouse, if it ran something.
+/// What a press on the output asks of the blocks: copying, on the button of
+/// the chosen one. The rest of the output is for [`Action::Output`].
 pub fn input(model: &Model, pointer: &Pointer, measure: &dyn TextMeasure) -> Option<Action> {
     let at: Point = pointer.position.filter(|_| pointer.pressed)?;
     let block = model
@@ -84,10 +84,7 @@ pub fn input(model: &Model, pointer: &Pointer, measure: &dyn TextMeasure) -> Opt
     let button = labels::place(model, block, true, measure).and_then(|found| found.button());
     let on_button = button
         .is_some_and(|area| within(at.0, area.x, area.width) && within(at.1, area.y, area.height));
-    if on_button {
-        return Some(Action::CopyBlock(block.id));
-    }
-    (block.command.is_some() || block.ran.is_some()).then_some(Action::SelectBlock(block.id))
+    on_button.then_some(Action::CopyBlock(block.id))
 }
 
 #[cfg(test)]

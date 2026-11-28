@@ -2,6 +2,7 @@ use super::*;
 use crate::grid::Cell;
 use crate::interpret::apply;
 use crate::sequence::Sequence;
+use crate::terminal::MouseTracking;
 use crate::terminal::Terminal;
 
 /// A screen of 10 by 3 with a history of 5 rows at most.
@@ -94,7 +95,11 @@ fn clearing_the_history_or_the_alternate_screen_leaves_nothing_to_look_back_at()
 
 fn modes(mouse_reports: bool, mouse_digits: bool) -> Modes {
     Modes {
-        mouse_reports,
+        mouse: if mouse_reports {
+            MouseTracking::Clicks
+        } else {
+            MouseTracking::Off
+        },
         mouse_digits,
         ..Modes::default()
     }

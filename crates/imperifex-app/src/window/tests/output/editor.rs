@@ -5,6 +5,8 @@ use imperifex_domain::input::{KeyInput, NamedKey};
 use imperifex_domain::interpret::apply;
 use imperifex_domain::sequence::Sequence;
 use imperifex_domain::shell_state::ShellState;
+use imperifex_domain::terminal::MouseTracking;
+use imperifex_domain::view::Pointer;
 
 use super::*;
 use crate::testing::{FakeClipboard, FakeFolders, FakeHistory};
@@ -72,10 +74,10 @@ fn the_editor_is_shown_only_while_the_shell_waits_and_nothing_took_the_screen_or
     assert_eq!(shown.prompt, ["PS>"]);
     assert_eq!((shown.lines, shown.letters), (vec![String::new()], 16));
     let tab = core.output.tab_mut().expect("a shell");
-    tab.terminal_mut().modes.mouse_reports = true;
+    tab.terminal_mut().modes.mouse = MouseTracking::Clicks;
     assert_eq!(core.model().editor, None);
     let tab = core.output.tab_mut().expect("a shell");
-    tab.terminal_mut().modes.mouse_reports = false;
+    tab.terminal_mut().modes.mouse = MouseTracking::Off;
     tab.terminal_mut().enter_alternate_screen();
     assert_eq!(core.model().editor, None);
 }
@@ -305,13 +307,32 @@ fn each_command_in_view_is_a_block_that_can_be_chosen_and_copied() {
     // Four columns of 40 are written.
     assert_eq!((command.y, command.free), (blocks[0].top, 360));
     let id = blocks[0].id;
-    assert_eq!(core.apply(Action::SelectBlock(id)), [WindowCommand::Redraw]);
+    let on_it = (blocks[0].top + 1, 100);
+    click(&mut core, (on_it.1, on_it.0));
     assert!(core.model().blocks[0].selected);
     assert_eq!(core.apply(Action::CopyBlock(id)), []);
     let copied = clipboard.text.borrow().clone();
     assert_eq!(copied.as_deref(), Some("one\r\ntwo"));
-    core.apply(Action::SelectBlock(id));
+    let top = core.model().blocks[0].top;
+    click(&mut core, (on_it.1, top + 1));
     assert!(!core.model().blocks[0].selected);
+}
+
+/// The left button goes down and up at `place`.
+fn click(core: &mut Core, place: (i32, i32)) {
+    let pointer = Pointer {
+        position: Some(place),
+        ..Pointer::default()
+    };
+    core.apply(Action::Output(Pointer {
+        held_from: Some(place),
+        pressed: true,
+        ..pointer
+    }));
+    core.apply(Action::Output(Pointer {
+        released: true,
+        ..pointer
+    }));
 }
 
 #[test]

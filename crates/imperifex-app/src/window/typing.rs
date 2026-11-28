@@ -108,7 +108,7 @@ impl Typing {
     /// or the mouse.
     pub fn prompt<'a>(&self, tab: &'a ShellTab) -> Option<&'a [String]> {
         let terminal = tab.terminal();
-        let taken = terminal.on_alternate_screen() || terminal.modes.mouse_reports;
+        let taken = terminal.on_alternate_screen() || terminal.modes.mouse.is_on();
         match &terminal.shell {
             ShellState::Waiting(prompt) if self.on && tab.integrated() && !taken => Some(prompt),
             _ => None,
@@ -154,8 +154,12 @@ impl Core {
         // A key that writes something is a no to a paste that was asked about.
         let writes = input.key.is_some() || input.text.is_some();
         let warned = writes && self.pasting.forget();
+        if let Some(done) = writes.then(|| self.key_on_selection(input)).flatten() {
+            return done;
+        }
+        let unselected = writes && self.pointing.unselect();
         let mut commands = self.key_to_editor_or_shell(input);
-        if warned && commands.is_empty() {
+        if (warned || unselected) && commands.is_empty() {
             commands = redraw_if(true);
         }
         commands

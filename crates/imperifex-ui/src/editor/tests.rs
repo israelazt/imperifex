@@ -151,5 +151,9 @@ fn a_press_in_the_box_asks_for_the_cursor_at_the_closest_place_of_the_text() {
     assert_eq!(press(second.x + 700, second.y + 5), place(1, 5));
     // On the prompt, over the command, it is the first row.
     assert_eq!(press(second.x, second.y - 40), place(0, 0));
-    assert_eq!(press(400, 100), [], "the output is not the box");
+    let above = press(400, 100);
+    assert!(
+        matches!(above[..], [Action::Output(_)]),
+        "the output is not the box"
+    );
 }

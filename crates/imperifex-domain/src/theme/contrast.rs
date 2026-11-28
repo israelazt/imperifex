@@ -81,6 +81,17 @@ mod tests {
     }
 
     #[test]
+    fn selected_text_reads_and_the_selection_is_seen() {
+        for theme in Theme::ALL {
+            let p = palette(theme);
+            let text = contrast(p.text, p.selection);
+            assert!(text >= 4.5, "{theme:?}: {text}");
+            let seen = contrast(p.selection, p.surface);
+            assert!(seen >= 1.3, "{theme:?}: {seen}");
+        }
+    }
+
+    #[test]
     fn the_icon_that_closes_reads_on_its_red() {
         for theme in Theme::ALL {
             let p = palette(theme);

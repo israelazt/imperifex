@@ -109,6 +109,11 @@ impl Output {
         ))
     }
 
+    /// Where the room of the output starts, as last drawn.
+    pub fn top(&self) -> Option<i32> {
+        Some(self.place?.full.y)
+    }
+
     /// The size of the grid's cells, as last drawn.
     pub fn cell(&self) -> Option<CellSize> {
         Some(self.place?.cell)
@@ -185,6 +190,7 @@ impl Core {
             return Vec::new();
         };
         let read = tab.read(clock);
+        self.pointing.check(tab.terminal());
         self.output.unread = read.more;
         if read.ended {
             self.output.unread = false;
@@ -214,6 +220,9 @@ impl Core {
             .output
             .tab_mut()
             .is_some_and(|tab| tab.resize_if_settled(now));
+        if let (true, Some(tab)) = (changed, self.output.tab()) {
+            self.pointing.check(tab.terminal());
+        }
         redraw_if(changed)
     }
 
@@ -234,6 +243,9 @@ impl Core {
             log_warn!("the wheel did not reach the shell: {error}");
             false
         });
+        if moved {
+            self.follow_selection();
+        }
         redraw_if(moved)
     }
 
@@ -303,8 +315,10 @@ impl Core {
     pub fn picture<'a>(&'a self, damage: &'a Damage) -> Option<TerminalPicture<'a>> {
         let cell = self.output.place?.cell;
         let Layout { area, first, .. } = self.layout()?;
+        let terminal = self.output.tab()?.terminal();
         Some(TerminalPicture {
-            terminal: self.output.tab()?.terminal(),
+            terminal,
+            selected: self.pointing.stretch(terminal),
             damage,
             first,
             area,

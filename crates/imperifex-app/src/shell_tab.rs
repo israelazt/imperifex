@@ -214,7 +214,9 @@ impl ShellTab {
         self.scroll(if back { step } else { -step })
     }
 
-    fn scroll(&mut self, rows: i32) -> bool {
+    /// Moves the view `rows` back, or forward when negative. `true` if it
+    /// moved.
+    pub fn scroll(&mut self, rows: i32) -> bool {
         let before = self.view.back();
         self.view.scroll(rows, self.session.terminal.screen());
         self.view.back() != before

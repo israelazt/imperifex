@@ -3,7 +3,7 @@
 
 use crate::grid::Grid;
 use crate::sequence::Params;
-use crate::terminal::Terminal;
+use crate::terminal::{MouseTracking, Terminal};
 
 /// `ESC [ n h`, without a marker.
 pub(super) fn ansi(screen: &mut Grid, params: Params<'_>, on: bool) {
@@ -32,9 +32,9 @@ fn set(terminal: &mut Terminal, mode: u16, on: bool) {
         6 => terminal.screen_mut().set_origin(on),
         7 => terminal.screen_mut().autowrap = on,
         25 => terminal.modes.cursor_visible = on,
-        // Clicks; also what is dragged; also every move. Any of them asks for
-        // the wheel.
-        1000 | 1002 | 1003 => terminal.modes.mouse_reports = on,
+        1000 => track(terminal, MouseTracking::Clicks, on),
+        1002 => track(terminal, MouseTracking::Drags, on),
+        1003 => track(terminal, MouseTracking::Moves, on),
         1006 => terminal.modes.mouse_digits = on,
         2004 => terminal.modes.bracketed_paste = on,
         47 | 1047 => alternate(terminal, on),
@@ -51,6 +51,11 @@ fn set(terminal: &mut Terminal, mode: u16, on: bool) {
         }
         _ => {}
     }
+}
+
+/// Turning any of them off turns the mouse off.
+fn track(terminal: &mut Terminal, tracking: MouseTracking, on: bool) {
+    terminal.modes.mouse = if on { tracking } else { MouseTracking::Off };
 }
 
 fn alternate(terminal: &mut Terminal, on: bool) {

@@ -7,7 +7,7 @@ pub mod palette;
 
 use serde::{Deserialize, Serialize};
 
-pub use cell_colors::cell_colors;
+pub use cell_colors::{cell_colors, selected_ink};
 pub use palette::{palette, Palette, Rgb};
 
 /// What the user chose.
