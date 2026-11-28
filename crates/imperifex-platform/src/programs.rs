@@ -1,5 +1,5 @@
-//! Whether a program can be started by its name: whether it is in a folder of
-//! the `PATH`.
+//! What can be started here: whether a program is in a folder of the `PATH`,
+//! and whether WSL has a Linux to run.
 
 use std::path::Path;
 
@@ -23,6 +23,20 @@ impl Programs for PathPrograms {
     fn is_installed(&self, program: &str) -> bool {
         let path = std::env::var_os("PATH").unwrap_or_default();
         is_in(std::env::split_paths(&path), program)
+    }
+
+    #[cfg(windows)]
+    fn has_linux(&self) -> bool {
+        crate::wsl::has_distribution().unwrap_or_else(|error| {
+            imperifex_domain::log_warn!("whether WSL has a Linux is not known: {error}");
+            false
+        })
+    }
+
+    /// WSL is only of Windows.
+    #[cfg(not(windows))]
+    fn has_linux(&self) -> bool {
+        false
     }
 }
 

@@ -565,7 +565,7 @@ El plan no traía pasos. Donde no decía nada se sigue lo que hace Windows Termi
 #### T3.4 · Pestañas y perfiles (2026-11-28)
 El plan no traía pasos. Donde no decía nada se sigue lo que hace Windows Terminal, **para que el autor lo confirme:**
 - Cada pestaña tiene su shell, lo escrito en su editor, su selección y su bloque elegido. Todas se leen aunque no se vean y todas toman el tamaño de la ventana.
-- **Barra:** las pestañas, `+` (la shell de siempre) y `⌄` (menú con los perfiles instalados, buscados en el `PATH`). Si no caben, se estrechan y el nombre acaba en `…`; las que ni así caben no se dibujan. Se dejan 24 px de franja para mover la ventana.
+- **Barra:** las pestañas, `+` (la shell de siempre) y `⌄` (menú con los perfiles instalados, buscados en el `PATH`; **WSL, además, solo si tiene alguna distribución** en el registro, porque `wsl.exe` viene con Windows también sin WSL). Si no caben, se estrechan y el nombre acaba en `…`; las que ni así caben no se dibujan. Se dejan 24 px de franja para mover la ventana.
 - **Cerrar una pestaña:** con el ratón encima, su icono pasa a ser una equis (el lienzo no trae equis, y así no cambia el ancho); también el botón central y `Ctrl`+`Mayús`+`W`. Cerrar la última cierra Imperifex. Una shell que termina se lleva su pestaña.
 - **Atajos:** `Ctrl`+`Mayús`+`T` abre, `Ctrl`+`Tab` y `Ctrl`+`Mayús`+`Tab` cambian (ya no llegan al programa). `Esc` cierra el menú.
 - **Confirmar:** si de la shell cuelga algún proceso (sin contar la consola), la primera vez la barra de estado dice cuáles se terminarán y hay que repetir; cualquier otra cosa es un no. Al cerrar la ventana (también `Alt`+`F4`), igual, con cuántas pestañas tienen algo. Imperifex no termina procesos: cierra la consola y Windows se lo pide.
@@ -654,7 +654,7 @@ Camino más corto a algo que se vea: T1 → T2. A algo que se use: hasta T3. Si 
 | Cerrar con `ping` corriendo (`Ctrl`+`Mayús`+`W` y `Alt`+`F4`) | La primera vez avisa; la segunda no deja ningún proceso (0 de 12 con la ventana entera) |
 | `Ctrl`+`C` sin selección, con `ping` | Lo interrumpe |
 | Siete pestañas; equis y botón central | Se estrechan por igual y queda franja; las dos formas cierran |
-| WSL, sin instalar | Sale en el menú porque `wsl.exe` está en el `PATH`; al abrirlo, **`wsl.exe` ofrece instalarlo con cualquier tecla** |
+| WSL, sin instalar | Salía en el menú porque `wsl.exe` está en el `PATH`; al abrirlo, **`wsl.exe` ofrece instalarlo con cualquier tecla**. Arreglado después: sin distribuciones no sale |
 | Rueda tras varios bloques | Llega a la primera línea del historial y vuelve |
 
 Visto y sin arreglar: (a) en pantalla completa no hay margen, y los 8 px del borde de la ventana tapan casi toda la primera columna: arrastrar desde ahí cambia el tamaño; (b) con 640 px y seis pestañas, de los nombres solo queda «…»; (c) una orden que se estaba ejecutando mientras la ventana cambió de tamaño quedó sin su duración ni su ✓ (una vez; sin investigar); (d) a 12 px, algún espacio de un nombre de pestaña casi no se ve (el texto sin kerning de T2.8).

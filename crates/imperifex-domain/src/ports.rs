@@ -94,9 +94,12 @@ pub trait Processes {
     fn list(&self) -> Result<Vec<Listed>, String>;
 }
 
-/// The programs that can be started by their name alone.
+/// What can be started here.
 pub trait Programs {
+    /// Whether `program` can be started by its name alone.
     fn is_installed(&self, program: &str) -> bool;
+    /// Whether WSL has some Linux to run.
+    fn has_linux(&self) -> bool;
 }
 
 /// The text of the system's clipboard.

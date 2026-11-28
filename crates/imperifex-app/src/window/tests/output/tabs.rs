@@ -33,6 +33,10 @@ impl Programs for NoPwsh {
     fn is_installed(&self, program: &str) -> bool {
         program != "pwsh.exe"
     }
+
+    fn has_linux(&self) -> bool {
+        true
+    }
 }
 
 fn new_tab(core: &mut Core, launcher: &FakeLauncher, chosen: Option<&str>) -> Vec<WindowCommand> {

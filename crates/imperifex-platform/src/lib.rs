@@ -25,6 +25,8 @@ mod running;
 mod settings_file;
 #[cfg(windows)]
 mod text;
+#[cfg(windows)]
+mod wsl;
 
 #[cfg(windows)]
 pub use appearance::WindowsAppearance;

@@ -2,6 +2,7 @@
 
 use crate::command_line::{command_line, push_argument};
 use crate::i18n::{text, Language, Text};
+use crate::ports::Programs;
 
 /// How a shell wants the command it is given.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -112,14 +113,19 @@ pub fn tab_title(line: &str, set: Option<&str>, language: Language) -> String {
     }
 }
 
-/// The profiles that can be opened here, each with its name for the menu.
-pub fn installed(
-    is_installed: &dyn Fn(&str) -> bool,
-    language: Language,
-) -> Vec<(&'static str, String)> {
+/// The profiles that can be opened here, each with its name for the menu. The
+/// program of WSL is there also without WSL, and then offers to install it at
+/// the press of any key: it also takes a Linux to run. With no way to ask, all
+/// of them.
+pub fn installed(here: Option<&dyn Programs>, language: Language) -> Vec<(&'static str, String)> {
+    let opens = |profile: &ShellProfile| {
+        here.is_none_or(|here| {
+            here.is_installed(profile.program) && (profile.id != "wsl" || here.has_linux())
+        })
+    };
     PROFILES
         .into_iter()
-        .filter(|profile| is_installed(profile.program))
+        .filter(opens)
         .map(|profile| (profile.id, tab_name(profile.program, language)))
         .collect()
 }
@@ -237,12 +243,35 @@ mod tests {
         assert_eq!(title("powershell.exe", None), "Windows PowerShell");
     }
 
+    /// All is installed but `PowerShell` 7.
+    struct Here {
+        linux: bool,
+    }
+
+    impl Programs for Here {
+        fn is_installed(&self, program: &str) -> bool {
+            program != "pwsh.exe"
+        }
+
+        fn has_linux(&self) -> bool {
+            self.linux
+        }
+    }
+
     #[test]
     fn the_menu_has_the_profiles_that_are_installed_in_their_order() {
-        let found = installed(&|program| program != "pwsh.exe", Language::Spanish);
+        let found = installed(Some(&Here { linux: true }), Language::Spanish);
         let ids: Vec<_> = found.iter().map(|(id, _)| *id).collect();
         assert_eq!(ids, ["powershell", "cmd", "wsl"]);
         assert_eq!(found[1].1, "Símbolo del sistema");
+        assert_eq!(installed(None, Language::Spanish).len(), 4);
+    }
+
+    #[test]
+    fn wsl_is_not_offered_without_a_linux_to_run() {
+        let found = installed(Some(&Here { linux: false }), Language::English);
+        let ids: Vec<_> = found.iter().map(|(id, _)| *id).collect();
+        assert_eq!(ids, ["powershell", "cmd"]);
     }
 
     #[test]

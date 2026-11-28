@@ -291,13 +291,8 @@ impl Core {
         if self.strip.close_menu() {
             return;
         }
-        let programs = &self.strip.programs;
-        let is_installed = |program: &str| {
-            programs
-                .as_ref()
-                .is_none_or(|found| found.is_installed(program))
-        };
-        self.strip.menu = Some(installed(&is_installed, self.language));
+        let programs = self.strip.programs.as_deref();
+        self.strip.menu = Some(installed(programs, self.language));
     }
 
     /// What asks for a new tab: with the profile at `choice` of the menu, or
