@@ -25,7 +25,7 @@ pub fn tab(model: &Model, color: Rgb, measure: &dyn TextMeasure, into: &mut Draw
     let scale = model.scale;
     let (padding, gap) = (Space::M.px(scale), Space::S.px(scale));
     let icon = metrics::px(metrics::TAB_ICON, scale);
-    let size = metrics::px(metrics::TEXT, scale);
+    let size = metrics::px(metrics::TAB_TEXT, scale);
     let words = measure.width(name, UiFont::Text, size);
     let tall = metrics::px(metrics::TAB_HEIGHT, scale);
     let area = Rect {

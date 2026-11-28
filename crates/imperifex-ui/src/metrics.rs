@@ -20,7 +20,8 @@ pub const BORDER: f32 = 1.0;
 pub const TEXT: f32 = 13.0;
 pub const SECONDARY_TEXT: f32 = 12.0;
 pub const BUTTON_ICON: f32 = 10.0;
-pub const TAB_ICON: f32 = 16.0;
+pub const TAB_ICON: f32 = 14.0;
+pub const TAB_TEXT: f32 = 12.0;
 pub const STATUS_ICON: f32 = 12.0;
 
 /// A logical measure in whole physical pixels at the window's `scale`.

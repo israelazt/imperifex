@@ -91,6 +91,7 @@ La imagen era la referencia de estilo, no una especificación.
 | T-D27 | Antes A9. La duración, el resultado y «Copiar salida» **nunca tapan texto** sin que se pida: se dibujan si sus celdas están vacías; si no, solo con el ratón sobre el bloque, encima y con el fondo del bloque | Elegido por el autor (2026-11-27) |
 | T-D28 | Antes A10. Entre bloques **solo una línea**, en el borde entre dos filas; el bloque elegido ocupa filas enteras | Elegido por el autor (2026-11-27) |
 | T-D30 | Cambia T-D28, tras verlo en uso. **Entre bloques hay espacio, como en el lienzo:** `S` (8 px) a cada lado de la línea, y el fondo del bloque elegido sobresale `S` arriba y abajo. No hay línea sobre un bloque sin nada escrito antes, ni sobre el elegido. La consola conserva sus filas y columnas: las que ya no caben salen por arriba y se ven con la rueda. El espacio existe mientras la salida va pegada abajo; con el editor apagado no hay (se saldrían filas por abajo) | Pedido del autor (2026-11-28): la línea quedaba pegada a las letras |
+| T-D31 | Antes A8. Cada pestaña lleva **el título que pone el programa** (OSC 0); si no pone ninguno, el nombre del perfil | Elegido por el autor (2026-11-28) |
 | T-D29 | `Tab` en el editor **completa rutas** desde la carpeta de la shell (`OSC 9;9`); sin palabra delante, inserta 4 espacios (cambia T-D23). No completa órdenes ni parámetros | Elegido por el autor (2026-11-27) |
 
 ## Decisiones abiertas (cada una se cierra antes de su bloque)
@@ -99,7 +100,6 @@ La imagen era la referencia de estilo, no una especificación.
 |---|---|---|---|
 | A7 | ¿Qué ancho damos a lo que ConPTY cuenta distinto (acentos sueltos, emojis compuestos, banderas)? Ver «Hechos medidos», T1.6 | Antes de decidir, ver en T2 qué pasa con PSReadLine y Claude Code reales. Candidata: contar como ConPTY, que es quien coloca el cursor en Windows; falta comprobar qué hacen los programas de WSL | T3 |
 | A6 | ¿Qué otras funciones de Warp necesitas? | Decidirlo al terminar T3, usando ya Imperifex | T5 |
-| A8 | El diseño nombra las pestañas por perfil, y dos «PowerShell» no se distinguen. ¿Qué nombre lleva una pestaña? | El título que pone el programa (OSC 0); si no pone ninguno, el perfil | T3.4 |
 
 ## Fuera de este plan
 
@@ -208,7 +208,7 @@ En píxeles lógicos a 100 %. Lo que es espacio usa `Space` (entre paréntesis);
 | Parte | Medidas |
 |---|---|
 | Letra | Interfaz: `Segoe UI Variable Text` (si no está, `Segoe UI`), 13 px; secundarios y atajos, 12 px; títulos del panel, 14 px en peso 600. Salida: Cascadia Mono, 12 pt = 16 px, celda de 9×19. Iconos: Segoe Fluent Icons; el código de cada glifo se elige mirando la fuente y se anota en el commit |
-| Barra de título | 40 de alto, fondo `background`, sangría izquierda (`S`). Pestaña: 32 de alto, radio 6, relleno lateral (`M`), icono de 16 a (`S`) del nombre, (`Xs`) entre pestañas. La activa va en `raised` con `text`; las demás, sin fondo y en `muted`. Icono de agente a la derecha del nombre: `waiting` si espera, `ok` si terminó. `+` de 32×32 y `⌄` de 24×32, juntos. Botón de la paleta: 28 de alto, `raised`, texto `muted` de 12 px con el atajo, relleno (`M`), a (`M`) de los botones de ventana. Botones de ventana: 46×40, iconos de 10 |
+| Barra de título | 40 de alto, fondo `background`, sangría izquierda (`S`). Pestaña: 32 de alto, radio 6, relleno lateral (`M`), letra de 12 px e icono de 14 (pedido del autor, 2026-11-28; el lienzo trae 13 y 16) a (`S`) del nombre, (`Xs`) entre pestañas. La activa va en `raised` con `text`; las demás, sin fondo y en `muted`. Icono de agente a la derecha del nombre: `waiting` si espera, `ok` si terminó. `+` de 32×32 y `⌄` de 24×32, juntos. Botón de la paleta: 28 de alto, `raised`, texto `muted` de 12 px con el atajo, relleno (`M`), a (`M`) de los botones de ventana. Botones de ventana: 46×40, iconos de 10 |
 | Barra de contexto | 32 de alto, relleno lateral (`L`), (`Xl`) entre grupos, 12 px `muted`. Carpeta en Cascadia y en `text`, botón de copiar de 28×28 con radio 6. Rama y `↑N` en `text`; sin repositorio no se muestran |
 | Salida | Fondo `surface`, (`L`) alrededor; en la pantalla alternativa, 0 |
 | Bloques | Separador de 1 px en `line`, con (`S`) a cada lado (T-D30). Bloque elegido: fondo `raised`, radio 4, sobresale (`S`) a cada lado. En la fila de la orden, a la derecha y separados por (`M`): «Copiar salida» (solo en el elegido; 24 de alto, radio 4, fondo `surface`), la duración (12 px `muted`, coma decimal en español) y ✓ en `ok`, o ✗ y el código en `error` y en Cascadia. Ver A9 y A10. Con el editor (T-D22), la salida va **pegada abajo**: si sobran filas, el hueco queda arriba |
