@@ -14,7 +14,7 @@ Para quien programa: hazlas **en este orden, una tarea = un commit** con `tools/
     - **(a) Dejarlo anotado** como límite de Windows (recomendada): pasa solo en ese caso, la orden se ejecuta bien y `cls` limpia la pantalla (y el historial).
     - **(b) Usar la consola de Windows Terminal** (`conpty.dll` y `OpenConsole.exe`, de Microsoft) en vez de la de Windows. Es una dependencia que se reparte con Imperifex, y no está probado que no tenga el mismo fallo: antes haría falta una sonda.
     - **(c) Reinterpretar el repintado** en Imperifex para volver a colocar el texto y las marcas. Toca cómo se lee todo repintado, y el texto que ConPTY ya perdió no vuelve.
-- [ ] **S3 · Buscar dónde se pierde el historial al cambiar el tamaño** (lo apuntado en «Hechos medidos», T2.9: al encoger y volver a agrandar, queda un hueco abajo). **Solo investigar, sin arreglar:** primero comprueba si se pierden filas de verdad o si solo se dibujan mal. Usa la rueda (ya hay desplazamiento) o una prueba de la ventana con shell falsa que imite el repintado de ConPTY. Anota en «Hechos medidos» qué filas se pierden, en qué paso y por qué, con los números. Si la causa es el repintado de ConPTY, propón el arreglo como `Bloqueo` y espera al autor: tocar cómo se interpreta el repintado afecta a todo. Puede ir en el mismo commit que S2 si la causa es la misma.
+- [x] **S3 · Buscar dónde se pierde el historial al cambiar el tamaño** (hecha el 2026-11-28; además **se arregló**, T-D33: la causa estaba en nuestro reajuste y no en cómo se lee el repintado, y el autor había delegado las decisiones; falta verlo en la ventana) (lo apuntado en «Hechos medidos», T2.9: al encoger y volver a agrandar, queda un hueco abajo). **Solo investigar, sin arreglar:** primero comprueba si se pierden filas de verdad o si solo se dibujan mal. Usa la rueda (ya hay desplazamiento) o una prueba de la ventana con shell falsa que imite el repintado de ConPTY. Anota en «Hechos medidos» qué filas se pierden, en qué paso y por qué, con los números. Si la causa es el repintado de ConPTY, propón el arreglo como `Bloqueo` y espera al autor: tocar cómo se interpreta el repintado afecta a todo. Puede ir en el mismo commit que S2 si la causa es la misma.
 - [ ] **S4 · T3.5, la pantalla de Ajustes.** El plan no trae pasos: **antes de programar**, escribe aquí los pasos (qué se ve, dónde se abre, qué atajo y qué campos de `Settings` usa) siguiendo el lienzo de `design/` y lo que hace Windows Terminal donde el lienzo no dice nada. Márcalos «para que el autor lo confirme», como en T3.3 y T3.4, y **para hasta que confirme**. Hecho cuando: lo que dice la tabla de T3.
 - [ ] **S5 · T3.6, búsqueda en el historial y enlaces.** Igual que S4: primero los pasos y que el autor los confirme; después el programa.
 
@@ -109,6 +109,7 @@ La imagen era la referencia de estilo, no una especificación.
 | T-D30 | Cambia T-D28, tras verlo en uso. **Entre bloques hay espacio, como en el lienzo:** `S` (8 px) a cada lado de la línea, y el fondo del bloque elegido sobresale `S` arriba y abajo. No hay línea sobre un bloque sin nada escrito antes, ni sobre el elegido. La consola conserva sus filas y columnas: las que ya no caben salen por arriba y se ven con la rueda. El espacio existe mientras la salida va pegada abajo; con el editor apagado no hay (se saldrían filas por abajo) | Pedido del autor (2026-11-28): la línea quedaba pegada a las letras |
 | T-D31 | Antes A8. Cada pestaña lleva **el título que pone el programa** (OSC 0); si no pone ninguno, el nombre del perfil | Elegido por el autor (2026-11-28) |
 | T-D32 | Junto a la salida de un programa en pantalla completa **el ratón es del programa y los lados no cambian el tamaño** (ahí quedaban 0 px fuera de la salida). El ancho se cambia desde los lados y esquinas de las barras de título y de estado | Elegido por el autor (2026-11-28) |
+| T-D33 | **Al cambiar el tamaño, las filas del historial no bajan a la pantalla.** Al crecer, quedan filas vacías debajo de lo que había; con la salida pegada abajo (T-D22) el historial se sigue viendo encima. Cambia lo que hacía T1.5. Motivo: ConPTY no guarda historial, toma esas filas por vacías y repinta encima, y lo bajado se perdía | Claude, por delegación del autor (2026-11-28); el autor puede revisarlo |
 | T-D29 | `Tab` en el editor **completa rutas** desde la carpeta de la shell (`OSC 9;9`); sin palabra delante, inserta 4 espacios (cambia T-D23). No completa órdenes ni parámetros | Elegido por el autor (2026-11-27) |
 
 ## Decisiones abiertas (cada una se cierra antes de su bloque)
@@ -659,6 +660,20 @@ Camino más corto a algo que se vea: T1 → T2. A algo que se use: hasta T3. Si 
 
 ## Hechos medidos
 
+### S3 · El historial que se perdía al cambiar el tamaño (2026-11-28, sonda desechable: Windows PowerShell en ConPTY con el intérprete y el `Terminal` de Imperifex; 100×28, 60 filas numeradas salvo donde se dice, una ejecución por caso; con y sin integración da lo mismo)
+
+Después de **nuestro** reajuste nunca faltaba ninguna fila; faltaban **después del repintado de ConPTY**. Al crecer, Imperifex bajaba filas del historial a la pantalla; ConPTY no guarda historial, ponía vacías esas filas y repintaba encima: se perdían de la pantalla y del historial.
+
+| Caso | Filas perdidas antes | Con T-D33 |
+|---|---|---|
+| 28 → 12 → 28 filas | 16 | 0 |
+| 28 → 45 → 28 filas (como maximizar y restaurar) | 17 | 0 |
+| 28 → 8 → 28 filas, con 10 filas escritas | 3 | 0 |
+| 100 → 40 → 100 columnas | 1 | 0 |
+
+Con T-D33, en los cuatro casos el cursor de Imperifex queda en la misma fila antes y después del repintado. **Cada programa de pantalla completa** cambiaba las filas (sin márgenes, T-D5), así que también por ahí se perdían.
+
+
 ### S2 · La duración perdida al cambiar el tamaño (2026-11-28, Windows 10.0.26200.9974: sondas desechables con Windows PowerShell integrado y `imperifex window` en release; una ejecución por caso)
 
 | Caso | Visto |
@@ -841,6 +856,7 @@ La abrió un script, esperó 5 s, midió 60 s y la cerró pidiéndoselo (`CloseM
 
 ## Estado
 
+- [x] **S3** (2026-11-28): causa hallada y arreglada (T-D33), con prueba del dominio que falla sin el arreglo y la sonda con shells reales (ver «Hechos medidos»). **Pendiente: verlo en la ventana** (encoger, agrandar y subir con la rueda); la pantalla estaba bloqueada.
 - [x] **S2** (2026-11-28): reproducida y con causa (repintado de ConPTY); **cerrada como límite conocido** (salida (a), decisión delegada por el autor). Sin cambios de código.
 - [x] **S1** (2026-11-28, T-D32): con prueba de `ui` y vista en la ventana real con un programa de Node en pantalla completa (1000×640 a 100 %, una ejecución): arrastrar desde la primera columna llega al programa en la columna 1 y la ventana no cambia; un clic en el lado derecho le llega; con `Mayús` se copia desde la primera letra; la esquina de la barra de estado sigue cambiando el tamaño. **Falta que el autor la vea con Claude Code** en pantalla completa.
 - [ ] **T3.4** (2026-11-28): programada, con `tools/check.ps1` y el `clippy` de Linux de las capas portables en verde. Las pestañas y el cierre, con pruebas del servicio y de la interfaz. Con shells reales y sin ventana (sonda desechable, `powershell` y `cmd`, una ejecución): en reposo no cuelga nada de la shell; con `ping` corriendo se ve `PING`; al soltar la consola, la shell y `ping` terminan en unos 115 ms. Probadas en la ventana real por Claude el 2026-11-28, con permiso del autor (ver «Hechos medidos»); de ahí salieron dos arreglos: el nombre de una pestaña de `cmd` con una orden corriendo, y el borde del menú en una ventana estrecha. **Falta que el autor las use** y confirme las decisiones de «T3.4 · Pestañas y perfiles». Los perfiles `pwsh` y `wsl` siguen sin probar. Dependencias: solo una función más de `windows` (la lista de procesos).

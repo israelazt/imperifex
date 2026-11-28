@@ -11,7 +11,8 @@ fn side(asked: u16) -> usize {
 impl Grid {
     /// For the main screen: the lines that were cut because they did not fit
     /// are joined and cut again, history included. The cursor stays on its
-    /// text, and the scroll region goes back to the whole screen.
+    /// text, and the scroll region goes back to the whole screen. Rows of the
+    /// history do not come back to the screen.
     pub fn resize(&mut self, columns: u16, rows: u16) {
         let (columns, rows) = (side(columns), side(rows));
         if (columns, rows) == (self.columns, self.rows()) {
@@ -28,6 +29,7 @@ impl Grid {
         while let Some(line) = self.history.pop_oldest() {
             rewrap.row((line.cells(), line.wrap, line.mark), None);
         }
+        rewrap.history_ends();
         let Position { row, column } = self.cursor;
         let cursor = column + usize::from(self.wrap_pending);
         for (index, old) in self.rows.drain(..used).enumerate() {

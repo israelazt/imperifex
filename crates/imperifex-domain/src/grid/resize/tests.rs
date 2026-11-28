@@ -190,16 +190,28 @@ fn a_pending_wrap_is_still_pending() {
     assert_eq!(grid.text(), "abcd\ne");
 }
 
+/// The console keeps no history: made taller, it takes the new rows to be
+/// empty, under what it has, and paints them so. A row brought down from the
+/// history would be painted over, and lost.
 #[test]
-fn fewer_rows_send_the_top_ones_to_the_history_and_more_bring_them_back() {
+fn fewer_rows_send_the_top_ones_to_the_history_and_more_add_empty_ones_under() {
     let mut grid = grid(10, 3, "a\nb\nc");
     grid.resize(10, 1);
     assert_eq!(history(&grid), ["a", "b"]);
     assert_eq!(grid.text(), "c");
     grid.resize(10, 4);
-    assert_eq!(grid.history_len(), 0);
-    assert_eq!(grid.text(), "a\nb\nc\n");
-    assert_eq!(grid.cursor(), at(2, 1));
+    assert_eq!(history(&grid), ["a", "b"]);
+    assert_eq!(grid.text(), "c\n\n\n");
+    assert_eq!(grid.cursor(), at(0, 1));
+}
+
+#[test]
+fn lines_of_the_history_joined_by_a_wider_screen_stay_in_it() {
+    let mut grid = grid(4, 2, "abcdefg\nx\ny");
+    assert_eq!(history(&grid), ["abcd", "efg"]);
+    grid.resize(10, 2);
+    assert_eq!(history(&grid), ["abcdefg"]);
+    assert_eq!(grid.text(), "x\ny");
 }
 
 #[test]

@@ -17,6 +17,9 @@ pub(super) struct Rewrap {
     line: Vec<Cell>,
     /// What starts on it: it goes to the first of its new rows.
     mark: Option<Mark>,
+    /// How many of the rows cut, counted as `made`, are of the history: they
+    /// do not come down to the screen.
+    kept_above: usize,
     /// Where the cursor is in `line`, if it is on this line.
     pending: Option<usize>,
     /// The cursor's row, counted as `made`, and its column.
@@ -50,11 +53,18 @@ impl Rewrap {
             rows,
             out: History::new(history_limit + rows),
             made: 0,
+            kept_above: 0,
             line: Vec::new(),
             mark: None,
             pending: None,
             cursor: None,
         }
+    }
+
+    /// All of the history went in: what follows is of the screen. A line that
+    /// goes on from one into the other is of the screen, whole.
+    pub fn history_ends(&mut self) {
+        self.kept_above = self.made;
     }
 
     /// Takes the next old row; `cursor` is its column if the cursor is there.
@@ -127,7 +137,9 @@ impl Rewrap {
         }
     }
 
-    /// The last rows are the screen, and the cursor's row is one of them.
+    /// The last rows are the screen, and the cursor's row is one of them. What
+    /// was in the history stays there, even with the screen not full: the
+    /// console keeps no history, and paints those rows as empty.
     pub fn finish(mut self) -> Done {
         if !self.line.is_empty() || self.pending.is_some() {
             self.cut_line();
@@ -136,7 +148,11 @@ impl Rewrap {
         let forgotten = self.made - held;
         let (cursor_row, column) = self.cursor.unwrap_or((forgotten, 0));
         let cursor_row = cursor_row.saturating_sub(forgotten);
-        let start = held.saturating_sub(self.rows).min(cursor_row);
+        let kept_above = self.kept_above.saturating_sub(forgotten);
+        let start = held
+            .saturating_sub(self.rows)
+            .max(kept_above)
+            .min(cursor_row);
         let limit = self.out.limit() - self.rows;
         let mut history = History::new(limit);
         for _ in 0..start {
