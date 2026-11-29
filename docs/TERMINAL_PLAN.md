@@ -18,7 +18,7 @@ Para quien programa: hazlas **en este orden, una tarea = un commit** con `tools/
 - [ ] **S4 · T3.5, la pantalla de Ajustes** (programada el 2026-11-28; falta verla en la ventana y que el autor confirme los pasos). El plan no trae pasos: **antes de programar**, escribe aquí los pasos (qué se ve, dónde se abre, qué atajo y qué campos de `Settings` usa) siguiendo el lienzo de `design/` y lo que hace Windows Terminal donde el lienzo no dice nada. Márcalos «para que el autor lo confirme», como en T3.3 y T3.4, y **para hasta que confirme**. Hecho cuando: lo que dice la tabla de T3.
 - [ ] **S5 · T3.6, búsqueda en el historial y enlaces** (programada el 2026-11-28; falta verla en la ventana y que el autor confirme los pasos). Igual que S4: primero los pasos y que el autor los confirme; después el programa.
 
-**Por ver en la ventana** (S3 a S5; el 2026-11-28 la pantalla del equipo estaba bloqueada): (1) con 60 filas escritas, encoger la ventana, agrandarla y subir con la rueda: no falta ninguna; (2) `Ctrl`+`,`: cambiar tema e idioma, la fuente y el tamaño en caliente, cerrar y volver a abrir Imperifex y ver que se recuerdan; (3) `Ctrl`+`Mayús`+`F`: buscar algo del historial y saltar con `Enter`; (4) `Ctrl` sobre una dirección: se subraya, y `Ctrl`+clic abre el navegador. Ajustes, el cuadro de búsqueda y el menú se vieron **dibujados sin ventana** (a una textura, 1000×640, temas oscuro y claro de Ajustes): se ven enteros y con sus iconos.
+**Visto en la ventana** (S3 a S5, el 2026-11-28 ya con la pantalla desbloqueada; ver «Hechos medidos»): historial al cambiar el tamaño, Ajustes, búsqueda y enlaces funcionan. Sus menciones de «falta verlo en la ventana» quedan cerradas; en S4 y S5 falta que el autor confirme los pasos.
 
 Pendiente del autor (no lo hace Sonnet; se le recuerda al terminar S1 a S3): usar T3.3 y T3.4, también con Claude Code, y confirmar las decisiones de sus secciones; probar clics, pegar y «Copiar salida»; `AltGr` y teclas muertas (á, ñ, @, `\`); paso 6 de T2.10 y paso 2 de T2.11. Con T3 cerrado viene el **hito de un día de uso** y después T4.
 
@@ -681,6 +681,14 @@ Camino más corto a algo que se vea: T1 → T2. A algo que se use: hasta T3. Si 
 
 ## Hechos medidos
 
+### S3 a S5 · En la ventana real (2026-11-28, `imperifex window` en release con el código de `a9bfdcc`, 1000×640 a 100 %, Windows PowerShell integrado, una ejecución por caso; ajustes e historial en un `%APPDATA%` temporal)
+
+- **Historial (S3):** tras `1..60`, la ventana pasó a 400 de alto, volvió a 640, subió a 1000 y volvió a 640. Con la rueda se ven la orden y los números del 1 al 60, sin huecos.
+- **Ajustes (S4):** `Ctrl`+`,` abre la pantalla. Tema claro, inglés, `Cascadia Code` y 16 pt se aplicaron sin reiniciar, con teclado y con clic en las flechas; la consola quedó en 74×21 y siguió respondiendo. Tras cerrar y volver a abrir, los cuatro se recuerdan.
+- **Búsqueda (S5):** «aguja» dio 4 coincidencias sin mirar mayúsculas, empezando en la más reciente; `Enter` fue a las anteriores y `Mayús`+`Enter` volvió; sin coincidencias dice «No results»; el botón de cerrar devuelve el teclado a la caja de órdenes.
+- **Enlaces (S5):** con `Ctrl` se subraya la dirección `https`, sin el punto final; una `file:///` no se subraya y `Ctrl`+clic sobre ella no cambió nada. `Ctrl`+clic en la `https` trajo Edge al frente con «Example Domain».
+- **Sin probar en la ventana:** `Esc` en el cuadro de búsqueda, cambiar en Ajustes la shell, el contraste, la integración y el editor, y una dirección cortada entre dos filas.
+
 ### S3 · El historial que se perdía al cambiar el tamaño (2026-11-28, sonda desechable: Windows PowerShell en ConPTY con el intérprete y el `Terminal` de Imperifex; 100×28, 60 filas numeradas salvo donde se dice, una ejecución por caso; con y sin integración da lo mismo)
 
 Después de **nuestro** reajuste nunca faltaba ninguna fila; faltaban **después del repintado de ConPTY**. Al crecer, Imperifex bajaba filas del historial a la pantalla; ConPTY no guarda historial, ponía vacías esas filas y repintaba encima: se perdían de la pantalla y del historial.
@@ -877,6 +885,7 @@ La abrió un script, esperó 5 s, midió 60 s y la cerró pidiéndoselo (`CloseM
 
 ## Estado
 
+- [x] **S3 a S5 en la ventana** (2026-11-28): probadas sin fallos (ver «Hechos medidos»). Cierra los «falta verlo en la ventana» de las tres entradas siguientes. S4 y S5 siguen a la espera de que el autor confirme los pasos.
 - [ ] **S5 · T3.6** (2026-11-28): programada, con `tools/check.ps1` y el `clippy` de Linux de las capas portables en verde; pruebas del dominio, de la ventana y de la interfaz. Abrir un enlace solo se probó con un abridor falso: **no se abrió ningún navegador**. Dependencias: solo `ShellExecuteW`, de `windows`. **Falta verla en la ventana** y que el autor confirme «T3.6».
 - [ ] **S4 · T3.5** (2026-11-28): programada, con `tools/check.ps1` y el `clippy` de Linux de las capas portables en verde; pruebas del dominio, de la ventana (tema e idioma cambian al instante y se guardan) y de la interfaz. **Falta verla en la ventana** (la pantalla del equipo estaba bloqueada), el cambio de fuente en caliente incluido, y que el autor confirme «T3.5 · La pantalla de Ajustes».
 - [x] **S3** (2026-11-28): causa hallada y arreglada (T-D33), con prueba del dominio que falla sin el arreglo y la sonda con shells reales (ver «Hechos medidos»). **Pendiente: verlo en la ventana** (encoger, agrandar y subir con la rueda); la pantalla estaba bloqueada.
