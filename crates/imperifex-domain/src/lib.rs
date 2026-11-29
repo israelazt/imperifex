@@ -39,6 +39,7 @@ pub mod settings_page;
 pub mod shell;
 pub mod shell_state;
 pub mod space;
+pub mod tab_name;
 pub mod terminal;
 pub mod theme;
 pub mod view;

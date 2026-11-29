@@ -51,7 +51,7 @@ fn new_tab(core: &mut Core, launcher: &FakeLauncher, chosen: Option<&str>) -> Ve
 }
 
 /// A window with a tab of the usual shell and one of `cmd`, which is seen.
-fn two_tabs() -> (Core, FakeLauncher) {
+pub(super) fn two_tabs() -> (Core, FakeLauncher) {
     let (mut core, launcher) = running(Script::default());
     assert_eq!(
         new_tab(&mut core, &launcher, Some("cmd")),

@@ -79,6 +79,7 @@ impl Core {
 
     /// Opens the search box, or closes it if it was open.
     pub fn toggle_search(&mut self) -> Vec<WindowCommand> {
+        self.finish_renaming();
         if self.finding.close() {
             return redraw_if(true);
         }

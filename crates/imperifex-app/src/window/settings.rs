@@ -62,6 +62,7 @@ impl Core {
     }
 
     pub fn open_settings(&mut self) -> Vec<WindowCommand> {
+        self.finish_renaming();
         self.strip.close_menu();
         self.strip.forget();
         self.pasting.forget();

@@ -13,6 +13,7 @@ fn model(blocks: Vec<BlockView>) -> Model {
         profile: None,
         tabs: Vec::new(),
         active_tab: 0,
+        renaming: None,
         menu: None,
         settings: None,
         search: None,

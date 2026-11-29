@@ -11,6 +11,7 @@ fn model(scale: f32, maximized: bool) -> Model {
         profile: Some("PowerShell".into()),
         tabs: vec!["PowerShell".into()],
         active_tab: 0,
+        renaming: None,
         menu: None,
         settings: None,
         search: None,

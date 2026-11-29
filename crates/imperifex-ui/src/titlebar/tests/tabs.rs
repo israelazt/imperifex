@@ -1,6 +1,7 @@
 //! The tabs, the buttons after them and the menu of profiles.
 
-use imperifex_domain::view::Button as MouseButton;
+use imperifex_domain::theme::Rgb;
+use imperifex_domain::view::{Button as MouseButton, RenamingView};
 
 use super::*;
 use crate::titlebar::tabs::{menu_items, places, TabPlace};
@@ -196,4 +197,88 @@ fn the_menu_floats_with_its_names_and_stays_inside_the_window() {
     let (outside, _) = list.floating_rects[0];
     let right = outside.x + i32::try_from(outside.width).expect("small");
     assert!(outside.x >= 0 && right < 640, "{outside:?}");
+}
+
+#[test]
+fn a_second_press_on_a_tab_asks_to_name_it_and_one_on_its_icon_does_not() {
+    let model = two();
+    let (x, y) = on_name(&model, 1);
+    let again = Pointer {
+        double_click: true,
+        ..pressed(x, y)
+    };
+    assert_eq!(asked(&model, &again), Some(Action::RenameTab(1)));
+    assert_eq!(press(&model, (x, y)), Some(Action::SelectTab(1)));
+    let (x, y) = on_icon(&model, 1);
+    let again = Pointer {
+        double_click: true,
+        ..pressed(x, y)
+    };
+    assert_eq!(asked(&model, &again), None);
+}
+
+/// The same two tabs, the first being named.
+fn naming(text: &str, selected: bool) -> Model {
+    Model {
+        renaming: Some(RenamingView {
+            tab: 0,
+            text: text.into(),
+            selected,
+        }),
+        ..two()
+    }
+}
+
+fn said(model: &Model) -> Vec<String> {
+    let list = drawn(model, &Pointer::default());
+    list.texts.iter().map(|run| run.text.clone()).collect()
+}
+
+fn painted(model: &Model, color: Rgb) -> Option<Rect> {
+    let list = drawn(model, &Pointer::default());
+    let found = list.rounded.iter().find(|one| one.color == color);
+    found.map(|one| one.area)
+}
+
+#[test]
+fn the_field_takes_the_names_place_without_moving_the_tabs() {
+    let model = naming("api", true);
+    assert_eq!(places(&model, &FixedWidth), places(&two(), &FixedWidth));
+    assert!(said(&model).contains(&"api".to_string()));
+    assert!(!said(&model).contains(&"uno".to_string()));
+    // Selected, the colour of a selection is behind it; else the cursor is
+    // after it.
+    let selection = model.palette.selection;
+    assert!(painted(&model, selection).is_some());
+    let written = naming("api", false);
+    assert_eq!(painted(&written, selection), None);
+    let cursor = painted(&written, written.palette.accent).expect("the cursor");
+    assert_eq!(cursor.width, 2);
+}
+
+#[test]
+fn of_a_long_name_being_written_the_end_is_seen_and_it_stays_in_its_tab() {
+    let model = naming("abcdefghijklmnopqrstuvwxyz0123456789-fin", false);
+    let shown = said(&model);
+    // The tab is no wider than with its name, `uno`: three letters are seen.
+    assert!(shown.contains(&"fin".to_string()), "{shown:?}");
+    let tab = places(&model, &FixedWidth).tabs[0].area;
+    let cursor = painted(&model, model.palette.accent).expect("the cursor");
+    let right = tab.x + i32::try_from(tab.width).expect("small");
+    assert!(cursor.x >= tab.x && cursor.x + 2 <= right, "{cursor:?}");
+}
+
+#[test]
+fn a_tab_as_narrow_as_its_icon_draws_no_field() {
+    let names = ["a long name"; 14];
+    let model = Model {
+        renaming: Some(RenamingView {
+            tab: 0,
+            text: "oculto".into(),
+            selected: false,
+        }),
+        window: (640, 400),
+        ..with_tabs(&names, 0)
+    };
+    assert!(!said(&model).iter().any(|text| text.contains('o')));
 }

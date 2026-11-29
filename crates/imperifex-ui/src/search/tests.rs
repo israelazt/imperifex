@@ -10,6 +10,7 @@ fn model(view: SearchView) -> Model {
         profile: None,
         tabs: Vec::new(),
         active_tab: 0,
+        renaming: None,
         menu: None,
         settings: None,
         search: Some(view),

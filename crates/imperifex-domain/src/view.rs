@@ -14,6 +14,8 @@ pub struct Model {
     pub tabs: Vec<String>,
     /// Which of them is seen.
     pub active_tab: usize,
+    /// The field where a tab's name is written, while it is open.
+    pub renaming: Option<RenamingView>,
     /// The names of the profiles a new tab can open, while their menu is open.
     pub menu: Option<Vec<String>>,
     /// The settings screen, while it is open: it takes the output's place.
@@ -170,6 +172,16 @@ pub enum Edge {
     SouthWest,
 }
 
+/// What the field of a tab's name shows.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RenamingView {
+    /// The tab's place, from the left.
+    pub tab: usize,
+    pub text: String,
+    /// All of it is selected: what is written takes its place.
+    pub selected: bool,
+}
+
 /// What the user asked of the program through the interface.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Action {
@@ -195,6 +207,8 @@ pub enum Action {
     CopyBlock(u32),
     /// Go to the tab at this place.
     SelectTab(usize),
+    /// Write the name of the tab at this place.
+    RenameTab(usize),
     CloseTab(usize),
     /// Open a tab: with the profile at this place of the menu, or the usual
     /// one.

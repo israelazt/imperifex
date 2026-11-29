@@ -2,7 +2,7 @@
 //! for, which match is seen of how many, and the buttons that go to another and
 //! close it. It floats over the grid.
 
-use imperifex_domain::draw::{DrawList, Icon, Rect, UiFont};
+use imperifex_domain::draw::{tail, DrawList, Icon, Rect, UiFont};
 use imperifex_domain::i18n::{fill, text, Text};
 use imperifex_domain::ports::TextMeasure;
 use imperifex_domain::space::Space;
@@ -154,7 +154,9 @@ fn written(
     let x = found.all.x + padding;
     let room = u32::try_from(count_x - x - padding).unwrap_or(0);
     // The end of what is looked for is what is being written: it is kept.
-    let shown = tail(&view.query, room, words, measure);
+    let shown = tail(&view.query, &|part| {
+        measure.width(part, words.font, words.size) <= room
+    });
     let wide = if view.query.is_empty() {
         let hint = text(model.language, Text::SearchHint).to_string();
         dim.beside(x, found.all, hint, measure, over);
@@ -170,16 +172,6 @@ fn written(
         height: line,
     };
     into.floating_rects.push((cursor, palette.accent));
-}
-
-/// As much of the end of `text` as fits in `room`.
-fn tail(text: &str, room: u32, letters: Ink, measure: &dyn TextMeasure) -> String {
-    let fits = |part: &str| measure.width(part, letters.font, letters.size) <= room;
-    let start = text
-        .char_indices()
-        .map(|(at, _)| at)
-        .find(|&at| fits(&text[at..]));
-    start.map(|at| text[at..].to_string()).unwrap_or_default()
 }
 
 #[cfg(test)]

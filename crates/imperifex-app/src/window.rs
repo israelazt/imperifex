@@ -5,6 +5,7 @@ mod blocks;
 mod clipboard;
 mod output;
 mod pointing;
+mod renaming;
 mod search;
 mod settings;
 mod tabs;
@@ -115,6 +116,7 @@ impl Core {
                 .map(|tab| tab_name(tab.line(), self.language)),
             tabs: self.tab_titles(),
             active_tab: self.output.active,
+            renaming: self.renaming_view(),
             menu: self.strip.menu(),
             settings: self.settings_view(),
             search: self.search_view(),
@@ -167,10 +169,15 @@ impl Core {
 
     /// What the user asked through the interface, as orders for the window.
     pub fn apply(&mut self, action: Action) -> Vec<WindowCommand> {
-        match self.of_the_real_window(action) {
+        let accepted = self.leaves_the_field(action) && self.finish_renaming();
+        let mut commands = match self.of_the_real_window(action) {
             Some(command) => vec![command],
             None => self.of_the_core(action),
+        };
+        if accepted && commands.is_empty() {
+            commands = redraw_if(true);
         }
+        commands
     }
 
     /// What of the interface only the real window can do.
@@ -207,6 +214,7 @@ impl Core {
                 let closed = self.strip.close_menu() | self.page.close();
                 redraw_if(self.switch_to(index) || closed)
             }
+            Action::RenameTab(index) => self.start_renaming(index),
             Action::CloseTab(index) => {
                 self.strip.close_menu();
                 self.close_tab(index)

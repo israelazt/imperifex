@@ -24,6 +24,7 @@ fn model() -> Model {
         profile: None,
         tabs: Vec::new(),
         active_tab: 0,
+        renaming: None,
         menu: None,
         settings: Some(view()),
         search: None,

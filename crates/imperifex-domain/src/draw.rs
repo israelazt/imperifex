@@ -95,6 +95,15 @@ pub fn shortened(text: &str, fits: &dyn Fn(&str) -> bool) -> String {
         .unwrap_or_default()
 }
 
+/// As much of the end of `text` as `fits`.
+pub fn tail(text: &str, fits: &dyn Fn(&str) -> bool) -> String {
+    let start = text
+        .char_indices()
+        .map(|(at, _)| at)
+        .find(|&at| fits(&text[at..]));
+    start.map(|at| text[at..].to_string()).unwrap_or_default()
+}
+
 /// One line of text, from its top left corner.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TextRun {

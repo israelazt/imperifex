@@ -1,13 +1,14 @@
 //! The tabs of the window: opening them, going from one to another, closing
 //! them, which asks first if something runs in one, and the menu of profiles.
 
-use imperifex_domain::i18n::{fill, Text};
+use imperifex_domain::i18n::{fill, Language, Text};
 use imperifex_domain::log_warn;
 use imperifex_domain::ports::{Processes, Programs};
 use imperifex_domain::processes::started_by;
 use imperifex_domain::shell::installed;
 
 use super::pointing::Pointing;
+use super::renaming::Renaming;
 use super::typing::Draft;
 use super::{redraw_if, Core, Start, WindowCommand};
 use crate::shell_tab::{Opening, ShellTab};
@@ -25,6 +26,8 @@ pub(super) struct Tab {
     /// Its number, which no other tab gets.
     pub id: u32,
     pub shell: ShellTab,
+    /// The name given by hand, which wins over its program's one (T8.2).
+    pub name: Option<String>,
     aside: Aside,
     /// There may be output left to read.
     pub unread: bool,
@@ -42,8 +45,18 @@ enum Closing {
 /// A profile of the menu: its name in the settings and the one shown.
 type Choice = (&'static str, String);
 
+impl Tab {
+    /// What the tab is called.
+    pub fn title(&self, language: Language) -> String {
+        let chosen = self.name.clone();
+        chosen.unwrap_or_else(|| self.shell.title(language))
+    }
+}
+
 #[derive(Default)]
 pub(super) struct Strip {
+    /// The field of a tab's name, while it is open.
+    pub renaming: Option<Renaming>,
     processes: Option<Box<dyn Processes>>,
     programs: Option<Box<dyn Programs>>,
     /// The menu of profiles, while it is open.
@@ -109,7 +122,7 @@ impl Core {
 
     pub(super) fn tab_titles(&self) -> Vec<String> {
         let tabs = self.output.tabs.iter();
-        tabs.map(|tab| tab.shell.title(self.language)).collect()
+        tabs.map(|tab| tab.title(self.language)).collect()
     }
 
     /// Opens the window's first shell with the size that fits. Only the first
@@ -147,6 +160,7 @@ impl Core {
             wake: start.wake.clone(),
             integrate: self.settings.shell_integration,
         })?;
+        self.finish_renaming();
         // What belongs to the tab seen goes with it before another comes.
         self.swap_aside();
         self.pointing = Pointing::default();
@@ -159,6 +173,7 @@ impl Core {
         self.output.tabs.push(Tab {
             id: self.strip.opened,
             shell,
+            name: None,
             aside: Aside::default(),
             unread: false,
         });
@@ -183,6 +198,7 @@ impl Core {
         if index == self.output.active || index >= self.output.tabs.len() {
             return false;
         }
+        self.finish_renaming();
         self.swap_aside();
         self.output.active = index;
         self.swap_aside();
@@ -219,8 +235,12 @@ impl Core {
     /// Takes the tab at `index` away. Dropping its shell closes its console:
     /// nothing is terminated by us.
     pub(super) fn remove_tab(&mut self, index: usize) {
-        if index >= self.output.tabs.len() {
+        let Some(id) = self.output.tabs.get(index).map(|tab| tab.id) else {
             return;
+        };
+        // A field on a tab that leaves goes with it.
+        if matches!(&self.strip.renaming, Some(open) if open.is_of(id)) {
+            self.strip.renaming = None;
         }
         let active = self.output.active;
         if index != active {

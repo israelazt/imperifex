@@ -59,6 +59,9 @@ impl Core {
                 return Vec::new();
             }
         };
+        if self.strip.renaming.is_some() {
+            return self.paste_in_name(&text);
+        }
         if self.finding.is_open() {
             return self.paste_in_search(&text);
         }

@@ -1,13 +1,15 @@
 //! The tabs of the strip, the buttons that open another and the menu of
 //! profiles: where each is, how it looks and what the mouse asks of it.
 
-use imperifex_domain::draw::{shortened, DrawList, Icon, Rect, Rounded, UiFont};
+use imperifex_domain::draw::{DrawList, Icon, Rect, Rounded, UiFont};
 use imperifex_domain::i18n::{text, Text};
 use imperifex_domain::ports::TextMeasure;
 use imperifex_domain::space::Space;
-use imperifex_domain::view::{Action, Button as MouseButton, Model, Point, Pointer};
+use imperifex_domain::view::{Action, Button as MouseButton, Model, Point, Pointer, RenamingView};
 
 use super::{button_area, contains, height, Button};
+
+mod name;
 use crate::metrics;
 use crate::text::{half_of_the_rest, Ink};
 
@@ -164,10 +166,11 @@ pub fn draw(model: &Model, pointer: &Pointer, measure: &dyn TextMeasure, into: &
         }
         let hovered = matches!(over, Some(Part::Tab(found) | Part::Close(found)) if found == at);
         let closing = over == Some(Part::Close(at));
+        let field = model.renaming.as_ref().filter(|open| open.tab == at);
         draw_tab(
             model,
             *place,
-            name,
+            (name, field),
             (active, hovered, closing),
             measure,
             into,
@@ -198,7 +201,7 @@ pub fn draw(model: &Model, pointer: &Pointer, measure: &dyn TextMeasure, into: &
 fn draw_tab(
     model: &Model,
     place: TabPlace,
-    name: &str,
+    (words, field): (&str, Option<&RenamingView>),
     (active, hovered, closing): (bool, bool, bool),
     measure: &dyn TextMeasure,
     into: &mut DrawList,
@@ -239,18 +242,18 @@ fn draw_tab(
     glyph.centred(icon, icon_area, measure, into);
     let used = sizes.padding * 2 + sizes.icon + sizes.gap;
     let room = place.area.width.saturating_sub(used);
-    let said = shortened(name, &|text| {
-        measure.width(text, UiFont::Text, sizes.letters) <= room
-    });
-    if !said.is_empty() {
-        let letters = Ink {
-            font: UiFont::Text,
-            size: sizes.letters,
-            color,
-        };
-        let at = icon_area.x + signed(sizes.icon + sizes.gap);
-        letters.beside(at, place.area, said, measure, into);
+    let at = icon_area.x + signed(sizes.icon + sizes.gap);
+    let where_it_goes = (at, place.area, room);
+    if let Some(open) = field {
+        name::draw_field(model, open, where_it_goes, measure, into);
+        return;
     }
+    let letters = Ink {
+        font: UiFont::Text,
+        size: sizes.letters,
+        color,
+    };
+    name::draw(words, letters, where_it_goes, measure, into);
 }
 
 /// What the open menu lists: the profiles and, after them, the settings.
@@ -366,7 +369,13 @@ pub fn action(part: Part, places: &Places, pointer: &Pointer) -> Option<Action> 
         }
     }
     if let Part::Tab(tab) = part {
-        return pointer.pressed.then_some(Action::SelectTab(tab));
+        // The first press of the two already went to it.
+        let asked = if pointer.double_click {
+            Action::RenameTab(tab)
+        } else {
+            Action::SelectTab(tab)
+        };
+        return pointer.pressed.then_some(asked);
     }
     let began_here = pointer
         .held_from
