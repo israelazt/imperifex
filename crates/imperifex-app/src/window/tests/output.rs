@@ -215,11 +215,11 @@ fn the_wheel_moves_what_is_drawn_and_asks_for_a_frame() {
     ));
     read(&mut core);
     draw(&mut core);
-    assert_eq!(core.wheel(1.0, (100, 100)), [WindowCommand::Redraw]);
+    assert_eq!(core.wheel(1.0, (100, 100), false), [WindowCommand::Redraw]);
     let damage = core.take_damage();
     assert_eq!(core.picture(&damage).expect("a picture").first, -3);
     assert_eq!(core.page_view(false), [WindowCommand::Redraw]);
-    assert_eq!(core.wheel(-1.0, (100, 100)), []);
+    assert_eq!(core.wheel(-1.0, (100, 100), false), []);
 }
 
 #[test]
@@ -236,7 +236,7 @@ fn the_wheel_tells_the_program_the_cell_under_the_mouse_or_the_closest() {
     ] {
         launcher.asked.borrow_mut().written.clear();
         core.ask_for_the_mouse(MouseTracking::Clicks);
-        core.wheel(1.0, at);
+        core.wheel(1.0, at, false);
         let sent = launcher.asked.borrow().written.clone();
         assert_eq!(sent, format!("\x1b[<64;{cell}M").into_bytes(), "{at:?}");
     }
@@ -247,3 +247,4 @@ mod pointing;
 mod search;
 mod settings;
 mod tabs;
+mod zoom;

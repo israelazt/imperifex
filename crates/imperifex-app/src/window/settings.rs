@@ -7,6 +7,7 @@ use imperifex_domain::log_warn;
 use imperifex_domain::settings_page::{Choices, Field};
 use imperifex_domain::shell::installed;
 use imperifex_domain::view::{SettingRow, SettingsView};
+use imperifex_domain::zoom::Zoom;
 
 use super::{current_theme, redraw_if, Core, WindowCommand};
 use crate::settings::SettingsService;
@@ -138,7 +139,9 @@ impl Core {
                 }
             }
             Field::Editor => self.typing.on = self.settings.command_editor,
-            Field::Font | Field::FontSize | Field::Shell => {}
+            // The size chosen here is the one wanted, zoomed or not.
+            Field::FontSize => self.zoom = Zoom::default(),
+            Field::Font | Field::Shell => {}
             Field::Contrast | Field::Integration => {}
         }
     }

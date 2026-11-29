@@ -42,3 +42,4 @@ pub mod space;
 pub mod terminal;
 pub mod theme;
 pub mod view;
+pub mod zoom;

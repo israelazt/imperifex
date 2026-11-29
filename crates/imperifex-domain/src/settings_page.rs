@@ -150,7 +150,7 @@ fn turn<T: Clone + PartialEq>(all: &[T], current: &T, forward: bool) -> T {
 /// A point more or less, from a whole one, within the sizes a font can have.
 /// It stops at the ends: going around would jump from the largest to the
 /// smallest.
-fn next_size(size: f32, forward: bool) -> f32 {
+pub(crate) fn next_size(size: f32, forward: bool) -> f32 {
     let step = if forward { 1.0 } else { -1.0 };
     let from = if forward { size.floor() } else { size.ceil() };
     let wanted = f64::from(from + step);

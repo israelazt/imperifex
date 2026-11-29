@@ -245,6 +245,7 @@ impl App {
             if event.state == ElementState::Pressed {
                 let commands = match translate::shortcut(event, self.modifiers) {
                     Some(Shortcut::Page { back }) => self.core.page_view(back),
+                    Some(Shortcut::Zoom(step)) => self.core.zoom(step),
                     Some(Shortcut::Settings) => self.core.open_settings(),
                     Some(Shortcut::Search) => self.core.toggle_search(),
                     Some(Shortcut::ToggleEditor) => self.core.toggle_editor(),
@@ -266,7 +267,8 @@ impl App {
             return;
         };
         let at = self.mouse.position().unwrap_or_default();
-        let commands = self.core.wheel(translate::notches(*delta), at);
+        let ctrl = self.modifiers.control_key();
+        let commands = self.core.wheel(translate::notches(*delta), at, ctrl);
         self.obey_all(event_loop, commands);
     }
 

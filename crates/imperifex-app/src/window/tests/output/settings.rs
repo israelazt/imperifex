@@ -54,7 +54,7 @@ fn while_it_is_open_it_takes_the_outputs_place_and_the_keys() {
     };
     assert_eq!(core.typed(&typed), []);
     assert_eq!(core.paste(), []);
-    assert_eq!(core.wheel(1.0, (100, 100)), []);
+    assert_eq!(core.wheel(1.0, (100, 100), false), []);
     assert!(launcher.asked.borrow().written.is_empty());
     assert_eq!(core.typed(&key(NamedKey::Escape)), [WindowCommand::Redraw]);
     assert_eq!(core.model().settings, None);

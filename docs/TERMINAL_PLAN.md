@@ -649,7 +649,8 @@ Ninguna tarea trae pasos todavía. **Antes de programar cada una**, quien progra
 
 T8.7 cambia de qué es cada cosa: T6 (agentes) debe saltar al **panel** del agente, no solo a su pestaña. Por eso T8 va antes de T6.
 
-#### T8.1 · Zoom de la letra (pasos escritos el 2026-11-28, **para que el autor los confirme**; sin programar)
+#### T8.1 · Zoom de la letra (pasos escritos y programados el 2026-11-28)
+El autor contestó «dale con lo que sigue» cuando se le pidió confirmar estos pasos con la recomendación (el zoom dura solo la sesión); Claude lo tomó como confirmación. El autor puede cambiarlo.
 1. **Teclas:** agrandar con `Ctrl` y `+` o `=` (en el teclado latinoamericano `+` tiene tecla propia y `=` pide `Mayús`), achicar con `Ctrl`+`-`, volver con `Ctrl`+`0`; también las del teclado numérico. Con `Alt` pulsado no cuentan (`AltGr` escribe). Estas teclas dejan de llegar al programa; `Ctrl`+`_` sigue llegando.
 2. **Rueda:** con `Ctrl`, un punto por muesca, hacia arriba agranda; lo que no llega a una muesca se guarda (panel táctil). **Si el programa pidió el ratón, la rueda es suya.** En pantalla completa sin ratón, `Ctrl`+rueda hace zoom en vez de enviar flechas. `Core` tiene que recibir si `Ctrl` está pulsado: hoy la rueda no se lo dice.
 3. **Tamaño:** de punto en punto, entre los mismos límites que Ajustes (6 a 72 pt), sin dar la vuelta, con la misma regla de `domain`. Cambian la cuadrícula y el editor de órdenes; las pestañas, las barras y Ajustes no.
@@ -659,7 +660,7 @@ T8.7 cambia de qué es cada cosa: T6 (agentes) debe saltar al **panel** del agen
 - **Límite que hereda (S2):** agrandar la letra quita columnas, y eso con un programa en pantalla completa es el caso en que ConPTY repinta mal.
 - **Hecho cuando:** pruebas de las teclas (las dos distribuciones y `AltGr`), de la rueda (con y sin ratón pedido, y fracciones), de los límites, de que `Ctrl`+`0` vuelve al tamaño de Ajustes y de que el archivo no cambia; a mano, recorrer todos los tamaños (el atlas de letras se vacía si se llena: ver que el texto sigue bien) y mirar la nitidez a 100, 125 y 150 %.
 
-#### T8.2 · Renombrar pestañas (pasos escritos el 2026-11-28, **para que el autor los confirme**; sin programar)
+#### T8.2 · Renombrar pestañas (pasos escritos el 2026-11-28; confirmados igual que T8.1; sin programar)
 1. **Empezar:** doble clic sobre la pestaña (no sobre su equis); el primer clic la selecciona, como hoy. **No se añade un menú de pestaña:** hoy no existe, y con el doble clic basta para T8.2.
 2. **El campo:** ocupa el nombre dentro de la pestaña, sin cambiar su ancho. Empieza con el nombre actual seleccionado: escribir lo reemplaza y `Retroceso` lo borra entero. Después, como en el cuadro de búsqueda, se escribe y se borra solo al final. Si no cabe, se ve el final. Pegar toma la primera línea. Hasta 64 caracteres, sin caracteres de control. Mientras está abierto, el teclado no llega a la shell.
 3. **Terminar:** `Enter` acepta y `Esc` cancela. Pulsar fuera, cambiar de pestaña o abrir otra cosa acepta; si la pestaña se cierra, se descarta.
@@ -921,6 +922,7 @@ La abrió un script, esperó 5 s, midió 60 s y la cerró pidiéndoselo (`CloseM
 
 ## Estado
 
+- [ ] **T8.1** (2026-11-28): programada, con `tools/check.ps1` y el `clippy` de Linux de las capas portables en verde. En la ventana (release, 1000×640 a 100 %): con `Ctrl`+`+` (tecla y teclado numérico) la consola pasó de 107×28 a 74×21 y con `Ctrl`+`0` volvió; `Ctrl`+rueda achica y agranda; no se escribió el archivo de ajustes. **Falta, con el autor:** recorrer todos los tamaños y mirar la nitidez a 100, 125 y 150 %. Al probarlo apareció **texto perdido al volver de una letra grande** (el principio de una línea que a ese ancho quedaba entre el historial y la pantalla): se trata aparte.
 - [ ] **T8.1 y T8.2, pasos escritos** (2026-11-28): sin programar; **esperan que el autor los confirme** y que diga cuánto dura el zoom. T8.4 cambia de lista de prohibidos a lista de permitidos y deja fuera las rutas de red. Sigue sin decidir la meta de velocidad: «Objetivo» pide ser más rápida que Warp en cada medida y T4 admite igualar o aceptar una diferencia.
 - [ ] **T8 añadido** (2026-11-28, T-D34): el autor eligió qué falta de Warp. Sin pasos todavía: cada tarea los escribe y los confirma el autor antes de programar. Va tras T5 y antes de T6; T8.1 y T8.2 pueden adelantarse.
 - [x] **S3 a S5 en la ventana** (2026-11-28): probadas sin fallos (ver «Hechos medidos»). Cierra los «falta verlo en la ventana» de las tres entradas siguientes. S4 y S5 siguen a la espera de que el autor confirme los pasos.

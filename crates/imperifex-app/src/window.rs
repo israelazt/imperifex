@@ -9,6 +9,7 @@ mod search;
 mod settings;
 mod tabs;
 mod typing;
+mod zoom;
 
 use imperifex_domain::draw::DrawList;
 use imperifex_domain::i18n::{text, Language, Text};
@@ -18,6 +19,7 @@ use imperifex_domain::settings::Settings;
 use imperifex_domain::shell::tab_name;
 use imperifex_domain::theme::{palette, resolve_theme, Theme};
 use imperifex_domain::view::{Action, Edge, Model};
+use imperifex_domain::zoom::Zoom;
 
 pub use output::Start;
 
@@ -63,6 +65,7 @@ pub struct Core {
     strip: tabs::Strip,
     page: settings::Page,
     finding: search::Finding,
+    zoom: Zoom,
 }
 
 impl Core {
@@ -82,6 +85,7 @@ impl Core {
             strip: tabs::Strip::default(),
             page: settings::Page::default(),
             finding: search::Finding::default(),
+            zoom: Zoom::default(),
             typing,
             settings,
             appearance,

@@ -2,6 +2,7 @@
 
 use imperifex_domain::input::{KeyInput, NamedKey};
 use imperifex_domain::view::{CursorIcon, Edge, Keys, Point};
+use imperifex_domain::zoom::{zoom_key, ZoomStep};
 use winit::dpi::{LogicalSize, PhysicalPosition};
 use winit::event::{KeyEvent, MouseScrollDelta};
 use winit::keyboard::{Key, ModifiersState, NamedKey as Named};
@@ -147,6 +148,8 @@ pub enum Shortcut {
     /// `Ctrl`+`Shift`+`T` and `Ctrl`+`Shift`+`W`.
     NewTab,
     CloseTab,
+    /// `Ctrl` with `+`, `=`, `-` or `0`.
+    Zoom(ZoomStep),
     /// `Ctrl`+`,`.
     Settings,
     /// `Ctrl`+`Shift`+`F`.
@@ -172,6 +175,9 @@ pub fn shortcut(event: &KeyEvent, modifiers: ModifiersState) -> Option<Shortcut>
         {
             Some(Shortcut::Settings)
         }
+        Key::Character(sign) if zoom_of(sign, modifiers).is_some() => {
+            zoom_of(sign, modifiers).map(Shortcut::Zoom)
+        }
         // With AltGr, which Windows gives as Ctrl and Alt, a letter writes.
         Key::Character(letter) if modifiers.control_key() && !modifiers.alt_key() => {
             if letter.eq_ignore_ascii_case("v") {
@@ -184,6 +190,10 @@ pub fn shortcut(event: &KeyEvent, modifiers: ModifiersState) -> Option<Shortcut>
         }
         _ => None,
     }
+}
+
+fn zoom_of(sign: &str, modifiers: ModifiersState) -> Option<ZoomStep> {
+    zoom_key(sign, modifiers.control_key(), modifiers.alt_key())
 }
 
 /// What `Ctrl`+`Shift` with `letter` is for.

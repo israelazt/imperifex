@@ -152,7 +152,7 @@ impl Core {
     pub(super) fn editor_view(&self) -> Option<EditorView> {
         let prompt = self.typing.prompt(self.output.tab()?)?;
         let editor = &self.typing.draft.editor;
-        let letters = pixels_of_points(self.settings.font.size, self.scale);
+        let letters = pixels_of_points(self.font_points(), self.scale);
         Some(EditorView {
             prompt: prompt.to_vec(),
             lines: editor.text().split('\n').map(str::to_string).collect(),

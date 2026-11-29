@@ -119,11 +119,6 @@ impl Output {
 }
 
 impl Core {
-    /// The size of the grid's letters in points, to measure its cell.
-    pub fn font_points(&self) -> f32 {
-        self.settings.font.size
-    }
-
     /// The output has all of `full`, and of it the grid now goes in `seen`,
     /// with cells of `cell`.
     pub fn fit(&mut self, full: Rect, seen: Rect, cell: CellSize, now: Duration) {
@@ -223,7 +218,8 @@ impl Core {
     }
 
     /// The wheel turned `notches`, up when positive, with the mouse at `at`.
-    pub fn wheel(&mut self, notches: f32, at: Point) -> Vec<WindowCommand> {
+    /// With `Ctrl` it zooms, unless the program asked for the mouse.
+    pub fn wheel(&mut self, notches: f32, at: Point, ctrl: bool) -> Vec<WindowCommand> {
         if self.page.is_open() {
             return Vec::new();
         }
@@ -233,6 +229,9 @@ impl Core {
         let Some(tab) = self.output.tab_mut() else {
             return Vec::new();
         };
+        if ctrl && !tab.terminal().modes.mouse.is_on() {
+            return self.zoom_by_wheel(notches);
+        }
         let moved = tab.wheel(notches, cell).unwrap_or_else(|error| {
             log_warn!("the wheel did not reach the shell: {error}");
             false
@@ -344,7 +343,7 @@ impl Core {
             palette: palette(self.theme),
             adjust_contrast: self.settings.adjust_contrast,
             cell,
-            letters: pixels_of_points(self.settings.font.size, self.scale),
+            letters: pixels_of_points(self.font_points(), self.scale),
             // One logical pixel; a scale is never negative.
             line: self.scale.round().max(1.0) as u32,
             focused: self.focused,
