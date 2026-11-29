@@ -24,7 +24,7 @@ Pendiente del autor (no lo hace Sonnet; se le recuerda al terminar S1 a S3): usa
 
 ## Objetivo
 
-Una terminal que el autor use a diario en lugar de Warp, con el aspecto de las imágenes de `design/` (T-D20), tema claro y oscuro, español e inglés, y un panel que diga qué hacen sus agentes de consola.
+Una terminal que el autor use a diario en lugar de Warp, con el aspecto de las imágenes de `design/` (T-D20), tema claro y oscuro, español e inglés, un panel que diga qué hacen sus agentes de consola, y lo que el autor usa de Warp sin su IA (T-D34, bloque T8). Más rápida que Warp en cada medida de T4.
 
 ## La referencia de diseño (desde el 2026-11-27)
 
@@ -112,6 +112,7 @@ La imagen era la referencia de estilo, no una especificación.
 | T-D31 | Antes A8. Cada pestaña lleva **el título que pone el programa** (OSC 0); si no pone ninguno, el nombre del perfil | Elegido por el autor (2026-11-28) |
 | T-D32 | Junto a la salida de un programa en pantalla completa **el ratón es del programa y los lados no cambian el tamaño** (ahí quedaban 0 px fuera de la salida). El ancho se cambia desde los lados y esquinas de las barras de título y de estado | Elegido por el autor (2026-11-28) |
 | T-D33 | **Al cambiar el tamaño, las filas del historial no bajan a la pantalla.** Al crecer, quedan filas vacías debajo de lo que había; con la salida pegada abajo (T-D22) el historial se sigue viendo encima. Cambia lo que hacía T1.5. Motivo: ConPTY no guarda historial, toma esas filas por vacías y repinta encima, y lo bajado se perdía | Claude, por delegación del autor (2026-11-28); el autor puede revisarlo |
+| T-D34 | Cierra A6. **Lo que se añade de Warp** (bloque T8): paneles divididos, `Ctrl`+`R` en las órdenes pasadas, renombrar pestañas, bloques dentro de SSH y de subshells, clic en una ruta de archivo para abrirla, zoom de la letra y otras shells. **Quedan fuera:** la IA de Warp, Warp Drive (no lo usa) y, de momento, los temas propios. Imperifex es para el autor, aunque se publique como código abierto | Elegido por el autor (2026-11-28) |
 | T-D29 | `Tab` en el editor **completa rutas** desde la carpeta de la shell (`OSC 9;9`); sin palabra delante, inserta 4 espacios (cambia T-D23). No completa órdenes ni parámetros | Elegido por el autor (2026-11-27) |
 
 ## Decisiones abiertas (cada una se cierra antes de su bloque)
@@ -119,16 +120,17 @@ La imagen era la referencia de estilo, no una especificación.
 | # | Pregunta | Recomendación | Antes de |
 |---|---|---|---|
 | A7 | ¿Qué ancho damos a lo que ConPTY cuenta distinto (acentos sueltos, emojis compuestos, banderas)? Ver «Hechos medidos», T1.6 | Antes de decidir, ver en T2 qué pasa con PSReadLine y Claude Code reales. Candidata: contar como ConPTY, que es quien coloca el cursor en Windows; falta comprobar qué hacen los programas de WSL | T3 |
-| A6 | ¿Qué otras funciones de Warp necesitas? | Decidirlo al terminar T3, usando ya Imperifex | T5 |
+| A6 | ~~¿Qué otras funciones de Warp necesitas?~~ **Cerrada por T-D34** (2026-11-28). Lo que el día de uso del hito descubra que falta se añade a T8 | — | — |
 
 ## Fuera de este plan
 
 - Motor de agentes propio, llamadas a API de modelos, claves y costos.
 - Lanzar o definir agentes desde Imperifex, y responderles desde el panel.
 - Sincronización, cuentas y telemetría.
-- Paneles divididos (se revisa en A6).
+- La IA de Warp: el modo agente, pedir órdenes en lenguaje natural, explicar errores (T-D34).
+- Warp Drive: flujos de trabajo, cuadernos y variables guardados en la nube y compartidos (T-D34).
 - Linux y macOS (la arquitectura no les cierra la puerta). WSL sí entra, como un perfil de shell.
-- Temas hechos por el usuario.
+- Temas hechos por el usuario, de momento (T-D34).
 
 ## Lo que dijo el bloque 1 del banco sobre el diseño (2026-11-25)
 
@@ -632,6 +634,21 @@ El lienzo no los dibuja. Como en S4, Claude escribió los pasos y los programó 
 | T5.5 | Repaso visual contra las imágenes de `design/` (T-D20): los dos temas, los dos idiomas, sin integración y pantalla completa | Capturas aprobadas por el autor |
 | T5.6 | Editor de órdenes propio (T-D22), tras cerrar A11 a A14. Solo aparece con integración y con la shell esperando una orden. Las filas del prompt que dibuja la shell (de A a B en OSC 133) no se pintan mientras está la caja, para que el prompt no salga dos veces. Al ejecutar, la orden se envía a la shell y queda en el bloque como siempre. Si la integración se pierde o un programa toma la terminal, la caja desaparece y las teclas van a la shell | Pruebas del editor (texto, varias líneas, sugerencia, historial), y con PowerShell y bash de WSL reales: la orden llega entera, una sola vez y bien entrecomillada. Sin integración, la terminal funciona como antes. La latencia de una tecla en la caja se mide en T4 |
 
+### T8 · Lo que falta de Warp (T-D34)
+Ninguna tarea trae pasos todavía. **Antes de programar cada una**, quien programa escribe sus pasos debajo de esta tabla: qué se ve, qué atajos usa, qué cambia en `Settings` y qué hace Warp o Windows Terminal donde el lienzo de `design/` no dice nada. Los marca «para que el autor lo confirme», como en T3.3 y T3.4, y **para hasta que confirme**. Una tarea = un commit. T8.1 y T8.2 no dependen de nada y pueden adelantarse; el resto, en este orden.
+
+| # | Tarea | Hecho cuando |
+|---|---|---|
+| T8.1 | **Zoom de la letra:** `Ctrl`+`=` agranda, `Ctrl`+`-` achica, `Ctrl`+`0` vuelve al tamaño de Ajustes, y `Ctrl`+rueda (si el programa no pidió el ratón). Se recalcula la celda, todas las pestañas toman el tamaño nuevo y ConPTY recibe las filas y columnas nuevas. Decidir con el autor si el zoom se guarda en `font.size` o dura solo la sesión (Windows Terminal: solo la sesión) | Pruebas de los límites (mínimo y máximo) y del reajuste; a mano, nítido a 100, 125 y 150 % |
+| T8.2 | **Renombrar pestañas:** doble clic en la pestaña o una entrada del menú de la pestaña; el nombre puesto gana al título del programa (T-D31) hasta que se borre, y un nombre vacío vuelve al automático | Pruebas del servicio de pestañas: el nombre sobrevive a los cambios de título y al reajuste |
+| T8.3 | **`Ctrl`+`R` en las órdenes pasadas:** una lista sobre el editor con las órdenes de `CommandHistory` (T-D24) que contienen lo escrito, la más reciente primero; `↑` y `↓` eligen, `Enter` la pone en el editor **sin ejecutarla**, `Esc` cancela. Solo con el editor encendido; sin él, `Ctrl`+`R` sigue yendo a la shell (PSReadLine tiene el suyo). Decidir con el autor si se guardan también la carpeta, la fecha y el resultado de cada orden: cambia el formato del archivo de historial y la carpeta pide leer OSC 7 | Pruebas del filtro y del teclado; 10 000 órdenes filtradas por tecla en menos de un cuadro (medido) |
+| T8.4 | **Clic en una ruta de archivo:** con `Ctrl`, una ruta que existe (absoluta, o relativa a la carpeta de la shell; también `ruta:línea:columna`) se subraya como los enlaces de T3.6 y `Ctrl`+clic la abre: con el programa de Windows, o con el editor de Ajustes si hay uno (p. ej. `code -g`). Se comprueba que existe justo antes de abrirla; nunca se ejecuta un `.exe`, `.bat`, `.ps1` ni otro ejecutable: se abre su carpeta. Requiere saber la carpeta de cada bloque (OSC 7 u `OSC 9;9`) | Pruebas de qué cuenta como ruta y de la lista de extensiones que no se abren; a mano con la salida de `cargo` y de `git` |
+| T8.5 | **Otras shells:** PowerShell 7 (`pwsh`, hoy sin probar), bash de Git, y bash, zsh y fish de WSL. Cada una, en el menú solo si está instalada, y con integración (OSC 133 y 7) cargada **sin editar el perfil del usuario**, como T5.1. Lo que no esté instalado en este PC se anota como sin probar, no se da por bueno | Cada shell instalada: se abre, el editor y los bloques funcionan, y su prompt y su perfil no cambian |
+| T8.6 | **Bloques dentro de SSH y de subshells:** al escribir `ssh`, `wsl`, `bash`, `zsh` o `fish` desde una shell con integración, la barra de estado ofrece activar los bloques ahí. Si se acepta, se envía la integración de T8.5 **solo a esa sesión**: nada se escribe en archivos del equipo remoto. Se recuerda por equipo solo si el autor lo pide. Al salir de la subshell vuelve la integración de la de fuera | Pruebas con una shell falsa que anida; a mano con una subshell de WSL y un SSH a un equipo de prueba |
+| T8.7 | **Paneles divididos:** cada pestaña es un árbol de paneles y cada panel tiene su shell, su editor, su selección y sus bloques (lo que hoy es de la pestaña). Dividir a lo ancho y a lo alto, mover el foco, cambiar el tamaño arrastrando la línea o con el teclado, y cerrar un panel con la misma confirmación que una pestaña (T3.4). Atajos como Windows Terminal salvo que el autor diga otra cosa. El lienzo no dibuja paneles: **el autor aprueba antes una captura** de cómo se ven la línea y el panel con el foco | Pruebas del árbol (dividir, cerrar, tamaños, foco); cada panel le da a ConPTY su tamaño; a mano con tres paneles y Claude Code en uno |
+
+T8.7 cambia de qué es cada cosa: T6 (agentes) debe saltar al **panel** del agente, no solo a su pestaña. Por eso T8 va antes de T6.
+
 ### T6 · Agentes (requiere A0)
 | # | Tarea | Hecho cuando |
 |---|---|---|
@@ -651,7 +668,7 @@ Zip en Releases, bucket de Scoop, y terminal predeterminada de Windows como una 
 ## Orden y dependencias
 
 ```
-T1 → T2 → T3 → [hito: uso diario] → T4 → T5 → T6 → T7
+T1 → T2 → T3 → [hito: uso diario] → T4 → T5 → T8 → T6 → T7
 A0 (en cualquier momento) ───────────────────────────────────────────→ T6
 ```
 
@@ -885,6 +902,7 @@ La abrió un script, esperó 5 s, midió 60 s y la cerró pidiéndoselo (`CloseM
 
 ## Estado
 
+- [ ] **T8 añadido** (2026-11-28, T-D34): el autor eligió qué falta de Warp. Sin pasos todavía: cada tarea los escribe y los confirma el autor antes de programar. Va tras T5 y antes de T6; T8.1 y T8.2 pueden adelantarse.
 - [x] **S3 a S5 en la ventana** (2026-11-28): probadas sin fallos (ver «Hechos medidos»). Cierra los «falta verlo en la ventana» de las tres entradas siguientes. S4 y S5 siguen a la espera de que el autor confirme los pasos.
 - [ ] **S5 · T3.6** (2026-11-28): programada, con `tools/check.ps1` y el `clippy` de Linux de las capas portables en verde; pruebas del dominio, de la ventana y de la interfaz. Abrir un enlace solo se probó con un abridor falso: **no se abrió ningún navegador**. Dependencias: solo `ShellExecuteW`, de `windows`. **Falta verla en la ventana** y que el autor confirme «T3.6».
 - [ ] **S4 · T3.5** (2026-11-28): programada, con `tools/check.ps1` y el `clippy` de Linux de las capas portables en verde; pruebas del dominio, de la ventana (tema e idioma cambian al instante y se guardan) y de la interfaz. **Falta verla en la ventana** (la pantalla del equipo estaba bloqueada), el cambio de fuente en caliente incluido, y que el autor confirme «T3.5 · La pantalla de Ajustes».
