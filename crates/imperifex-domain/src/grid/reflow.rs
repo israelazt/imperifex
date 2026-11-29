@@ -62,8 +62,12 @@ impl Rewrap {
     }
 
     /// All of the history went in: what follows is of the screen. A line that
-    /// goes on from one into the other is of the screen, whole.
+    /// goes on from one into the other stays cut there: the console's screen
+    /// starts in its middle, and it paints that row with the rest of it alone.
     pub fn history_ends(&mut self) {
+        if !self.line.is_empty() {
+            self.cut(Wrap::GoesOn);
+        }
         self.kept_above = self.made;
     }
 
@@ -79,7 +83,7 @@ impl Rewrap {
         }
         self.line.extend(cells);
         match wrap {
-            Wrap::End => self.cut_line(),
+            Wrap::End => self.cut(Wrap::End),
             Wrap::GoesOn => {}
             Wrap::BeforeWide => {
                 self.line.pop();
@@ -87,7 +91,9 @@ impl Rewrap {
         }
     }
 
-    fn cut_line(&mut self) {
+    /// Cuts what was joined into rows of the new width. `after` is how the
+    /// last one ends: with its line, or going on in rows still to come.
+    fn cut(&mut self, after: Wrap) {
         let mut line = std::mem::take(&mut self.line);
         let cursor = self.pending.take();
         let empty = Cell::default();
@@ -96,7 +102,10 @@ impl Rewrap {
             .rposition(|cell| *cell != empty)
             .map_or(0, |at| at + 1);
         // The line keeps reaching the cursor, though nothing is written there.
-        line.resize(written.max(cursor.unwrap_or(0)), empty);
+        // One that goes on keeps the spaces at its end: they are inside it.
+        if after == Wrap::End {
+            line.resize(written.max(cursor.unwrap_or(0)), empty);
+        }
         let mut from = 0;
         loop {
             let (to, wrap) = self.end_of_row(&line, from);
@@ -106,11 +115,12 @@ impl Rewrap {
                 continue;
             }
             self.note_cursor(cursor, from, to, wrap == Wrap::End);
-            let mut cut = pack_cut(&line[from..to], wrap);
+            let last = wrap == Wrap::End;
+            let mut cut = pack_cut(&line[from..to], if last { after } else { wrap });
             cut.mark = self.mark.take();
             self.out.push(cut);
             self.made += 1;
-            if wrap == Wrap::End {
+            if last {
                 return;
             }
             from = to;
@@ -142,7 +152,7 @@ impl Rewrap {
     /// console keeps no history, and paints those rows as empty.
     pub fn finish(mut self) -> Done {
         if !self.line.is_empty() || self.pending.is_some() {
-            self.cut_line();
+            self.cut(Wrap::End);
         }
         let held = self.out.len();
         let forgotten = self.made - held;

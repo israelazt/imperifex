@@ -1,5 +1,6 @@
 use super::*;
 use crate::grid::{Color, Erase};
+use crate::line_text::line_at;
 
 /// Text is written as it comes; `\n` goes to the start of the next row.
 fn write(grid: &mut Grid, text: &str) {
@@ -27,6 +28,22 @@ fn history(grid: &Grid) -> Vec<&str> {
 
 fn at(row: usize, column: usize) -> Position {
     Position { row, column }
+}
+
+/// The history and the screen, with the rows of each line joined.
+fn logical(grid: &Grid) -> String {
+    let mut lines = Vec::new();
+    let mut index = 0;
+    while index < grid.lines() {
+        let (characters, last) = line_at(grid, index);
+        let said: String = characters.iter().map(|one| one.character).collect();
+        lines.push(said.trim_end().to_string());
+        index = last + 1;
+    }
+    lines.join(
+        "
+",
+    )
 }
 
 #[test]
@@ -140,15 +157,60 @@ fn a_row_cut_into_the_history_before_a_wide_character_loses_nothing() {
     grid.resize(4, 1);
     grid.resize(7, 1);
     grid.resize(20, 1);
-    assert_eq!(grid.text_with_history(), "abc漢defgh");
+    assert_eq!(logical(&grid), "abc漢defgh");
+}
+
+/// The console's screen starts in the middle of such a line, and paints its
+/// first row with the rest of it alone: joined on the screen, the start would be
+/// painted over.
+#[test]
+fn a_line_that_goes_on_from_the_history_into_the_screen_stays_cut_there() {
+    let mut grid = grid(
+        4,
+        2,
+        "abc defgh
+x",
+    );
+    assert_eq!(history(&grid), ["abc", "defg"]);
+    grid.resize(20, 2);
+    assert_eq!(history(&grid), ["abc defg"]);
+    assert_eq!(
+        grid.text(),
+        "h
+x"
+    );
+    // It is still one line: copied or searched, nothing comes between, and
+    // the space at the cut is kept.
+    assert_eq!(
+        logical(&grid),
+        "abc defgh
+x"
+    );
+    grid.resize(2, 2);
+    grid.resize(30, 2);
+    assert_eq!(
+        logical(&grid),
+        "abc defgh
+x"
+    );
 }
 
 #[test]
-fn a_line_that_goes_on_from_the_history_into_the_screen_is_joined() {
-    let mut grid = grid(4, 1, "abcdefgh");
-    assert_eq!(history(&grid), ["abcd"]);
-    grid.resize(8, 1);
-    assert_eq!((grid.history_len(), grid.text().as_str()), (0, "abcdefgh"));
+fn once_its_end_is_in_the_history_too_the_line_is_whole_again() {
+    let mut grid = grid(
+        4,
+        2,
+        "abcdefgh
+x",
+    );
+    grid.resize(20, 2);
+    write(
+        &mut grid, "
+y
+z",
+    );
+    grid.resize(30, 2);
+    assert_eq!(history(&grid), ["abcdefgh", "x"]);
 }
 
 #[test]
@@ -296,7 +358,8 @@ fn any_chain_of_widths_gives_the_same_text_back() {
             grid.resize(columns, rows);
         }
         grid.resize(100, 5);
-        let got = grid.text_with_history();
+        // A line cut where the history ends is still one.
+        let got = logical(&grid);
         assert_eq!(
             got.trim_end_matches('\n'),
             wanted.trim_end_matches('\n'),

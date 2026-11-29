@@ -737,7 +737,11 @@ Después de **nuestro** reajuste nunca faltaba ninguna fila; faltaban **después
 | 28 → 8 → 28 filas, con 10 filas escritas | 3 | 0 |
 | 100 → 40 → 100 columnas | 1 | 0 |
 
-Con T-D33, en los cuatro casos el cursor de Imperifex queda en la misma fila antes y después del repintado. **Cada programa de pantalla completa** cambiaba las filas (sin márgenes, T-D5), así que también por ahí se perdían.
+Con T-D33, en los cuatro casos el cursor de Imperifex queda en la misma fila antes y después del repintado.
+
+**Corrección (2026-11-28, al probar T8.1): quedaba un caso que sí perdía texto.** Las filas de la sonda eran cortas. Una línea larga que, estrecho, quedaba con el principio en el historial y el final en la pantalla se juntaba entera en la pantalla al ensanchar; la pantalla de ConPTY empieza en mitad de esa línea, repintaba esa fila solo con el final y **el principio se perdía**. Ahora la línea se queda cortada donde acaba el historial: se ve en dos filas, y al copiar o buscar sigue siendo una; cuando su final también pasa al historial, un cambio de tamaño la vuelve a juntar. En la ventana (6 líneas de 100 caracteres, letra de 12 pt a 28 pt y vuelta): antes faltaba el principio de la tercera; con el arreglo está entera, y lo mismo tras estrechar la ventana a 640 y volver.
+
+**Visto y sin arreglar (ya pasaba antes):** tras ese viaje de la letra, la orden siguiente se pinta mal: queda el aviso solo en una fila y el eco de la orden varias filas más abajo y desplazado a la derecha; su salida y su ✓ son correctos. Pasa igual con la versión de antes del arreglo (`2be5eb1`) y **sin ningún programa en pantalla completa**. Causa sin investigar; parece que el cursor de ConPTY y el nuestro no coinciden. Si se arregla tocando cómo se lee el repintado, decide el autor. **Cada programa de pantalla completa** cambiaba las filas (sin márgenes, T-D5), así que también por ahí se perdían.
 
 
 ### S2 · La duración perdida al cambiar el tamaño (2026-11-28, Windows 10.0.26200.9974: sondas desechables con Windows PowerShell integrado y `imperifex window` en release; una ejecución por caso)
@@ -922,6 +926,7 @@ La abrió un script, esperó 5 s, midió 60 s y la cerró pidiéndoselo (`CloseM
 
 ## Estado
 
+- [x] **Historial, segunda parte de S3** (2026-11-28): arreglada la pérdida del principio de una línea larga al ensanchar, con prueba del dominio que falla sin el arreglo, y vista en la ventana (ver «Hechos medidos», S3). Queda sin arreglar el eco mal colocado de la orden siguiente.
 - [ ] **T8.1** (2026-11-28): programada, con `tools/check.ps1` y el `clippy` de Linux de las capas portables en verde. En la ventana (release, 1000×640 a 100 %): con `Ctrl`+`+` (tecla y teclado numérico) la consola pasó de 107×28 a 74×21 y con `Ctrl`+`0` volvió; `Ctrl`+rueda achica y agranda; no se escribió el archivo de ajustes. **Falta, con el autor:** recorrer todos los tamaños y mirar la nitidez a 100, 125 y 150 %. Al probarlo apareció **texto perdido al volver de una letra grande** (el principio de una línea que a ese ancho quedaba entre el historial y la pantalla): se trata aparte.
 - [ ] **T8.1 y T8.2, pasos escritos** (2026-11-28): sin programar; **esperan que el autor los confirme** y que diga cuánto dura el zoom. T8.4 cambia de lista de prohibidos a lista de permitidos y deja fuera las rutas de red. Sigue sin decidir la meta de velocidad: «Objetivo» pide ser más rápida que Warp en cada medida y T4 admite igualar o aceptar una diferencia.
 - [ ] **T8 añadido** (2026-11-28, T-D34): el autor eligió qué falta de Warp. Sin pasos todavía: cada tarea los escribe y los confirma el autor antes de programar. Va tras T5 y antes de T6; T8.1 y T8.2 pueden adelantarse.
