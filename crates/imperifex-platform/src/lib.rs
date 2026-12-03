@@ -26,6 +26,7 @@ mod render;
 #[cfg(windows)]
 mod running;
 mod settings_file;
+mod start_folder;
 #[cfg(windows)]
 mod text;
 #[cfg(windows)]
@@ -53,5 +54,6 @@ pub use render::D3dRenderer;
 #[cfg(windows)]
 pub use running::WindowsProcesses;
 pub use settings_file::FileSettingsStore;
+pub use start_folder::leave_own_folder;
 #[cfg(windows)]
 pub use text::DirectWriteText;

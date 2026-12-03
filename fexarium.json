@@ -15,7 +15,7 @@
     }
   },
   "commands": [ { "name": "imperifex", "path": "imperifex.exe" } ],
-  "shortcuts": [ { "name": "Imperifex", "target": "imperifex.exe" } ],
+  "shortcuts": [ { "name": "Imperifex", "target": "imperifexw.exe" } ],
   "data_dirs": [ "%LOCALAPPDATA%\\Fexarium\\Imperifex" ],
   "check": { "args": ["--version"], "expect_prefix": "imperifex " }
 }

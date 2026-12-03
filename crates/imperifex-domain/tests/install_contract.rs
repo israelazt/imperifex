@@ -81,6 +81,9 @@ fn everything_the_manifest_runs_is_in_the_package() {
     for command in manifest["commands"].as_array().expect("commands") {
         run.push(text(&command["path"], "commands[].path").to_string());
     }
+    for shortcut in manifest["shortcuts"].as_array().expect("shortcuts") {
+        run.push(text(&shortcut["target"], "shortcuts[].target").to_string());
+    }
     assert!(!run.is_empty(), "the manifest runs nothing");
     for file in run {
         assert!(
