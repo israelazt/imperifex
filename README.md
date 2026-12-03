@@ -11,6 +11,10 @@ target\release\imperifex.exe help
 
 Antes de cada commit: `powershell -File tools/check.ps1` (formato, clippy sin avisos y tests, guardas incluidas). `tools/ship.ps1 -Message "..."` hace el commit y el push solo si todo está en verde. Para contribuir, lee `CONTRIBUTING.md`.
 
+## Dónde guarda sus cosas
+
+Los ajustes (`settings.json`) y el historial de órdenes, en `%LOCALAPPDATA%\Fexarium\Imperifex`. Hasta la 0.1.0 estaban en `%APPDATA%\Imperifex`: la primera vez que se abre, se copian a la carpeta nueva; los originales no se tocan. Si la carpeta nueva se borra, se vuelven a copiar los antiguos.
+
 ## Órdenes
 
 | Orden | Hace |

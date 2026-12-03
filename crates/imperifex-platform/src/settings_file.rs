@@ -22,10 +22,9 @@ impl FileSettingsStore {
         Self { folder }
     }
 
-    /// `%APPDATA%\Imperifex`.
+    /// In the data folder of Imperifex.
     pub fn in_app_data() -> Result<Self, String> {
-        let app_data = std::env::var_os("APPDATA").ok_or("no hay %APPDATA%")?;
-        Ok(Self::new(Path::new(&app_data).join("Imperifex")))
+        Ok(Self::new(crate::data_folder()?))
     }
 
     fn file(&self) -> PathBuf {

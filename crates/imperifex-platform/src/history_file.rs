@@ -16,11 +16,9 @@ impl FileCommandHistory {
         Self { folder }
     }
 
-    /// `%APPDATA%\Imperifex\history`.
+    /// `history`, in the data folder of Imperifex.
     pub fn in_app_data() -> Result<Self, String> {
-        let app_data = std::env::var_os("APPDATA").ok_or("no hay %APPDATA%")?;
-        let folder = Path::new(&app_data).join("Imperifex").join("history");
-        Ok(Self::new(folder))
+        Ok(Self::new(crate::data_folder()?.join("history")))
     }
 
     /// The file of a profile. A name that is not plain letters, digits, `-` or

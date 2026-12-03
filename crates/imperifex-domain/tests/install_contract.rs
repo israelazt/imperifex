@@ -120,3 +120,17 @@ fn a_value_is_read_from_its_own_table_only() {
     );
     assert_eq!(toml_value(toml, "[workspace.package]", "name"), None);
 }
+
+#[test]
+fn the_data_folder_of_the_program_is_the_one_the_manifest_names() {
+    let manifest = manifest();
+    let dirs = manifest["data_dirs"].as_array().expect("data_dirs");
+    assert_eq!(dirs.len(), 1);
+    assert_eq!(
+        text(&dirs[0], "data_dirs[]"),
+        r"%LOCALAPPDATA%\Fexarium\Imperifex"
+    );
+    let source = read("crates/imperifex-platform/src/data_folder.rs");
+    assert!(source.contains(r#"const NAME: &str = "Imperifex";"#));
+    assert!(source.contains(r#"join("Fexarium").join(NAME)"#));
+}

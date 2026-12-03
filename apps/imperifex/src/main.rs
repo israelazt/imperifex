@@ -20,6 +20,10 @@ fn settings() -> (
     use imperifex_domain::ports::SystemLanguage;
     use imperifex_platform::{FileSettingsStore, WindowsLanguage};
 
+    // What was kept before the data folder moved comes along.
+    if let Err(error) = imperifex_platform::adopt_old_data() {
+        imperifex_domain::log_warn!("{error}");
+    }
     let loaded = match FileSettingsStore::in_app_data() {
         Ok(store) => Some(SettingsService::load(Box::new(store))),
         Err(error) => {

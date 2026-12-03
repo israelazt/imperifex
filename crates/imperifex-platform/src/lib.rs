@@ -8,6 +8,7 @@ mod appearance;
 #[cfg(windows)]
 mod clipboard;
 mod clock;
+mod data_folder;
 mod folders;
 mod history_file;
 #[cfg(any(windows, test))]
@@ -35,6 +36,7 @@ pub use appearance::WindowsAppearance;
 #[cfg(windows)]
 pub use clipboard::WindowsClipboard;
 pub use clock::SystemClock;
+pub use data_folder::{adopt_old_data, data_folder};
 pub use folders::DiskFolders;
 pub use history_file::FileCommandHistory;
 #[cfg(windows)]

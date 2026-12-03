@@ -1,5 +1,5 @@
 //! The log of the program, to the standard error stream (a file on disk,
-//! `%APPDATA%\Imperifex\imperifex.log`, comes when the app needs it).
+//! `%LOCALAPPDATA%\Fexarium\Imperifex\imperifex.log`, comes when the app needs it).
 
 use std::io::Write;
 
