@@ -681,6 +681,13 @@ El autor contestó «dale con lo que sigue» cuando se le pidió confirmar estos
 | T6.7 | Medir el coste del panel | Número anotado; comparado con la línea base sin panel |
 
 ### T7 · Distribución
+**Adelantado en parte el 2026-12-03, por orden del autor: instalable con Fexarium** (el contrato es el `MANIFEST.md` de ese repo; la guarda, `crates/imperifex-domain/tests/install_contract.rs`).
+- Hecho: `fexarium.json`, `--version`, `LICENSE`, `THIRD_PARTY.md`, `tools/package.ps1`, `tools/check_install.ps1` y el flujo `release.yml`.
+- Los ajustes y el historial pasan a `%LOCALAPPDATA%\Fexarium\Imperifex` (decisión del autor): los de `%APPDATA%\Imperifex` se copian una vez y no se tocan. Las pruebas a mano con datos aparte cambian ahora `%LOCALAPPDATA%`, no `%APPDATA%`.
+- `imperifexw.exe` abre la ventana sin consola (menú Inicio); `imperifex.exe` sigue siendo el comando. Si se arranca desde su carpeta, las shells empiezan en la del usuario.
+- Pendiente 🖥: ver `imperifexw` en la ventana real (shells, carpeta de inicio, cierre con `fexarium uninstall --close`). Pendiente 👤: etiqueta `v0.1.0` y la entrada en el catálogo de Fexarium.
+- Límite conocido: con una orden en marcha en una pestaña, la ventana pregunta antes de cerrarse, así que `--close` desiste a los 10 s (correcto: no se pierde nada). Un fallo de `imperifexw` no se ve; `imperifex` desde una terminal lo dice.
+
 Zip en Releases, bucket de Scoop, y terminal predeterminada de Windows como una orden que se puede deshacer. README en español e inglés.
 
 ---

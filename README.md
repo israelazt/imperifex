@@ -2,6 +2,16 @@
 
 The development terminal of the Fexarium family
 
+## Instalar
+
+Con [Fexarium](https://github.com/israelazt/fexarium), **cuando Imperifex tenga su primera versión publicada** y esté en el catálogo:
+
+```
+fexarium install imperifex
+```
+
+Queda el comando `imperifex` y el acceso **Fexarium › Imperifex** del menú Inicio. Para actualizarlo o quitarlo (`fexarium update imperifex`, `fexarium uninstall imperifex`), hazlo desde **otra** terminal: Fexarium no cambia un programa que está abierto.
+
 ## Compilar y ejecutar
 
 ```
@@ -10,6 +20,8 @@ target\release\imperifex.exe help
 ```
 
 Se compilan dos programas: `imperifex.exe`, el de la terminal (órdenes y ventana), e `imperifexw.exe`, que solo abre la ventana, sin consola: es el que usa el menú Inicio. Si se abre desde su propia carpeta, las shells empiezan en la del usuario.
+
+El paquete de una versión: `powershell -File tools/package.ps1` y `powershell -File tools/check_install.ps1`. Una etiqueta `v<versión>` publica la Release.
 
 Antes de cada commit: `powershell -File tools/check.ps1` (formato, clippy sin avisos y tests, guardas incluidas). `tools/ship.ps1 -Message "..."` hace el commit y el push solo si todo está en verde. Para contribuir, lee `CONTRIBUTING.md`.
 
