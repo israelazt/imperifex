@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "imperifex",
+  "name": "Imperifex",
+  "description": "La terminal de desarrollo de la familia Fexarium",
+  "descriptions": { "en": "The development terminal of the Fexarium family" },
+  "version": "0.1.0",
+  "repository": "israelazt/imperifex",
+  "license": "MIT",
+  "targets": {
+    "windows-x86_64": {
+      "asset": "imperifex-{version}-windows-x86_64.zip",
+      "entry": "imperifex.exe",
+      "min_os_build": 19041
+    }
+  },
+  "commands": [ { "name": "imperifex", "path": "imperifex.exe" } ],
+  "shortcuts": [ { "name": "Imperifex", "target": "imperifex.exe" } ],
+  "data_dirs": [ "%LOCALAPPDATA%\\Fexarium\\Imperifex" ],
+  "check": { "args": ["--version"], "expect_prefix": "imperifex " }
+}

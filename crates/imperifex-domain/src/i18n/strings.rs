@@ -239,6 +239,7 @@ Uso:
   imperifex run --headless --profile <perfil> [opciones] -- \"<orden>\"
       Lo mismo, con la orden escrita para una shell: pwsh, powershell, cmd o wsl.
   imperifex help              Esta ayuda
+  imperifex --version         La versión
 ",
         en: "Imperifex: the development terminal of the Fexarium family
 
@@ -253,6 +254,7 @@ Usage:
   imperifex run --headless --profile <profile> [options] -- \"<command>\"
       The same, with the command written for a shell: pwsh, powershell, cmd or wsl.
   imperifex help              This help
+  imperifex --version         The version
 ",
     },
     StatusWorks {

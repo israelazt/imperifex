@@ -45,6 +45,13 @@ fn main() {
 
     install_stderr_log();
     let args: Vec<String> = std::env::args().skip(1).collect();
+    // The version is the same in every language and is asked by whoever installs
+    // the program: it is answered without touching the disk.
+    let early = Command::parse(&args, imperifex_domain::i18n::Language::Spanish);
+    if early == Ok(Command::Version) {
+        println!("{}", imperifex_app::command::version_line());
+        return;
+    }
     let (settings, language, store) = settings();
     let command = match Command::parse(&args, language) {
         Ok(command) => command,

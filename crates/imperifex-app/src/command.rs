@@ -20,6 +20,13 @@ pub enum Command {
     /// Open the window: what happens with no arguments.
     Window,
     Help,
+    /// `--version`: the line the install contract checks (`fexarium.json`).
+    Version,
+}
+
+/// `imperifex <version>`, the same in every language.
+pub fn version_line() -> String {
+    format!("imperifex {}", env!("CARGO_PKG_VERSION"))
 }
 
 /// What the program should write, and whether it went well.
@@ -58,6 +65,7 @@ impl Command {
             None => Ok(Self::Window),
             Some("window") => no_options(args, language).map(|()| Self::Window),
             Some("help" | "--help" | "-h") => Ok(Self::Help),
+            Some("--version" | "-V") => no_options(args, language).map(|()| Self::Version),
             Some("status") => {
                 let mut json = false;
                 for arg in args {
@@ -84,6 +92,7 @@ impl Command {
         match self {
             Self::Window => Output::fine(String::new()),
             Self::Help => Output::fine(text(language, Text::Help).to_string()),
+            Self::Version => Output::fine(version_line()),
             Self::Status { json } => {
                 let report = status.check();
                 Output::fine(if *json {

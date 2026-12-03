@@ -161,3 +161,16 @@ fn in_english_the_help_and_the_errors_are_in_english() {
     let error = Command::parse(&["fly"], Language::English).unwrap_err();
     assert_eq!(error, "unknown command: fly");
 }
+
+#[test]
+fn the_version_is_one_line_with_the_name_and_nothing_else() {
+    let command = parse("--version").unwrap();
+    assert_eq!(command, parse("-V").unwrap());
+    assert!(parse("--version more").is_err());
+    let said = output(&command, &FakeLauncher::running(Script::default()));
+    assert!(said.ok);
+    assert_eq!(
+        said.text,
+        format!("imperifex {}", env!("CARGO_PKG_VERSION"))
+    );
+}
