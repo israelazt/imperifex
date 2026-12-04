@@ -3,6 +3,7 @@
 > Estado (2026-11-28, `main` = `0b70ef3`): **T1 completo.** **T2.1 a T2.9 hechas**; de T2 quedan pasos con el autor (T2.8 a otra escala, paso 6 de T2.10, paso 2 de T2.11). **En T3:** T3.3 y T3.4 publicadas, sin que el autor las haya usado; de T3.1 falta `AltGr` y teclas muertas en el PC real. Adelantados y publicados: desplazamiento, teclado y `Ctrl`+`C`, T5.1 y T5.6 (solo PowerShell), T5.2 y T-D30. **Lo siguiente está en «Siguiente», justo abajo.** Las demás decisiones abiertas (tabla «Decisiones abiertas») esperan confirmación antes de su bloque.
 > Sustituye al resumen «Fase T» de `docs/PLAN.md`. La línea base de Warp **se aplaza hasta T4** (T-D10).
 > Las reglas de trabajo son las de `docs/PLAN.md` («Cómo se usa este plan») y D11.
+> **Rediseño Arena (2026-12-03):** `design/` tiene una referencia nueva (`guia-de-estilos.md` y tres imágenes) que sustituye a las siete imágenes de «La referencia de diseño». Su plan, **sin aprobar**, está en `docs/REDESIGN_PLAN.md`; cuando el autor lo apruebe, su tarea R0.1 actualiza aquí las decisiones que cambian (T-D8, T-D16, T-D20, T-D22, T-D27, T-D30).
 
 ## Siguiente (orden del autor, 2026-11-28)
 
