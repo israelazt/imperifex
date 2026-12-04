@@ -1,6 +1,6 @@
 # Imperifex · Rediseño Arena (plan, 2026-12-03)
 
-> Estado: **plan escrito, sin aprobar.** Ninguna tarea se programa hasta que el autor responda las preguntas que la bloquean (sección 10). Las que no tienen preguntas pendientes pueden empezar cuando el autor apruebe el plan.
+> Estado: **aprobado (2026-12-03).** El autor delegó todas las decisiones pendientes («Te dejo que tomes todas las decisiones pendientes»): en la sección 10 cada pregunta queda decidida con la recomendación que traía. El autor puede reabrir cualquiera.
 > Encargo y referencia: `design/guia-de-estilos.md` (la «guía») y sus tres imágenes de `design/`. Este plan las sigue en medidas, colores, textos e interacción; donde la guía deja algo «por diseñar» o choca con el código o con una decisión anterior, aquí hay una propuesta y una pregunta.
 > **D1 (2026-12-03, el autor):** sin cortes diagonales. Las piezas, medidas y colores de la guía se quedan, pero rectas; la única diagonal es el logo. Cambia la sección 2 de la guía («Cortes diagonales», 5.4 y 6.4 ya no se aplican). Motivo: con el panel de agentes los cortes se acumulan (chips, «Responder», «Ver», «Abrir») y la pantalla deja de ser tranquila.
 > Las reglas de trabajo son las de `docs/PLAN.md` («Cómo se usa este plan», reglas 1 a 9) y las de «Siguiente» de `docs/TERMINAL_PLAN.md`. Este plan no las repite: las da por sabidas.
@@ -235,7 +235,7 @@ Viven en `crates/imperifex-ui/src/parts/` (nuevo). Cada uno es una función pura
 
 ## 7. Fases y tareas
 
-Cada tarea es un commit con `tools/ship.ps1`, en orden. **🖥** = abre la ventana (regla 9). **📷** = la tarea termina con capturas de R0.2 que el autor aprueba: hasta entonces la tarea queda «hecha, falta aprobar» y se sigue con la siguiente solo si no depende de su aspecto. **⛔ Pn** = no empieza sin la respuesta a esa pregunta. Cada fase termina en **PAUSA**.
+Cada tarea es un commit con `tools/ship.ps1`, en orden. **🖥** = abre la ventana (regla 9). **📷** = la tarea termina con capturas de R0.2 que el autor aprueba: hasta entonces la tarea queda «hecha, falta aprobar» y se sigue con la siguiente solo si no depende de su aspecto. **⛔ Pn** = sigue la decisión Pn de la sección 10 (ya tomada); si un hecho medido la contradice, se para y se pregunta. Cada fase termina en **PAUSA**.
 
 Mientras dure el rediseño conviven lo viejo y lo nuevo: una pieza pasa a los tokens nuevos cuando se rediseña. `Space` y los tokens viejos se borran en R8.2. **Nada se queda a medias entre dos commits**: cada commit compila, pasa las pruebas y deja la ventana usable.
 
@@ -496,61 +496,63 @@ Cada una: captura aprobada 📷 antes de programar su interacción.
 | Regresiones en pestañas, renombrar, confirmación al cerrar, búsqueda, enlaces | Sus pruebas actuales siguen; se cambia el dibujo, no el `Core` |
 | La guía y el plan viejo se contradicen (T-D8, T-D16, T-D20, T-D22, T-D27, T-D30, T-D34) | R0.1 registra qué decisión gana; mientras no esté, manda la guía en lo visual y el plan viejo en lo funcional |
 
-## 10. Preguntas para el autor
+## 10. Decisiones (antes preguntas)
 
-Cada una con la recomendación. Agrupadas por la fase que bloquean.
+Tomadas por Claude el 2026-12-03 por delegación del autor: en cada una vale lo que dice **Decidido**. Agrupadas por la fase a la que afectan. P15 depende además de la sonda R3.0: si la opción (a) falla, se para y se pregunta.
+
+- **P26, concretado:** la ventana abre a 1280×800 lógicos (no recuerda su tamaño todavía), y el panel se superpone a la terminal por debajo de 70rem de ancho.
 
 **General**
-- **P1.** ¿Cuándo va el rediseño: antes de publicar `v0.1.0`, después, o después del hito de un día de uso? *Recomendación:* publicar `v0.1.0` como está, usarla el día del hito y empezar R0 y R1 en paralelo (no cambian el comportamiento).
+- **P1.** ¿Cuándo va el rediseño: antes de publicar `v0.1.0`, después, o después del hito de un día de uso? **Decidido:** publicar `v0.1.0` como está, usarla el día del hito y empezar R0 y R1 en paralelo (no cambian el comportamiento).
 
 **R1 · Tokens y fuentes**
-- **P2.** Iconos: ¿Lucide recortado dentro del programa (trazo de 2 px, igual que Spectrifex) o Segoe Fluent Icons de Windows (hoy)? *Recomendación:* Lucide, por la familia y el trazo que pide la guía.
-- **P3.** Interlineado de 1,5 en la salida: a 16 px son celdas de 24 px en lugar de ~20, unas 4 filas menos a 600 px de alto. ¿1,5 como la guía, y un ajuste «Interlineado» en Ajustes? *Recomendación:* sí, 1,5 por defecto y ajustable de 1,0 a 2,0.
-- **P4.** Fuentes dentro del ejecutable (recortadas, ~1 a 3 MB más) o en una carpeta `fonts\` junto a él. Y tu `settings.json` guarda `Cascadia Mono` porque era el valor por defecto: ¿lo pasamos a Iosevka? *Recomendación:* dentro del ejecutable; y sí, cambiar solo si el valor guardado es el antiguo por defecto.
-- **P5.** ANSI: ¿el rojo (1) pasa a ser `error-texto` (`#FF8A80` / `#B3261E`) y el resto se ajusta lo mínimo para dar 4,5:1 sobre los fondos nuevos? *Recomendación:* sí.
-- **P6.** Con el contraste alto de Windows activo: ¿el marco usa los colores del sistema? *Recomendación:* sí para el marco; la cuadrícula conserva sus ANSI con el contraste mínimo siempre encendido.
-- **P7.** Cerrar se pone rojo al pasar el ratón (como Windows) y la guía dice que el rojo es solo para fallos. *Recomendación:* conservar el rojo de Windows en cerrar.
+- **P2.** Iconos: ¿Lucide recortado dentro del programa (trazo de 2 px, igual que Spectrifex) o Segoe Fluent Icons de Windows (hoy)? **Decidido:** Lucide, por la familia y el trazo que pide la guía.
+- **P3.** Interlineado de 1,5 en la salida: a 16 px son celdas de 24 px en lugar de ~20, unas 4 filas menos a 600 px de alto. ¿1,5 como la guía, y un ajuste «Interlineado» en Ajustes? **Decidido:** sí, 1,5 por defecto y ajustable de 1,0 a 2,0.
+- **P4.** Fuentes dentro del ejecutable (recortadas, ~1 a 3 MB más) o en una carpeta `fonts\` junto a él. Y tu `settings.json` guarda `Cascadia Mono` porque era el valor por defecto: ¿lo pasamos a Iosevka? **Decidido:** dentro del ejecutable; y sí, cambiar solo si el valor guardado es el antiguo por defecto.
+- **P5.** ANSI: ¿el rojo (1) pasa a ser `error-texto` (`#FF8A80` / `#B3261E`) y el resto se ajusta lo mínimo para dar 4,5:1 sobre los fondos nuevos? **Decidido:** sí.
+- **P6.** Con el contraste alto de Windows activo: ¿el marco usa los colores del sistema? **Decidido:** sí para el marco; la cuadrícula conserva sus ANSI con el contraste mínimo siempre encendido.
+- **P7.** Cerrar se pone rojo al pasar el ratón (como Windows) y la guía dice que el rojo es solo para fallos. **Decidido:** conservar el rojo de Windows en cerrar.
 
 **R2 · Cabecera y pestañas**
-- **P8.** La barra de estado sale. ¿Dónde se ve el perfil de la pestaña (PowerShell, WSL…)? *Recomendación:* en la ayuda al dejar el ratón sobre la pestaña y en la paleta; no en la cabecera.
-- **P9.** La confirmación al cerrar con procesos vivos hoy se lee en la barra de estado. *Recomendación:* aviso breve «Se terminará cargo. Vuelve a cerrar para confirmar»; la confirmación vale mientras se ve el aviso.
-- **P10.** El diseño no tiene `⌄` (menú de perfiles) ni la entrada «Ajustes». *Recomendación:* clic derecho en `+` abre el menú de perfiles; perfiles y Ajustes también en la paleta; `Ctrl`+`,` sigue.
-- **P11.** Cerrar una pestaña: ¿una equis que aparece al pasar el ratón donde va la marca, además del botón central y `Ctrl`+`Mayús`+`W`? *Recomendación:* sí.
-- **P12.** Muchas pestañas: *Recomendación:* se estrechan hasta 8rem con `…`; las que no caben van a un botón «N más» al final, con una lista.
-- **P13.** Foco con teclado en la interfaz: *Recomendación:* `F6` pasa entre cabecera, terminal y panel (convención de Windows); `Esc` vuelve a la terminal.
-- **P14.** Los «nombres accesibles» de la guía solo sirven a un lector de pantalla si Imperifex habla UI Automation, que hoy no hace (dependencia nueva, p. ej. `accesskit`). *Recomendación:* dejarlo para después del rediseño; los nombres ya quedan escritos en `Text`.
+- **P8.** La barra de estado sale. ¿Dónde se ve el perfil de la pestaña (PowerShell, WSL…)? **Decidido:** en la ayuda al dejar el ratón sobre la pestaña y en la paleta; no en la cabecera.
+- **P9.** La confirmación al cerrar con procesos vivos hoy se lee en la barra de estado. **Decidido:** aviso breve «Se terminará cargo. Vuelve a cerrar para confirmar»; la confirmación vale mientras se ve el aviso.
+- **P10.** El diseño no tiene `⌄` (menú de perfiles) ni la entrada «Ajustes». **Decidido:** clic derecho en `+` abre el menú de perfiles; perfiles y Ajustes también en la paleta; `Ctrl`+`,` sigue.
+- **P11.** Cerrar una pestaña: ¿una equis que aparece al pasar el ratón donde va la marca, además del botón central y `Ctrl`+`Mayús`+`W`? **Decidido:** sí.
+- **P12.** Muchas pestañas: **Decidido:** se estrechan hasta 8rem con `…`; las que no caben van a un botón «N más» al final, con una lista.
+- **P13.** Foco con teclado en la interfaz: **Decidido:** `F6` pasa entre cabecera, terminal y panel (convención de Windows); `Esc` vuelve a la terminal.
+- **P14.** Los «nombres accesibles» de la guía solo sirven a un lector de pantalla si Imperifex habla UI Automation, que hoy no hace (dependencia nueva, p. ej. `accesskit`). **Decidido:** dejarlo para después del rediseño; los nombres ya quedan escritos en `Text`.
 
 **R3 · Bloques**
-- **P15.** Cómo se ve la orden sin el prompt (opciones de R3.0). Con (a), **tu prompt de PowerShell no se ve mientras el editor está encendido** (la ruta y la rama las pone Imperifex). *Recomendación:* (a), tras la sonda.
-- **P16.** La ruta: `~\code\imperifex` (barras de Windows y `~` por tu carpeta de usuario) o `~/code/imperifex` como la imagen. *Recomendación:* `~\code\imperifex`.
-- **P17.** «Repetir»: ¿ejecuta otra vez la orden, o la pone en el editor para que pulses `Enter`? *Recomendación:* la pone en el editor y la ejecuta solo si el editor está activo (shell esperando); si no, aviso breve «No se puede repetir mientras corre otra orden».
-- **P18.** «2 cambios» necesita lanzar `git status`. *Recomendación:* sí, solo al terminar cada orden, con límite de 500 ms y apagable; si no quieres procesos de fondo, no se muestra.
-- **P19.** Teclas de bloques: *Recomendación:* `Ctrl`+`↑`/`↓` con el editor activo; `Mayús`+clic y `Ctrl`+clic para varios.
-- **P20.** Bloques muy largos (plegar y límite de altura): *Recomendación:* fuera de este rediseño; se diseña aparte en el lienzo.
+- **P15.** Cómo se ve la orden sin el prompt (opciones de R3.0). Con (a), **tu prompt de PowerShell no se ve mientras el editor está encendido** (la ruta y la rama las pone Imperifex). **Decidido:** (a), tras la sonda.
+- **P16.** La ruta: `~\code\imperifex` (barras de Windows y `~` por tu carpeta de usuario) o `~/code/imperifex` como la imagen. **Decidido:** `~\code\imperifex`.
+- **P17.** «Repetir»: ¿ejecuta otra vez la orden, o la pone en el editor para que pulses `Enter`? **Decidido:** la pone en el editor y la ejecuta solo si el editor está activo (shell esperando); si no, aviso breve «No se puede repetir mientras corre otra orden».
+- **P18.** «2 cambios» necesita lanzar `git status`. **Decidido:** sí, solo al terminar cada orden, con límite de 500 ms y apagable; si no quieres procesos de fondo, no se muestra.
+- **P19.** Teclas de bloques: **Decidido:** `Ctrl`+`↑`/`↓` con el editor activo; `Mayús`+clic y `Ctrl`+clic para varios.
+- **P20.** Bloques muy largos (plegar y límite de altura): **Decidido:** fuera de este rediseño; se diseña aparte en el lienzo.
 
 **R4 · Editor**
-- **P21.** La guía: «`Tab` completa: …» a la derecha y «`Tab` acepta la sugerencia». Hoy `→` acepta la sugerencia del historial y `Tab` completa rutas (T-D29). *Recomendación:* sin cambios de teclas; el texto de la derecha dice qué escribiría `Tab` (la ruta), y la sugerencia del historial sigue en gris dentro de la línea con `→`.
-- **P22.** La línea de atajos bajo el editor desaparece. *Recomendación:* sí; los atajos se ven en la paleta y en Ajustes → Teclado.
-- **P23.** Resaltado de sintaxis: *Recomendación:* mínimo y sin mirar el disco: la orden en `text` 700, cadenas en `accent_text`, parámetros (`-x`, `--x`) en `text_secondary`.
-- **P24.** Altura máxima del editor: *Recomendación:* 10 líneas; más, con desplazamiento dentro.
+- **P21.** La guía: «`Tab` completa: …» a la derecha y «`Tab` acepta la sugerencia». Hoy `→` acepta la sugerencia del historial y `Tab` completa rutas (T-D29). **Decidido:** sin cambios de teclas; el texto de la derecha dice qué escribiría `Tab` (la ruta), y la sugerencia del historial sigue en gris dentro de la línea con `→`.
+- **P22.** La línea de atajos bajo el editor desaparece. **Decidido:** sí; los atajos se ven en la paleta y en Ajustes → Teclado.
+- **P23.** Resaltado de sintaxis: **Decidido:** mínimo y sin mirar el disco: la orden en `text` 700, cadenas en `accent_text`, parámetros (`-x`, `--x`) en `text_secondary`.
+- **P24.** Altura máxima del editor: **Decidido:** 10 líneas; más, con desplazamiento dentro.
 
 **R5 · Panel de agentes**
-- **P25.** ¿Recordar si el panel estaba abierto? *Recomendación:* sí, en `settings.json`.
-- **P26.** Ventanas de menos de 70rem (1120 px): el panel se superpone. La ventana abre hoy a 960×600, así que **siempre** se superpondría. *Recomendación:* superponer por debajo de 70rem y abrir la ventana a 1280×800 (o recordar su tamaño).
-- **P27.** «+ Abrir» un agente: no hay paneles divididos hasta T8.7. *Recomendación:* pestaña nueva en la carpeta de la pestaña actual; con T8.7, panel nuevo.
-- **P28.** Qué agentes se buscan: *Recomendación:* lista fija (Claude Code, Codex, Gemini CLI, OpenCode, Aider, Copilot CLI) y, más adelante, añadir otros en Ajustes → Agentes.
-- **P29.** ¿Se puede correr ya A0 (sonda de solo lectura, con un proyecto de prueba, sin tocar tu configuración)? *Recomendación:* sí, en cuanto apruebes el plan; decide si el panel puede tener «En curso».
-- **P30.** Estados «Terminado» y «Falló» (por diseñar). *Recomendación:* Terminado: chip neutro «Terminó», botón «Ver resultado», sale al verlo o a los 10 min. Falló: chip rojo «Falló», botón «Ver», prioridad alta (después de «Te espera»).
+- **P25.** ¿Recordar si el panel estaba abierto? **Decidido:** sí, en `settings.json`.
+- **P26.** Ventanas de menos de 70rem (1120 px): el panel se superpone. La ventana abre hoy a 960×600, así que **siempre** se superpondría. **Decidido:** superponer por debajo de 70rem y abrir la ventana a 1280×800 (o recordar su tamaño).
+- **P27.** «+ Abrir» un agente: no hay paneles divididos hasta T8.7. **Decidido:** pestaña nueva en la carpeta de la pestaña actual; con T8.7, panel nuevo.
+- **P28.** Qué agentes se buscan: **Decidido:** lista fija (Claude Code, Codex, Gemini CLI, OpenCode, Aider, Copilot CLI) y, más adelante, añadir otros en Ajustes → Agentes.
+- **P29.** ¿Se puede correr ya A0 (sonda de solo lectura, con un proyecto de prueba, sin tocar tu configuración)? **Decidido:** sí, en cuanto apruebes el plan; decide si el panel puede tener «En curso».
+- **P30.** Estados «Terminado» y «Falló» (por diseñar). **Decidido:** Terminado: chip neutro «Terminó», botón «Ver resultado», sale al verlo o a los 10 min. Falló: chip rojo «Falló», botón «Ver», prioridad alta (después de «Te espera»).
 
 **R6 · Paleta e historial**
-- **P31.** `Ctrl`+`P` y `Ctrl`+`R` chocan con bash, vim y PSReadLine. *Recomendación:* `Ctrl`+`P` y `Ctrl`+`R` solo con el editor activo; con un programa corriendo van al programa. `Ctrl`+`Mayús`+`P` abre la paleta siempre.
-- **P32.** ¿El historial guarda también carpeta y hora de cada orden (lo muestra el diseño; cambia el archivo)? *Recomendación:* sí, con lectura del formato viejo.
+- **P31.** `Ctrl`+`P` y `Ctrl`+`R` chocan con bash, vim y PSReadLine. **Decidido:** `Ctrl`+`P` y `Ctrl`+`R` solo con el editor activo; con un programa corriendo van al programa. `Ctrl`+`Mayús`+`P` abre la paleta siempre.
+- **P32.** ¿El historial guarda también carpeta y hora de cada orden (lo muestra el diseño; cambia el archivo)? **Decidido:** sí, con lectura del formato viejo.
 
 **R7 · Resto**
-- **P33.** La guía pide Temas y Flujos guardados; T-D34 los dejó fuera. ¿Siguen fuera? *Recomendación:* fuera de este rediseño.
-- **P34.** ¿Primera ejecución? *Recomendación:* no; los valores por defecto bastan y todo está en Ajustes.
-- **P35.** «Filtrar» en un bloque: *Recomendación:* la barra de búsqueda limitada a ese bloque, que muestra solo sus líneas que coinciden hasta cerrarla.
-- **P36.** «Comando no encontrado» solo se sabría leyendo la salida, y el plan prohíbe adivinar por el texto de la pantalla. *Recomendación:* no detectarlo; el bloque fallido ya lo dice con su código.
+- **P33.** La guía pide Temas y Flujos guardados; T-D34 los dejó fuera. ¿Siguen fuera? **Decidido:** fuera de este rediseño.
+- **P34.** ¿Primera ejecución? **Decidido:** no; los valores por defecto bastan y todo está en Ajustes.
+- **P35.** «Filtrar» en un bloque: **Decidido:** la barra de búsqueda limitada a ese bloque, que muestra solo sus líneas que coinciden hasta cerrarla.
+- **P36.** «Comando no encontrado» solo se sabría leyendo la salida, y el plan prohíbe adivinar por el texto de la pantalla. **Decidido:** no detectarlo; el bloque fallido ya lo dice con su código.
 
 ## Hechos medidos
 
@@ -560,3 +562,6 @@ Cada una con la recomendación. Agrupadas por la fase que bloquean.
 
 - [ ] Plan escrito (2026-12-03, Opus). Falta: que el autor lo apruebe y responda P1 a P36.
 - [x] D1 (2026-12-03): sin cortes diagonales salvo el logo; R1.3 pasa a ser solo el logo.
+- [x] P1 a P36 decididas (2026-12-03, Claude por delegación del autor): las recomendaciones de la sección 10. Plan aprobado.
+- [x] R0.1 (2026-12-03): decisiones copiadas a `docs/TERMINAL_PLAN.md` como T-D35 y T-D36.
+- [ ] Pendiente del autor (👤, no lo hace Sonnet): subir `design/` (la guía y las tres imágenes nuevas; borra las siete viejas) antes de la primera tarea, porque `tools/ship.ps1` hace `git add -A`.
