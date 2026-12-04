@@ -556,7 +556,25 @@ Tomadas por Claude el 2026-12-03 por delegación del autor: en cada una vale lo 
 
 ## Hechos medidos
 
-(Vacío. R0.3, R1.4, R1.6, R3.0, R3.2, R3.6, R5.3, R6.3 y R8.5 anotan aquí, con fecha y condiciones.)
+R0.3, R1.4, R1.6, R3.0, R3.2, R3.6, R5.3, R6.3 y R8.5 anotan aquí, con fecha y condiciones.
+
+### R0.3 · Antes del rediseño (2026-12-03, 23:42 a 23:49; lanzadas por el autor desde su PowerShell)
+
+Release con el código de `2fe80c2` y el perfil `imperifex`; Windows PowerShell (PowerShell 7 no está instalado); Ryzen 5 3600X, GTX 1660 Ti, monitor principal 1920×1080 a 144 Hz; datos de Imperifex en carpetas temporales; las ventanas de tecla y de salida, a 1280×720. **Una ejecución cada una.** Informes en `bench/results/2026-12-03-imperifex-1` a `-4`.
+
+| Medida | Resultado |
+|---|---|
+| Tecla en el editor (n = 200) | p50 8,4 ms · p95 9,0 · máx 10,4 |
+| Tecla en la shell, editor apagado (n = 200) | p50 8,5 ms · p95 9,0 · máx 9,7 |
+| Tecla en un programa (n = 200) | p50 8,6 ms · p95 9,0 · máx 10,3 |
+| Salida `ascii`, 100 MiB (**n = 1**) | vista 10 064 ms · consumida 10,3 MB/s · CPU 140 % de un núcleo |
+| Reposo, 60 muestras de 1 s | CPU p50 y p95 0,0 % (media 0,1; máx 3,1) · GPU 0,0 % · memoria privada 58,8 MB · de trabajo 56,1 MB |
+
+- Ninguna pulsación se quedó sin muestra ni juntó presentaciones. La ventana estuvo lista a los 0,6 s. La ventana del reposo dibujó 3 cuadros en toda su vida.
+- En reposo se leyeron 2 procesos; la shell no cuenta, como en el perfil de Warp.
+- **Sin medir:** el tiempo por frame con la pantalla entera cambiando (`cmd /c dir /s`): el banco no lo mide (T4.final). La carga `ascii` es lo más cercano.
+- **Para T4, no es la línea base:** en la tanda de Warp del 2026-11-26 (6.10, en otras condiciones) `ascii` se consumió a 22,6 MB/s (p50 de 3) y se vio en 4872 ms: el doble de rápido que aquí. La tecla en el prompt fue parecida (p50 8,1 ms).
+- Sin comprobar a ojo que el cambio detectado sea la letra, ni que el último sea el final de la salida.
 
 ## Estado
 
@@ -568,3 +586,4 @@ Tomadas por Claude el 2026-12-03 por delegación del autor: en cada una vale lo 
 - [x] R0.2 (2026-12-03): `domain::png`, `platform::snapshot` (`render/offscreen.rs`, que usan también las pruebas del renderizador) y `cargo run -p imperifex --example snapshot -- --scene main --scale 2.0 --out …`. Escenarios en `apps/imperifex/examples/scenes/` (`main`, `agents_hidden`, `light`, `full_screen`, `no_integration`); sus órdenes están descritas en `snapshot/scene.rs`. `tools/check.ps1` en verde (814 pruebas) y el `clippy` de Linux de `domain` y `platform`. Sin dependencias nuevas. Los escenarios no mandan `OSC 9;9`: nada lo lee todavía (R3). `agents_hidden` es igual a `main` hasta R5. Sin hora ni rama en los bloques: no existen aún.
   - **`main` a escala 2.0 frente a «Ventana principal, agentes visibles»** (la ventana de hoy): cabecera gris sin logo ni nombre, pestañas redondeadas con icono de shell, sin marcas, con `⌄` y sin «Agentes»; paleta gris en vez de azul noche; letra Cascadia y Segoe; bloques separados por línea, con el prompt delante de la orden y duración y ✓/✗ a la derecha, sin fila de metadatos, sin fondo del fallido ni sus acciones; salida del mismo color que la orden; editor en caja redondeada con borde de acento, prompt y línea de atajos; barra de estado; sin panel de agentes. Las otras imágenes aún no se han comparado.
 - [ ] Bloqueo (2026-12-03, 23:38): R0.3, con permiso del autor. Añadido el perfil `imperifex` a `bench/terminals.json` (lo mínimo de T4.1; el ejecutable se dice con `IMPERIFEX_EXE`). La primera medida (`latency imperifex --mode both`, release de `2fe80c2` más el perfil, lanzada por la sesión de Claude Code en segundo plano, datos en carpetas temporales) abortó con «la ventana no llegó al primer plano: no se sigue», antes de escribir nada: **ninguna medida**. Causa probable, sin comprobar: Windows no deja a un proceso en segundo plano traer al frente la ventana de otro, y `focus` es solo `SetForegroundWindow` (1.4). Con Warp la ventana nueva tomaba el primer plano sola. Propuesta: que el autor lance las medidas desde su propia ventana de PowerShell. Aparte, el banco no mide el tiempo por frame (T4.final): `output` solo da lo visto, lo consumido y la CPU.
+- [x] R0.3 (2026-12-03): medida, salvo el tiempo por frame (ver «Hechos medidos»). El bloqueo se resolvió lanzando las medidas el autor desde su ventana: desde una sesión en segundo plano la ventana nueva no pasa al primer plano. **R0 completo. PAUSA.**

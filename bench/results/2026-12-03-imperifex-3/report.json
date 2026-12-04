@@ -1,0 +1,93 @@
+{
+  "date": "2026-12-03",
+  "machine": {
+    "cpu": "AMD Ryzen 5 3600X 6-Core Processor",
+    "gpu": "NVIDIA GeForce GTX 1660 Ti",
+    "os": "Windows 10.0.26200",
+    "monitors": [
+      {
+        "name": "\\\\.\\DISPLAY1",
+        "width": 1920,
+        "height": 1080,
+        "hz": 144,
+        "primary": true
+      },
+      {
+        "name": "\\\\.\\DISPLAY2",
+        "width": 1920,
+        "height": 1080,
+        "hz": 60,
+        "primary": false
+      }
+    ]
+  },
+  "terminal": {
+    "name": "imperifex",
+    "version": "desconocida"
+  },
+  "bench_version": "0.1.0",
+  "measurements": [
+    {
+      "metric": {
+        "output_seen": "ascii"
+      },
+      "summary": {
+        "count": 1,
+        "min": 10063.5562,
+        "max": 10063.5562,
+        "mean": 10063.5562,
+        "stddev": 0.0,
+        "p50": 10063.5562,
+        "p95": 10063.5562,
+        "p99": 10063.5562
+      },
+      "samples": [
+        10063.5562
+      ],
+      "notes": [
+        "La ventana estuvo lista 0.6 s después de lanzarla; hasta entonces no se escribió nada."
+      ]
+    },
+    {
+      "metric": {
+        "output_consumed": "ascii"
+      },
+      "summary": {
+        "count": 1,
+        "min": 10.310856974607525,
+        "max": 10.310856974607525,
+        "mean": 10.310856974607525,
+        "stddev": 0.0,
+        "p50": 10.310856974607525,
+        "p95": 10.310856974607525,
+        "p99": 10.310856974607525
+      },
+      "samples": [
+        10.310856974607525
+      ],
+      "notes": []
+    },
+    {
+      "metric": {
+        "cpu_during_output": "ascii"
+      },
+      "summary": {
+        "count": 1,
+        "min": 140.04741186818234,
+        "max": 140.04741186818234,
+        "mean": 140.04741186818234,
+        "stddev": 0.0,
+        "p50": 140.04741186818234,
+        "p95": 140.04741186818234,
+        "p99": 140.04741186818234
+      },
+      "samples": [
+        140.04741186818234
+      ],
+      "notes": [
+        "CPU = lo que gastaron los procesos de la terminal entre justo antes de Enter y ver la pantalla asentada (con sus 500 ms de calma), dividido entre el tiempo hasta el último cambio. Los procesos que salieron entre medias no se cuentan."
+      ]
+    }
+  ],
+  "notes": []
+}
