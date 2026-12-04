@@ -85,6 +85,15 @@ mod tests {
     }
 
     #[test]
+    fn imperifex_is_opened_from_where_it_was_built_or_installed() {
+        let profiles = parse_profiles(REPOSITORY_PROFILES).unwrap();
+        let imperifex = find(&profiles, "imperifex").unwrap();
+        assert_eq!(imperifex.exe, "%IMPERIFEX_EXE%");
+        assert_eq!(imperifex.own_images, ["imperifex.exe", "imperifexw.exe"]);
+        assert_eq!(imperifex.helper_images, ["OpenConsole.exe", "conhost.exe"]);
+    }
+
+    #[test]
     fn broken_json_is_an_error_that_says_so() {
         assert!(parse_profiles("[{").unwrap_err().contains("perfiles"));
     }

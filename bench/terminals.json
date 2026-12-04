@@ -6,5 +6,13 @@
     "own_images": ["warp.exe"],
     "helper_images": ["OpenConsole.exe", "conhost.exe"],
     "new_tab_keys": "Ctrl+Shift+T"
+  },
+  {
+    "name": "imperifex",
+    "exe": "%IMPERIFEX_EXE%",
+    "new_window_args": [],
+    "own_images": ["imperifex.exe", "imperifexw.exe"],
+    "helper_images": ["OpenConsole.exe", "conhost.exe"],
+    "new_tab_keys": "Ctrl+Shift+T"
   }
 ]
