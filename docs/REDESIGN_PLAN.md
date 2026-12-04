@@ -2,11 +2,12 @@
 
 > Estado: **plan escrito, sin aprobar.** Ninguna tarea se programa hasta que el autor responda las preguntas que la bloquean (sección 10). Las que no tienen preguntas pendientes pueden empezar cuando el autor apruebe el plan.
 > Encargo y referencia: `design/guia-de-estilos.md` (la «guía») y sus tres imágenes de `design/`. Este plan las sigue en medidas, colores, textos e interacción; donde la guía deja algo «por diseñar» o choca con el código o con una decisión anterior, aquí hay una propuesta y una pregunta.
+> **D1 (2026-12-03, el autor):** sin cortes diagonales. Las piezas, medidas y colores de la guía se quedan, pero rectas; la única diagonal es el logo. Cambia la sección 2 de la guía («Cortes diagonales», 5.4 y 6.4 ya no se aplican). Motivo: con el panel de agentes los cortes se acumulan (chips, «Responder», «Ver», «Abrir») y la pantalla deja de ser tranquila.
 > Las reglas de trabajo son las de `docs/PLAN.md` («Cómo se usa este plan», reglas 1 a 9) y las de «Siguiente» de `docs/TERMINAL_PLAN.md`. Este plan no las repite: las da por sabidas.
 
 ## 1. Resumen
 
-1. **Qué cambia:** todo lo que se ve. Paleta Arena (lienzo azul noche y acento menta `#00E5A8`), escala en rem enteros, Saira Condensed y Iosevka Charon Mono incluidas en el programa, cortes diagonales, cabecera de 3rem, bloques con fila de metadatos, editor con fila de contexto, panel de agentes a la derecha, avisos breves y paleta de órdenes.
+1. **Qué cambia:** todo lo que se ve. Paleta Arena (lienzo azul noche y acento menta `#00E5A8`), escala en rem enteros, Saira Condensed y Iosevka Charon Mono incluidas en el programa, piezas rectas (sin cortes diagonales ni esquinas redondeadas; decisión D1), cabecera de 3rem, bloques con fila de metadatos, editor con fila de contexto, panel de agentes a la derecha, avisos breves y paleta de órdenes.
 2. **Qué no cambia:** el motor (cuadrícula, intérprete, ConPTY, historial, reajuste), la arquitectura de capas, los atajos que ya existen y las funciones que ya hay. Ninguna se pierde: lo que no tiene sitio en el diseño se pregunta (sección 3.3).
 3. **Qué sale:** la barra de estado y la línea de atajos bajo el editor, una vez que su contenido tenga otro sitio.
 4. **Fases:** R0 preparación, R1 tokens y fuentes, R2 cabecera y pestañas, R3 bloques, R4 editor, R5 panel de agentes, R6 paleta e historial, R7 resto de pantallas, R8 tema claro y pulido.
@@ -131,7 +132,7 @@ Los nombres del código siguen en inglés, como el resto. Valores: los de la gu�
 | Hoy | Nuevo | Tarea |
 |---|---|---|
 | Barra de título de 40 px, nombre a la izquierda | Cabecera de 3rem: pieza izquierda (logo, «IMPERIFEX», pestañas, `+`) y derecha (Agentes, «N te espera», ventana) sobre `fondo` | R2.2 |
-| Pestaña con radio 6, icono del perfil, equis al pasar | Pestaña de 3rem con cortes, sin icono, marca octogonal opcional; la equis según P11 | R2.5 |
+| Pestaña con radio 6, icono del perfil, equis al pasar | Pestaña recta de 3rem, sin icono, marca cuadrada opcional; la equis según P11 | R2.5 |
 | `⌄` y menú de perfiles | Según P10 | R2.5 |
 | Botones de ventana de 46×40 | 3×3rem, iconos de 16 px | R2.2 |
 | Ayuda al dejar el ratón sobre un botón | Se queda, con el estilo del aviso breve | R2.2 |
@@ -145,7 +146,7 @@ Los nombres del código siguen en inglés, como el resto. Valores: los de la gu�
 | Línea de atajos bajo el editor | **Sale** (P22); los atajos se ven en la paleta | R4.1 |
 | Sugerencia en gris dentro de la línea | Se queda; a la derecha, «Tab completa: …» (P21) | R4.1 |
 | Cuadro de búsqueda flotante | Barra compacta de 3rem | R7.1 |
-| Ajustes con flechas | Grupos con título de 1,5rem y botones contiguos con cortes | R7.2 |
+| Ajustes con flechas | Grupos con título de 1,5rem y botones contiguos | R7.2 |
 | Errores en rojo arriba de la salida | Estados vacíos y errores con una frase de qué hacer | R7.3 |
 | Panel de agentes (no existe) | Columna de 24rem a la derecha | R5 |
 | Paleta (no existe) | 40rem a 6rem del borde superior | R6.2 |
@@ -169,8 +170,7 @@ Los nombres del código siguen en inglés, como el resto. Valores: los de la gu�
 | Colores | `domain/theme/palette.rs` | `Palette` con los campos de 3.1 y `ansi: [Rgb; 16]`, uno por tema. Sigue siendo el único sitio donde se escribe un color |
 | Escala | `domain/scale.rs` (nuevo; sustituye a `space.rs` al final) | `const REM: f32 = 16.0` (la única vez). Tipos cerrados, para que el compilador impida un valor fuera de la escala: `Space { Half, One, Two, Three, Four }` (padding, margin, gap: 0,5 a 4rem); `Height { Chip, Control, TwoLines }` (2, 3, 4rem); `TypeSize { Body, Ui, Lead, Title }` (1, 1,25, 1,5, 2rem); `IconSize { Small, Medium, Large }` (16, 24, 32); `Width::rem(n: u16)` solo enteros (panel 24, paleta 40); `Stroke { Focus, Icon, Split }` (2 px) y `FOCUS_INSET` (6 px), los únicos en px. Cada tipo tiene `px(scale) -> u32` redondeado |
 | Letra | `domain/type_style.rs` (nuevo) | `TextStyle` con un valor por fila de la tabla 5.2 de la guía (`PanelTitle`, `ActiveAgent`, `AppName`, `Tab`, `TabActive`, `AgentName`, `Meta`, `SectionLabel`, `Chip`, `Command`, `Output`, `Editor`, `AgentMessage`, `Button`, `Toast`): familia, `TypeSize`, peso, mayúsculas, espaciado entre letras, números de ancho fijo |
-| Cortes | `domain/shape.rs` (nuevo) | `Slant { None, Cut }` por lado; `cut_of(height_px) = height / 3` (redondeado); `EDITOR_CUT = 1rem`; `Shape { area, color, left, right, chamfer }`. El octógono es `chamfer` |
-| Dibujo | `domain/draw.rs` | `DrawList` gana `shapes` y `floating_shapes`; `rounded` desaparece en R8.2 (sin esquinas redondeadas) |
+| Dibujo | `domain/draw.rs` | Solo rectángulos y texto: `rounded` desaparece en R8.2 (sin esquinas redondeadas) y no hay formas nuevas (D1) |
 
 **Cambio de tema:** igual que hoy (`resolve_theme`, `SystemAppearance::watch`, sin reiniciar). `palette(theme)` devuelve la paleta entera, marco y ANSI.
 
@@ -183,7 +183,7 @@ Los nombres del código siguen en inglés, como el resto. Valores: los de la gu�
 
 **Valores sueltos:**
 - Guardas que ya existen: ningún color ni texto visible suelto en `ui`.
-- Guardas nuevas (R8.2): en `crates/imperifex-ui/src` (sin pruebas) no hay literales de coma flotante ni llamadas a `metrics::px`; `metrics.rs` desaparece o solo contiene constantes de los tipos de `scale.rs`. En `domain/scale.rs`, una prueba recorre cada valor y comprueba que está en la tabla 5.1 de la guía, y otra que todo corte es un tercio de su altura salvo `EDITOR_CUT`.
+- Guardas nuevas (R8.2): en `crates/imperifex-ui/src` (sin pruebas) no hay literales de coma flotante ni llamadas a `metrics::px`; `metrics.rs` desaparece o solo contiene constantes de los tipos de `scale.rs`. En `domain/scale.rs`, una prueba recorre cada valor y comprueba que está en la tabla 5.1 de la guía. Otra guarda: en `ui` no se usa `Rounded` ni ninguna forma que no sea un rectángulo.
 - Guarda del menta (R8.2): `palette.accent` y `palette.accent_text` solo se leen en los archivos de la lista de la sección 4 de la guía (pestaña activa, selección, «te espera», cursor, ruta, prompt, botón principal, chips). Una lista explícita en `architecture.rs`.
 
 ## 5. Componentes
@@ -192,22 +192,22 @@ Viven en `crates/imperifex-ui/src/parts/` (nuevo). Cada uno es una función pura
 
 | Pieza | Interfaz | Estados |
 |---|---|---|
-| `piece` | `piece(area, color, Anchor { Left, Right, Middle }) -> Shape`: borde pegado recto, los demás con el corte de su altura | — |
-| `chip` | `chip(at, text, Kind { Accent, Neutral, Fail }) -> Rect` (2rem de alto, `Chip`, cortes de 0,6667rem). No es pulsable | — |
+| `piece` | `piece(area, color)`: un rectángulo de fondo, para las dos piezas de la cabecera | — |
+| `chip` | `chip(at, text, Kind { Accent, Neutral, Fail }) -> Rect` (2rem de alto, estilo `Chip`, padding `0 0.5rem`). No es pulsable | — |
 | `button` | `button(area, text_or_icon, Kind { Primary, Neutral, Text, Icon }, state) -> Option<Action>` (3rem) | Normal, ratón encima (opacidad 75 %, sin transición), pulsado, con foco (contorno), oculto (ni se dibuja ni responde) |
 | `tab` | `tab(area, name, active, mark: Option<Mark>, state)`; `Mark { Working, Waiting }` | Activa, inactiva, ratón encima, renombrando, con foco |
-| `mark` | Octógono de 0,5rem en el color que toque | — |
+| `mark` | Cuadrado de 0,5rem en el color que toque | — |
 | `focus_ring` | Contorno de 2 px en el color de texto del control, 6 px hacia dentro | — |
 | `toast` | `toast(window, text)`: centrado a 4rem del borde superior, colores invertidos, 1,25rem 800 | Visible hasta 2,6 s; no recibe foco ni clics |
 | `side_panel` | Columna de ancho fijo con contenido de ancho fijo, recorte para la animación y desplazamiento propio | Abierto, abriendo, cerrando, cerrado, superpuesto |
-| `row` | Fila de 3rem (una línea) o 4rem (dos líneas): título, subtítulo, acción a la derecha | Normal, elegida (menta con cortes en la paleta; `seleccion` en el autocompletado), con foco |
+| `row` | Fila de 3rem (una línea) o 4rem (dos líneas): título, subtítulo, acción a la derecha | Normal, elegida (menta en la paleta; `seleccion` en el autocompletado), con foco |
 | `card` | Tarjeta `card` con padding `1rem 2rem` y gap 0,5rem | — |
 | `section_label` | «EN CURSO», «INSTALADOS» | — |
-| `slanted_mark` | Paralelogramo de 1×3rem con corte de 0,3333rem | Fallo, elegido, en curso |
+| `block_mark` | Barra recta de 0,5×3rem | Fallo, elegido, en curso |
 
-**Formas en el renderizador (R1.3):** la instancia gana tres números: corte izquierdo, corte derecho (desplazamiento horizontal entre arriba y abajo, en px, inclinado como `/`) y chaflán. El sombreador de píxeles calcula la cobertura con la distancia al borde inclinado (antialias de un píxel) igual que hoy lo hace con el radio. Misma cantidad de instancias, sin texturas, sin mezclas nuevas: coste despreciable.
+**Formas en el renderizador:** ninguna nueva (D1). Todo es rectángulo o glifo; el sombreador no cambia.
 
-**Logo:** flecha inclinada y guion bajo en menta, 24 px. Se dibuja con tres `Shape` (dos paralelogramos y un rectángulo), sin fuente.
+**Logo (R1.3):** flecha inclinada y guion bajo en menta, 24 px, la única diagonal. Se dibuja como el icono de la shell (`domain/prompt_icon.rs`): una regla pura da la cobertura de cada píxel al tamaño pedido y va al atlas como un glifo. Sin cambios en el sombreador.
 
 **Iconos:** P2 (Lucide recortado, como Spectrifex, o Segoe Fluent).
 
@@ -225,7 +225,7 @@ Viven en `crates/imperifex-ui/src/parts/` (nuevo). Cada uno es una función pura
 | Autocompletado | Filas de 3rem, activo en `seleccion`, coincidencia en 700 | Captura aprobada (R4.3) |
 | Paneles divididos | Separador de 2 px en `fondo`, marca menta discreta en el panel con foco | Se programa con T8.7; captura aprobada antes |
 | Buscar y filtrar | Barra de 3rem; resaltado sin tapar texto | Qué hace «Filtrar» (P35); captura aprobada |
-| Ajustes | Grupos de 1,5rem, botones contiguos con cortes; secciones Apariencia, Terminal, Teclado, Agentes, Acerca de | **Conviene que el autor la diseñe en el lienzo antes** (es la pantalla más grande sin imagen) |
+| Ajustes | Grupos de 1,5rem, botones contiguos; secciones Apariencia, Terminal, Teclado, Agentes, Acerca de | **Conviene que el autor la diseñe en el lienzo antes** (es la pantalla más grande sin imagen) |
 | Temas | Vista previa ANSI sobre un bloque | Fuera por T-D34 salvo que el autor lo cambie (P33) |
 | Flujos guardados | Paleta o panel izquierdo | Fuera por T-D34 salvo que el autor lo cambie (P33) |
 | Estados vacíos y errores | Una frase de qué hacer | Textos en R7.3; «comando no encontrado» (P36) |
@@ -242,7 +242,7 @@ Mientras dure el rediseño conviven lo viejo y lo nuevo: una pieza pasa a los to
 ### R0 · Preparación
 
 #### R0.1 Las decisiones, al plan (sin código)
-Cuando el autor responda la sección 10, quien programa copia cada respuesta a la tabla «Decisiones tomadas» de `docs/TERMINAL_PLAN.md` como T-D35 y siguientes, con la fecha, y marca las que cambian: T-D8 (escala), T-D16 (fuente de la salida), T-D20 (paleta, letra, panel de 340 px, radios, orden de estados), T-D27 y T-D30 (rótulos y espacio de bloques), T-D22 (atajos bajo el editor), «Diseño: tema», «Diseño: espaciado» y «Diseño: medidas» pasan a remitir a este plan. «La referencia de diseño» pasa a nombrar las tres imágenes nuevas y la guía.
+Cuando el autor responda la sección 10, quien programa copia cada respuesta a la tabla «Decisiones tomadas» de `docs/TERMINAL_PLAN.md` como T-D35 y siguientes, con la fecha (también D1, sin cortes diagonales), y marca las que cambian: T-D8 (escala), T-D16 (fuente de la salida), T-D20 (paleta, letra, panel de 340 px, radios, orden de estados), T-D27 y T-D30 (rótulos y espacio de bloques), T-D22 (atajos bajo el editor), «Diseño: tema», «Diseño: espaciado» y «Diseño: medidas» pasan a remitir a este plan. «La referencia de diseño» pasa a nombrar las tres imágenes nuevas y la guía.
 **Commit:** `docs(plan): the Arena redesign decisions`
 
 #### R0.2 Capturas sin ventana
@@ -275,11 +275,11 @@ Con permiso del autor. Con el banco (`imperifex-bench`, órdenes `latency` y `ou
 `domain/scale.rs` con los tipos de la sección 4 y sus pruebas (a 1,0, 1,25 y 1,5; que cada valor está en la tabla de la guía). `layout.rs` gana `inset` y `row` con `scale::Space`; los de `space::Space` se quedan hasta R8.2. Sin cambios visibles.
 **Commit:** `feat(ui): the rem scale of the Arena style`
 
-#### R1.3 Cortes diagonales y octógonos
-1. `domain/shape.rs` (sección 4) con pruebas de `cut_of`.
-2. `DrawList.shapes` y `floating_shapes`. `instances.rs`: `Instance` gana `cuts: [f32; 2]` y `chamfer: f32`; el diseño de memoria cambia en los dos lados (Rust y HLSL) a la vez. `shaders.hlsl`: cobertura por distancia a cada borde inclinado y al chaflán.
-3. Pruebas: de `instances` (una forma da una instancia con sus cortes), la de que los sombreadores compilan, y una captura de prueba con piezas a 1,0 y 1,5 (bordes limpios, sin huecos entre piezas que se tocan).
-**Commit:** `feat(render): diagonal cuts and octagons in the same instanced pass`
+#### R1.3 El logo
+1. `domain/logo.rs`, como `prompt_icon.rs`: la flecha inclinada y el guion bajo como trazos en una caja de 24, y `coverage(side)` con pruebas (simetría, que a 24, 36 y 48 px los trazos no se cortan).
+2. `platform/src/text/mod.rs` lo da como glifo, igual que hoy da el del prompt (`drawn_prompt`). `Icon::Logo` en `domain/draw.rs`.
+3. Prueba de que se dibuja a 1,0 y 1,5 en la captura de prueba.
+**Commit:** `feat(ui): the logo, drawn at every size`
 
 #### R1.4 Las fuentes, dentro del programa ⛔ P1, P2, P4
 1. Archivos: Saira Condensed 500, 600, 700 y 800 (Google Fonts, OFL 1.1); Iosevka Charon Mono 400 y 700 (versión fija del repositorio de Iosevka, OFL 1.1); los iconos según P2. **Antes**, comprobar que el paquete «Iosevka Charon Mono» existe con ese nombre en la versión elegida, y anotar versión, tamaño y SHA-256. Si no existe: **parar** y preguntar.
@@ -309,7 +309,7 @@ Puerto `SystemAppearance` gana `reduced_motion()` (`SystemParametersInfoW(SPI_GE
 ### R2 · Cabecera y pestañas
 
 #### R2.1 Las piezas
-`ui/src/parts/` con `piece`, `chip`, `button`, `mark`, `focus_ring`, `slanted_mark` y sus pruebas (áreas, que el texto no entra en el corte, que lo oculto no responde, estados). Sin cambios visibles.
+`ui/src/parts/` con `piece`, `chip`, `button`, `mark`, `focus_ring`, `block_mark` y sus pruebas (áreas, padding, que lo oculto no responde, estados). Sin cambios visibles.
 **Commit:** `feat(ui): the Arena parts`
 
 #### R2.2 La cabecera
@@ -326,7 +326,7 @@ Lo que hoy dice la barra de estado pasa a avisos breves (R2.4) o a donde digan P
 **Commit:** `feat(ui): short notices`
 
 #### R2.5 Pestañas ⛔ P10, P11, P12
-`titlebar/tabs.rs`: pestañas de 3rem, padding `0 2rem`, cortes de 1rem, activa en `accent` con `on_accent` 800, inactiva sin fondo en `text_secondary` 600; hueco para la marca (R5.5). Cierre según P11, desborde según P12, perfiles según P10. El campo de renombrar (T8.2) toma el estilo de la pestaña y **no se queda más angosto que 8rem** (arregla la molestia anotada en T8.2). Botón `+` de 3×3rem.
+`titlebar/tabs.rs`: pestañas de 3rem, padding `0 2rem`, rectas, activa en `accent` con `on_accent` 800, inactiva sin fondo en `text_secondary` 600; hueco para la marca (R5.5). Cierre según P11, desborde según P12, perfiles según P10. El campo de renombrar (T8.2) toma el estilo de la pestaña y **no se queda más angosto que 8rem** (arregla la molestia anotada en T8.2). Botón `+` de 3×3rem.
 **Hecho cuando:** pruebas de `tabs` (anchos, desborde con 1, 5 y 20 pestañas a 640 y 1440 px, renombrar); 📷.
 **Commit:** `feat(ui): Arena tabs`
 
@@ -362,7 +362,7 @@ Recomendación: **(a)**. Sonda desechable (sin ventana, `run --headless`): Windo
 **Commit:** `feat(blocks): room for each block's metadata row`
 
 #### R3.3 Metadatos, estados y acciones ⛔ P17
-`ui/src/blocks.rs` según 6.2 de la guía: fila de metadatos (ruta en `accent_text`, rama, duración, hora, chip «Falló, código N»), marca de estado (`slanted_mark`: `fail_mark` si falló, `accent` si está elegido o en curso), fondo `selected_block` de lado a lado en el elegido, y sus acciones como botones de texto: «Copiar salida» (existe), «Repetir» (según P17) y «Filtrar» (oculto hasta R7.1). El ✓ y los rótulos sobre el texto (T-D27) desaparecen: ya no tapan nada.
+`ui/src/blocks.rs` según 6.2 de la guía: fila de metadatos (ruta en `accent_text`, rama, duración, hora, chip «Falló, código N»), marca de estado (`block_mark`: `fail_mark` si falló, `accent` si está elegido o en curso), fondo `selected_block` de lado a lado en el elegido, y sus acciones como botones de texto: «Copiar salida» (existe), «Repetir» (según P17) y «Filtrar» (oculto hasta R7.1). El ✓ y los rótulos sobre el texto (T-D27) desaparecen: ya no tapan nada.
 **Hecho cuando:** pruebas de `blocks` (cada estado, acciones solo en el elegido, chip solo en el fallido); 📷 `main` contra la imagen.
 **Commit:** `feat(ui): Arena blocks`
 
@@ -384,7 +384,7 @@ Solo si P18 dice que sí: en segundo plano, tras cada orden y al cambiar de carp
 ### R4 · Editor
 
 #### R4.1 La caja nueva ⛔ P21, P22
-`ui/src/editor.rs` según 6.3 de la guía: margen `0 2rem 2rem`, padding `1rem 2rem 1rem 3rem`, fondo `panel`, corte de 1rem arriba a la izquierda. Fila de contexto (ruta, rama, cambios si R3.6; a la derecha «Ctrl+P paleta de comandos», que **no se dibuja** hasta R6.2). Línea de entrada: `›` en `accent_text` 700, texto en Iosevka 700, cursor `accent`, sugerencia en línea en `text_secondary`; a la derecha, «Tab completa: …» según P21 (lo que `Tab` escribiría, con `domain::completion`). La línea de atajos sale (P22). El prompt de la shell no se dibuja en la caja (R3.0).
+`ui/src/editor.rs` según 6.3 de la guía: margen `0 2rem 2rem`, padding `1rem 2rem 1rem 3rem`, fondo `panel`, rectangular. Fila de contexto (ruta, rama, cambios si R3.6; a la derecha «Ctrl+P paleta de comandos», que **no se dibuja** hasta R6.2). Línea de entrada: `›` en `accent_text` 700, texto en Iosevka 700, cursor `accent`, sugerencia en línea en `text_secondary`; a la derecha, «Tab completa: …» según P21 (lo que `Tab` escribiría, con `domain::completion`). La línea de atajos sale (P22). El prompt de la shell no se dibuja en la caja (R3.0).
 **Hecho cuando:** pruebas de `editor`; 📷 `main`.
 **Commit:** `feat(ui): the Arena command editor`
 
@@ -420,7 +420,7 @@ T6.1 a T6.3 de `docs/TERMINAL_PLAN.md` con lo que diga A0 (estado, detección, t
 **Commit:** (los de T6.1 a T6.3)
 
 #### R5.5 «En curso», la cabecera y las pestañas ⛔ P30
-Tarjetas según 7.1 y 7.2 de la guía, ordenadas por prioridad; «Pestaña X, hace N min»; último mensaje en Iosevka; «Responder» (principal) y «Ver» (neutro) llevan a la pestaña (y al panel, cuando exista T8.7) y le dan el foco. Chip «N te espera» en la cabecera, también con el panel oculto. Marca octogonal en la pestaña (`dim` trabajando, `accent_text` esperando, `on_accent` en la activa).
+Tarjetas según 7.1 y 7.2 de la guía, ordenadas por prioridad; «Pestaña X, hace N min»; último mensaje en Iosevka; «Responder» (principal) y «Ver» (neutro) llevan a la pestaña (y al panel, cuando exista T8.7) y le dan el foco. Chip «N te espera» en la cabecera, también con el panel oculto. Marca cuadrada en la pestaña (`dim` trabajando, `accent_text` esperando, `on_accent` en la activa).
 **Hecho cuando:** pruebas del orden y de los textos (plural «1 te espera», «2 te esperan»); 📷 `main` contra la imagen, ahora entera.
 **Commit:** `feat(agents): sessions in the panel, the header and the tabs`
 
@@ -433,7 +433,7 @@ Tarjetas según 7.1 y 7.2 de la guía, ordenadas por prioridad; «Pestaña X, ha
 **Commit:** `feat(commands): one list of what the program can do`
 
 #### R6.2 La paleta ⛔ P31 📷
-Guía, sección 8: panel `panel` de 40rem a 6rem del borde superior, campo de 4rem en Saira 1,5rem, filas de 3rem, la elegida en menta con cortes de 1rem, el atajo a la derecha en `text_secondary`. Entradas: órdenes, pestañas abiertas, perfiles (abre una pestaña) y Ajustes. Teclas según P31. Captura aprobada antes de cablear el teclado. Al terminar, aparece «Ctrl+P paleta de comandos» en el editor.
+Guía, sección 8: panel `panel` de 40rem a 6rem del borde superior, campo de 4rem en Saira 1,5rem, filas de 3rem, la elegida en menta, el atajo a la derecha en `text_secondary`. Entradas: órdenes, pestañas abiertas, perfiles (abre una pestaña) y Ajustes. Teclas según P31. Captura aprobada antes de cablear el teclado. Al terminar, aparece «Ctrl+P paleta de comandos» en el editor.
 **Commit:** `feat(ui): the command palette`
 
 #### R6.3 Historial (`Ctrl`+`R`, T8.3) ⛔ P32 📷
@@ -448,7 +448,7 @@ Cada una: captura aprobada 📷 antes de programar su interacción.
 | # | Tarea | Bloqueada por | Hecho cuando |
 |---|---|---|---|
 | R7.1 | Buscar y filtrar: la búsqueda de T3.6 como barra de 3rem sobre el lienzo; coincidencias con un subrayado o un fondo que no tapa la letra; «Filtrar» del bloque según P35 | P35 | Pruebas de T3.6 sin cambios de comportamiento; 📷 |
-| R7.2 | Ajustes: grupos Apariencia (tema, idioma, letra, tamaño, interlineado), Terminal (shell, integración, editor, contraste mínimo, cambios de git), Teclado (tabla de atajos, solo lectura), Agentes (lista, y la integración de T6.5 cuando exista) y Acerca de (versión, licencias). Botones contiguos de 3rem con cortes | Diseño del autor | Las pruebas de T3.5; 📷 |
+| R7.2 | Ajustes: grupos Apariencia (tema, idioma, letra, tamaño, interlineado), Terminal (shell, integración, editor, contraste mínimo, cambios de git), Teclado (tabla de atajos, solo lectura), Agentes (lista, y la integración de T6.5 cuando exista) y Acerca de (versión, licencias). Botones contiguos de 3rem | Diseño del autor | Las pruebas de T3.5; 📷 |
 | R7.3 | Estados vacíos y errores: sin shell («No se encontró ninguna shell. Instala PowerShell 7 o elige otra en Ajustes»), sesión cerrada («La shell terminó. Enter abre otra»), sin agentes («No hay agentes en el PATH. Instala uno y vuelve a abrir el panel»), y lo que diga P36. Sustituyen a `notice.rs` | P36 | Textos en los dos idiomas sin cortarse a 640 px; 📷 |
 | R7.4 | Primera ejecución | P34 | — |
 | R7.5 | Paneles divididos: separador y marca de foco, como parte de T8.7 | T8.7 | 📷 |
@@ -461,13 +461,13 @@ Cada una: captura aprobada 📷 antes de programar su interacción.
 | # | Tarea | Hecho cuando |
 |---|---|---|
 | R8.1 | Tema claro: 📷 de todas las escenas en claro contra `Tema claro.png`; el menta nunca como texto; la pestaña activa sobre `fondo` (3.1) | Capturas aprobadas |
-| R8.2 | Limpieza: se borran `space.rs`, `metrics::px`, `Rounded`, los tokens viejos (`raised`, `muted`, `line`, `ok`, `warning`, `waiting`, `suggestion`) y las constantes que queden; guardas nuevas de la sección 4 (sin flotantes sueltos en `ui`, escala, cortes, menta), cada una probada rompiéndola una vez | Guardas en verde; ninguna referencia vieja |
+| R8.2 | Limpieza: se borran `space.rs`, `metrics::px`, `Rounded`, los tokens viejos (`raised`, `muted`, `line`, `ok`, `warning`, `waiting`, `suggestion`) y las constantes que queden; guardas nuevas de la sección 4 (sin flotantes sueltos en `ui`, escala, solo rectángulos, menta), cada una probada rompiéndola una vez | Guardas en verde; ninguna referencia vieja |
 | R8.3 | Inglés: todas las escenas en inglés a 640, 960 y 1440 px | Nada se corta |
 | R8.4 | 🖥 Con el autor: 100, 125 y 150 %; recorrido solo con teclado; contraste alto; movimiento reducido; dos monitores con distinta escala | Lista anotada en «Estado» |
 | R8.5 | 🖥 Medidas de después, iguales a R0.3 | Iguales o mejores, o el autor acepta la diferencia con su número |
 | R8.6 | Documentación: `ARCHITECTURE.md` (piezas y `scale`), `README.md` (capturas nuevas), `TERMINAL_PLAN.md` («Diseño: …» remite aquí) | — |
 
-**PAUSA final.** Criterios de la sección 14 de la guía.
+**PAUSA final.** Criterios de la sección 14 de la guía; el de los cortes pasa a «no hay cortes ni esquinas redondeadas, salvo el logo» (D1).
 
 ## 8. Comprobación
 
@@ -559,3 +559,4 @@ Cada una con la recomendación. Agrupadas por la fase que bloquean.
 ## Estado
 
 - [ ] Plan escrito (2026-12-03, Opus). Falta: que el autor lo apruebe y responda P1 a P36.
+- [x] D1 (2026-12-03): sin cortes diagonales salvo el logo; R1.3 pasa a ser solo el logo.
