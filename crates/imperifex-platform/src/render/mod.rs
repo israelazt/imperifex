@@ -2,6 +2,7 @@
 
 mod buffer;
 mod device;
+mod offscreen;
 mod painter;
 mod pipeline;
 mod shader;
@@ -16,6 +17,7 @@ use windows::Win32::Graphics::Dxgi::Common::DXGI_FORMAT_UNKNOWN;
 use windows::Win32::Graphics::Dxgi::{IDXGISwapChain1, DXGI_PRESENT, DXGI_SWAP_CHAIN_FLAG};
 
 use crate::text::DirectWriteText;
+pub use offscreen::snapshot;
 use painter::Painter;
 
 pub struct D3dRenderer {

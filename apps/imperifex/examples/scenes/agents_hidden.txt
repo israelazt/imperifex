@@ -1,0 +1,3 @@
+# The main window with the agents' panel hidden. There is no panel yet: it
+# changes with R5.
+include main

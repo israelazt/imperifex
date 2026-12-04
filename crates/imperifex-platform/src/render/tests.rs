@@ -5,71 +5,18 @@ use std::rc::Rc;
 
 use imperifex_domain::draw::{DrawList, Rect, Rounded, TextRun, UiFont};
 use imperifex_domain::theme::Rgb;
-use windows::Win32::Graphics::Direct3D11::{
-    ID3D11Device, ID3D11Texture2D, D3D11_BIND_RENDER_TARGET, D3D11_CPU_ACCESS_READ,
-    D3D11_MAPPED_SUBRESOURCE, D3D11_MAP_READ, D3D11_TEXTURE2D_DESC, D3D11_USAGE,
-    D3D11_USAGE_DEFAULT, D3D11_USAGE_STAGING,
-};
-use windows::Win32::Graphics::Dxgi::Common::{DXGI_FORMAT_B8G8R8A8_UNORM, DXGI_SAMPLE_DESC};
 
+use super::offscreen;
 use super::painter::Painter;
 use crate::text::DirectWriteText;
 
 const SIZE: (u32, u32) = (64, 32);
 
-fn texture(device: &ID3D11Device, usage: D3D11_USAGE, bind: u32, cpu: u32) -> ID3D11Texture2D {
-    let description = D3D11_TEXTURE2D_DESC {
-        Width: SIZE.0,
-        Height: SIZE.1,
-        MipLevels: 1,
-        ArraySize: 1,
-        Format: DXGI_FORMAT_B8G8R8A8_UNORM,
-        SampleDesc: DXGI_SAMPLE_DESC {
-            Count: 1,
-            Quality: 0,
-        },
-        Usage: usage,
-        BindFlags: bind,
-        CPUAccessFlags: cpu,
-        ..Default::default()
-    };
-    let mut texture = None;
-    // SAFETY: the description and the output live through the call.
-    unsafe { device.CreateTexture2D(&description, None, Some(&mut texture)) }.expect("a texture");
-    texture.expect("a texture")
-}
-
 /// The colours of the pixels of `list` drawn, row by row.
 fn pixels(painter: &mut Painter, list: &DrawList) -> Vec<Rgb> {
-    let bind = D3D11_BIND_RENDER_TARGET.0 as u32;
-    let drawn = texture(painter.device(), D3D11_USAGE_DEFAULT, bind, 0);
-    let cpu = D3D11_CPU_ACCESS_READ.0 as u32;
-    let copy = texture(painter.device(), D3D11_USAGE_STAGING, 0, cpu);
-    let target = painter.target(&drawn).expect("a target");
-    painter.paint(list, None, &target, SIZE).expect("a frame");
-    // SAFETY: both are of one device, with the same size and format.
-    unsafe { painter.context().CopyResource(&copy, &drawn) };
-    let mut mapped = D3D11_MAPPED_SUBRESOURCE::default();
-    // SAFETY: a staging texture mapped for reading; `mapped` lives through it.
-    unsafe {
-        painter
-            .context()
-            .Map(&copy, 0, D3D11_MAP_READ, 0, Some(&mut mapped))
-    }
-    .expect("the pixels");
-    let mut found = Vec::new();
-    for row in 0..SIZE.1 as usize {
-        let first = mapped.pData.cast::<u8>();
-        // SAFETY: the mapped texture has `SIZE.1` rows `RowPitch` bytes apart.
-        let start = unsafe { first.add(row * mapped.RowPitch as usize) };
-        // SAFETY: each with at least four bytes per pixel of its width.
-        let bytes = unsafe { std::slice::from_raw_parts(start, SIZE.0 as usize * 4) };
-        let pixels = bytes.as_chunks::<4>().0.iter();
-        found.extend(pixels.map(|p| Rgb(p[2], p[1], p[0])));
-    }
-    // SAFETY: mapped above.
-    unsafe { painter.context().Unmap(&copy, 0) };
-    found
+    let bytes = offscreen::pixels(painter, list, None, SIZE).expect("the pixels");
+    let pixels = bytes.as_chunks::<4>().0.iter();
+    pixels.map(|p| Rgb(p[0], p[1], p[2])).collect()
 }
 
 #[test]

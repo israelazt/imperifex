@@ -50,7 +50,7 @@ pub use programs::PathPrograms;
 #[cfg(windows)]
 pub use pty::ConPtyLauncher;
 #[cfg(windows)]
-pub use render::D3dRenderer;
+pub use render::{snapshot, D3dRenderer};
 #[cfg(windows)]
 pub use running::WindowsProcesses;
 pub use settings_file::FileSettingsStore;

@@ -1,0 +1,13 @@
+# A program that takes the whole screen, as an editor does.
+title vim
+prompt PS ~\code\imperifex>
+command vim src/main.rs
+fullscreen
+out \e[33muse\e[0m std::path::Path;
+out
+out \e[33mfn\e[0m \e[36mmain\e[0m() {
+out     println!(\e[32m"hola"\e[0m);
+out }
+out \e[34m~
+out \e[34m~
+out \e[7m src/main.rs                                        1,1 

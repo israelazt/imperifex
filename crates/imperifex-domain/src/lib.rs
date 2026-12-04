@@ -25,6 +25,7 @@ pub mod mouse;
 pub mod mouse_report;
 pub mod paste;
 pub mod picture;
+pub mod png;
 pub mod ports;
 pub mod processes;
 pub mod prompt_icon;

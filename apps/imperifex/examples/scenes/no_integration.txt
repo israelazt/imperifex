@@ -1,0 +1,6 @@
+# A shell that says nothing of what it is doing: no blocks and no editor.
+integration off
+out PS C:\code\imperifex> git status -sb
+out ## main...origin/main [ahead 1]
+out  M crates/imperifex-domain/src/historial.rs
+out PS C:\code\imperifex> 

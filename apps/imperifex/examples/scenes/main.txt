@@ -1,0 +1,31 @@
+# The main window of the design: three blocks, one of them failed, and a
+# command half written. The data is made up.
+history cargo test -p imperifex-domain historial::busca_por_prefijo
+title imperifex
+prompt PS ~\code\imperifex>
+command cargo build --release
+out    Compiling imperifex-domain v0.4.0
+out    Compiling imperifex-app v0.4.0
+out     Finished `release` profile [optimized] target(s) in 41.28s
+done 0 41300
+prompt PS ~\code\imperifex>
+command cargo test -p imperifex-domain
+out running 48 tests
+out test bloques::agrupa_salida ... ok
+out \e[31mtest historial::busca_por_prefijo ... FAILED
+out \e[31mtest result: FAILED. 47 passed; 1 failed
+done 101 3800
+prompt PS ~\code\imperifex>
+command git status -sb
+out ## \e[32mmain\e[0m...\e[31morigin/main\e[0m [ahead \e[32m1\e[0m]
+out  \e[31mM\e[0m crates/imperifex-domain/src/historial.rs
+out  \e[31mM\e[0m crates/imperifex-app/src/paleta.rs
+done 0 100
+prompt PS ~\code\imperifex>
+tab
+title dockview
+prompt PS ~\code\dockview>
+tab
+title purifex
+prompt PS ~\code\purifex>
+type cargo test -p imperifex-domain historial

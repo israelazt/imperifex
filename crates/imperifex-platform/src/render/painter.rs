@@ -44,7 +44,6 @@ impl Painter {
         &self.device
     }
 
-    #[cfg(test)]
     pub fn context(&self) -> &ID3D11DeviceContext {
         &self.context
     }
