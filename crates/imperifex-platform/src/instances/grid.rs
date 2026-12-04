@@ -256,7 +256,7 @@ fn make_row(
         let wide = u32::try_from(to - from).unwrap_or(0);
         into.backgrounds.push(solid(
             place(picture, row, from, wide),
-            picture.palette.selection,
+            picture.palette.text_selection,
         ));
     }
     let linked = picture
@@ -271,7 +271,7 @@ fn make_row(
         let is_selected = selected.is_some_and(|(from, to)| (from..to).contains(&column));
         if is_selected {
             ink = selected_ink(ink, picture.palette);
-        } else if back != picture.palette.surface {
+        } else if back != picture.palette.canvas {
             into.backgrounds
                 .push(solid(place(picture, row, column, 1), back));
         }
@@ -331,7 +331,7 @@ fn cursor(
     let accent = picture.palette.accent;
     if picture.focused {
         into.push(solid(area, accent));
-        let ink = picture.palette.surface;
+        let ink = picture.palette.on_accent;
         return write_cell(picture, cell, area, ink, letters, into);
     }
     into.extend(outline(area, picture.line.max(1)).map(|side| solid(side, accent)));

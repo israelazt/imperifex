@@ -16,7 +16,7 @@ const ENOUGH: f32 = 3.0;
 pub fn cell_colors(style: Style, palette: &Palette, adjust_contrast: bool) -> (Rgb, Rgb) {
     let has = |attribute| style.attributes.has(attribute);
     let mut text = resolve(style.foreground, palette.text, palette);
-    let mut background = resolve(style.background, palette.surface, palette);
+    let mut background = resolve(style.background, palette.canvas, palette);
     if has(Attributes::INVERSE) {
         std::mem::swap(&mut text, &mut background);
     }
@@ -35,7 +35,7 @@ pub fn cell_colors(style: Style, palette: &Palette, adjust_contrast: bool) -> (R
 /// The colour of text of `ink` once its cell is selected: the program's if it
 /// is still seen on the selection, and else the theme's.
 pub fn selected_ink(ink: Rgb, palette: &Palette) -> Rgb {
-    if contrast(ink, palette.selection) < ENOUGH {
+    if contrast(ink, palette.text_selection) < ENOUGH {
         palette.text
     } else {
         ink

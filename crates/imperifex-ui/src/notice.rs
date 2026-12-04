@@ -17,7 +17,7 @@ pub fn draw(model: &Model, area: Rect, measure: &dyn TextMeasure, into: &mut Dra
             x: area.x,
             y,
             text: said.clone(),
-            color: model.palette.error,
+            color: model.palette.error_text,
             font: UiFont::Text,
             size,
         });

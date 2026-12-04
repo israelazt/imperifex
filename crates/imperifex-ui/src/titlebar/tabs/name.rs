@@ -53,7 +53,7 @@ pub fn draw_field(
     let line = measure.line_height(letters.font, letters.size);
     let top = area.y + half_of_the_rest(area.height, line);
     let (from, width, color) = if open.selected {
-        (x, wide, model.palette.selection)
+        (x, wide, model.palette.text_selection)
     } else {
         (x + signed(wide), cursor, model.palette.accent)
     };

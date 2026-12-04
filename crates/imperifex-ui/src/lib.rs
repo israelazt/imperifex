@@ -66,7 +66,7 @@ pub fn frame(model: &Model, pointer: &Pointer, measure: &dyn TextMeasure) -> Fra
     };
     let mut draw = DrawList::default();
     draw.rects.push((window, model.palette.background));
-    draw.rects.push((below, model.palette.surface));
+    draw.rects.push((below, model.palette.canvas));
     titlebar::draw(model, pointer, measure, &mut draw);
     in_the_output(model, pointer, (below, terminal_area), measure, &mut draw);
     statusbar::draw(model, bottom, measure, &mut draw);

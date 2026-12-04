@@ -153,7 +153,7 @@ pub fn draw(
     let mut y = area.y.saturating_add(signed(middle));
     for row in prompt {
         into.texts
-            .push(ink(model.palette.accent).run((left, y), row));
+            .push(ink(model.palette.accent_text).run((left, y), row));
         y = y.saturating_add(signed(sizes.line));
     }
     let written = Written {
@@ -172,7 +172,7 @@ pub fn draw(
 fn frame(model: &Model, area: Rect, border: u32, into: &mut DrawList) {
     let radius = metrics::px(metrics::EDITOR_RADIUS, model.scale);
     let around = if model.focused {
-        model.palette.accent
+        model.palette.accent_text
     } else {
         model.palette.line
     };

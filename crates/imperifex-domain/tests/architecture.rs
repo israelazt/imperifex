@@ -362,7 +362,7 @@ fn the_guards_of_the_interface_know_what_they_look_for() {
     ] {
         assert!(has_a_loose_colour(code), "{code}");
     }
-    for code in ["#[derive(Debug)]", "let mask = 0xFF;", "palette.surface"] {
+    for code in ["#[derive(Debug)]", "let mask = 0xFF;", "palette.canvas"] {
         assert!(!has_a_loose_colour(code), "{code}");
     }
     assert!(has_a_loose_text(r#"label("Close")"#));

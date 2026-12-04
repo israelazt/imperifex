@@ -162,7 +162,7 @@ fn what_is_selected_has_one_background_even_past_the_text_and_letting_go_removes
     });
     // The damage says nothing changed: the selection alone makes them again.
     let found = window.frame_with(&untouched());
-    let behind = colour(window.palette.selection);
+    let behind = colour(window.palette.text_selection);
     assert_eq!(
         solids(&found),
         [
@@ -235,7 +235,7 @@ fn the_focused_cursor_is_a_block_with_its_letter_in_the_colour_of_the_output() {
     assert_eq!(solids(&found), [([100.0, 50.0, 10.0, 20.0], accent)]);
     let over = found.last().expect("the letter over the cursor");
     assert!(over.glyph > 0.5);
-    assert_eq!(over.color, colour(window.palette.surface));
+    assert_eq!(over.color, colour(window.palette.on_accent));
 }
 
 #[test]

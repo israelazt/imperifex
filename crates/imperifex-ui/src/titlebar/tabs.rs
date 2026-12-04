@@ -225,7 +225,7 @@ fn draw_tab(
             width: side,
             height: side,
         };
-        let mut lit = background(behind, model.scale, model.palette.line);
+        let mut lit = background(behind, model.scale, model.palette.card);
         lit.radius = metrics::px(metrics::BLOCK_RADIUS, model.scale);
         into.rounded.push(lit);
     }

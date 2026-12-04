@@ -112,9 +112,9 @@ impl Labels<'_> {
         }
         // Over the text: on a patch of the block's background, above it.
         let behind = if self.selected {
-            model.palette.raised
+            model.palette.selected_block
         } else {
-            model.palette.surface
+            model.palette.canvas
         };
         let from = self.left().saturating_sub(signed(self.sizes.gap));
         let patch = Rect {
@@ -144,7 +144,7 @@ impl Labels<'_> {
             into.rounded.push(Rounded {
                 area: button,
                 radius: metrics::px(metrics::BLOCK_RADIUS, model.scale),
-                color: palette.surface,
+                color: palette.canvas,
             });
             let x = button.x.saturating_add(signed(sizes.padding));
             let glyph = ink(UiFont::Icons, sizes.icon, palette.text);
@@ -163,7 +163,7 @@ impl Labels<'_> {
         let mut x = self.end;
         let mut color = palette.ok;
         if failed {
-            color = palette.error;
+            color = palette.error_text;
             let code = self.ran.code.to_string();
             let number = letters(UiFont::Mono, color);
             x = x.saturating_sub(signed(measure.width(&code, number.font, number.size)));

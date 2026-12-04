@@ -22,7 +22,7 @@ fn text_of(colour: Color) -> Rgb {
 #[test]
 fn the_default_colours_are_the_themes_text_on_its_surface() {
     let colours = cell_colors(Style::default(), dark(), true);
-    assert_eq!(colours, (dark().text, dark().surface));
+    assert_eq!(colours, (dark().text, dark().canvas));
 }
 
 #[test]
@@ -46,7 +46,7 @@ fn the_other_numbers_are_xterms_cube_and_greys_and_rgb_is_kept() {
 fn inverse_swaps_text_and_background() {
     let inverse = style(Color::Default, Color::Default, Attributes::INVERSE);
     let colours = cell_colors(inverse, dark(), true);
-    assert_eq!(colours, (dark().surface, dark().text));
+    assert_eq!(colours, (dark().canvas, dark().text));
 }
 
 #[test]
@@ -75,7 +75,7 @@ fn white_text_that_would_not_be_seen_on_the_light_theme_is_made_visible() {
     let faint = style(Color::Rgb(255, 255, 255), Color::Default, Attributes::DIM);
     let light = palette(Theme::Light);
     let (unadjusted, _) = cell_colors(faint, light, false);
-    assert_eq!(unadjusted, Rgb::WHITE);
+    assert!(contrast(unadjusted, light.canvas) < TOO_LOW);
     let (text, background) = cell_colors(faint, light, true);
     assert!(contrast(text, background) >= ENOUGH);
     // Only as far as needed: it is still a faint grey, not black.

@@ -248,7 +248,7 @@ fn the_field_takes_the_names_place_without_moving_the_tabs() {
     assert!(!said(&model).contains(&"uno".to_string()));
     // Selected, the colour of a selection is behind it; else the cursor is
     // after it.
-    let selection = model.palette.selection;
+    let selection = model.palette.text_selection;
     assert!(painted(&model, selection).is_some());
     let written = naming("api", false);
     assert_eq!(painted(&written, selection), None);

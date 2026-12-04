@@ -26,12 +26,22 @@ mod tests {
     use super::*;
     use crate::theme::{palette, Palette, Theme};
 
-    /// The lowest contrast of `colour` over the three backgrounds.
-    fn worst(palette: &Palette, colour: Rgb) -> f32 {
-        [palette.background, palette.surface, palette.raised]
-            .map(|background| contrast(colour, background))
-            .into_iter()
+    /// The lowest contrast of `colour` over `backgrounds`.
+    fn worst(colour: Rgb, backgrounds: &[Rgb]) -> f32 {
+        backgrounds
+            .iter()
+            .map(|&background| contrast(colour, background))
             .fold(f32::MAX, f32::min)
+    }
+
+    /// Everything the frame writes on.
+    fn frame(p: &Palette) -> [Rgb; 5] {
+        [p.background, p.canvas, p.panel, p.card, p.selected_block]
+    }
+
+    /// Where a program's text may end up.
+    fn behind_cells(p: &Palette) -> [Rgb; 3] {
+        [p.canvas, p.selected_block, p.panel]
     }
 
     #[test]
@@ -42,18 +52,28 @@ mod tests {
     }
 
     #[test]
-    fn every_text_colour_reads_on_the_three_backgrounds_of_its_theme() {
+    fn every_text_colour_reads_on_every_background_of_its_theme() {
+        // The least measured with the guide's values (2026-12-03).
+        for (theme, at_least) in [(Theme::Dark, 6.16), (Theme::Light, 4.86)] {
+            let p = palette(theme);
+            for colour in [p.text, p.text_secondary, p.accent_text, p.error_text] {
+                let found = worst(colour, &frame(p));
+                assert!(found >= at_least, "{theme:?} {colour:?} {found}");
+            }
+        }
+    }
+
+    #[test]
+    fn what_goes_on_a_fill_reads_and_the_mark_of_a_tab_is_made_out() {
         for theme in Theme::ALL {
             let p = palette(theme);
-            for colour in [
-                p.text, p.muted, p.accent, p.ok, p.warning, p.error, p.waiting,
-            ] {
-                assert!(
-                    worst(p, colour) >= 4.5,
-                    "{theme:?} {colour:?} {}",
-                    worst(p, colour)
-                );
-            }
+            let on_mint = contrast(p.on_accent, p.accent);
+            assert!(on_mint >= 10.0, "{theme:?}: {on_mint}");
+            let on_red = contrast(p.on_fail_chip, p.fail_chip);
+            assert!(on_red >= 5.3, "{theme:?}: {on_red}");
+            // A shape, not text.
+            let mark = worst(p.dim, &frame(p));
+            assert!(mark >= 3.9, "{theme:?}: {mark}");
         }
     }
 
@@ -63,20 +83,12 @@ mod tests {
             let p = palette(theme);
             // 0 is "black", used above all as a background.
             for index in (1..=7).chain(9..=15) {
-                let found = worst(p, p.ansi[index]);
+                let found = worst(p.ansi[index], &behind_cells(p));
                 assert!(found >= 4.5, "{theme:?} ansi {index}: {found}");
             }
-            let grey = worst(p, p.ansi[8]);
+            let grey = worst(p.ansi[8], &behind_cells(p));
             assert!(grey >= 4.0, "{theme:?} ansi 8: {grey}");
-        }
-    }
-
-    #[test]
-    fn what_the_editor_suggests_reads_in_its_box() {
-        for theme in Theme::ALL {
-            let p = palette(theme);
-            let found = contrast(p.suggestion, p.raised);
-            assert!(found >= 4.5, "{theme:?}: {found}");
+            assert_eq!(p.ansi[1], p.error_text, "{theme:?}");
         }
     }
 
@@ -84,9 +96,9 @@ mod tests {
     fn selected_text_reads_and_the_selection_is_seen() {
         for theme in Theme::ALL {
             let p = palette(theme);
-            let text = contrast(p.text, p.selection);
+            let text = contrast(p.text, p.text_selection);
             assert!(text >= 4.5, "{theme:?}: {text}");
-            let seen = contrast(p.selection, p.surface);
+            let seen = contrast(p.text_selection, p.canvas);
             assert!(seen >= 1.3, "{theme:?}: {seen}");
         }
     }

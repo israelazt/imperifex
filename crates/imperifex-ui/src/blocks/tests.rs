@@ -120,7 +120,7 @@ fn a_good_end_is_a_green_check_and_a_bad_one_a_red_cross_with_its_code() {
     let cross = Icon::Cross.character().to_string();
     assert_eq!(said(&found), ["101".into(), cross, "0,1 s".into()]);
     let colours: Vec<_> = found.texts.iter().map(|run| run.color).collect();
-    let error = bad.palette.error;
+    let error = bad.palette.error_text;
     assert_eq!(colours[..2], [error, error]);
 }
 
@@ -133,7 +133,7 @@ fn where_they_would_cover_text_they_show_only_under_the_mouse_and_on_top() {
     assert!(over.texts.is_empty());
     assert_eq!(over.floating_texts.len(), 2);
     let patch = over.floating_rects[0];
-    assert_eq!(patch.1, model.palette.surface);
+    assert_eq!(patch.1, model.palette.canvas);
     assert_eq!((patch.0.y, patch.0.height), (100, 20));
 }
 
@@ -144,7 +144,7 @@ fn the_chosen_block_is_raised_and_has_the_button_that_copies() {
     let model = model(vec![chosen]);
     let found = drawn(&model, &Pointer::default());
     let back = found.rounded[0];
-    assert_eq!(back.color, model.palette.raised);
+    assert_eq!(back.color, model.palette.selected_block);
     assert_eq!((back.area.x, back.area.width, back.radius), (8, 784, 4));
     assert!(said(&found).contains(&"Copiar salida".to_string()));
     let button = found.rounded[1].area;

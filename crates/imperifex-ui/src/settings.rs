@@ -158,7 +158,7 @@ impl Screen<'_> {
     /// A button with an icon, lit under the mouse.
     fn button(&self, area: Rect, icon: Icon, into: &mut DrawList) {
         if self.pointer.position.is_some_and(|at| contains(area, at)) {
-            self.raised(area, self.model.palette.line, into);
+            self.raised(area, self.model.palette.card, into);
         }
         let color = self.model.palette.muted;
         let glyph = self.ink(UiFont::Icons, metrics::ADD_ICON, color);

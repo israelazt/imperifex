@@ -42,7 +42,7 @@ pub fn draw_behind(model: &Model, ceiling: i32, into: &mut DrawList) {
                     height: block.height,
                 },
                 radius: metrics::px(metrics::BLOCK_RADIUS, model.scale),
-                color: model.palette.raised,
+                color: model.palette.selected_block,
             });
         }
         // The chosen one's background already sets it apart.

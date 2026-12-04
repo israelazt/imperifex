@@ -102,7 +102,7 @@ pub fn draw(
         width: found.all.width.saturating_sub(border * 2),
         height: found.all.height.saturating_sub(border * 2),
     };
-    into.floating_rects.push((found.all, palette.accent));
+    into.floating_rects.push((found.all, palette.accent_text));
     into.floating_rects.push((inside, palette.raised));
     // The texts are placed as any other, and then lifted over the grid.
     let mut over = DrawList::default();

@@ -54,7 +54,7 @@ fn the_colours_are_those_of_the_models_theme() {
     for theme in Theme::ALL {
         let found = frame(&model(theme), &Pointer::default(), &FixedWidth);
         let colours: Vec<_> = found.draw.rects.iter().map(|&(_, colour)| colour).collect();
-        let expected = [palette(theme).background, palette(theme).surface];
+        let expected = [palette(theme).background, palette(theme).canvas];
         assert_eq!(colours[..2], expected);
     }
 }
@@ -97,10 +97,10 @@ fn each_line_of_a_notice_is_written_where_the_output_goes() {
         .draw
         .texts
         .iter()
-        .filter(|run| run.color == model.palette.error)
+        .filter(|run| run.color == model.palette.error_text)
         .map(|run| (run.x, run.y, run.text.as_str(), run.color))
         .collect();
-    let error = model.palette.error;
+    let error = model.palette.error_text;
     // At 125 % the lines of the fake font are 20 high.
     assert_eq!(said, [(20, 70, "first", error), (20, 90, "second", error)]);
 }

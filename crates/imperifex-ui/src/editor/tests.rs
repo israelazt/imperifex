@@ -73,12 +73,12 @@ fn the_prompt_is_over_the_command_in_a_raised_box_with_the_accent_around() {
     let command = run(&found, "git");
     assert_eq!((prompt.x, command.x), (28, 28));
     assert_eq!(command.y - prompt.y, 28, "a row and (S)");
-    assert_eq!(prompt.color, model.palette.accent);
+    assert_eq!(prompt.color, model.palette.accent_text);
     assert_eq!(command.color, model.palette.text);
     assert_eq!((prompt.font, prompt.size), (UiFont::Mono, 16));
     let colours: Vec<_> = found.rounded.iter().map(|shape| shape.color).collect();
     let palette = model.palette;
-    assert_eq!(colours[..2], [palette.accent, palette.raised]);
+    assert_eq!(colours[..2], [palette.accent_text, palette.raised]);
     assert_eq!(found.rounded[0].area.x, 16);
     assert_eq!(found.rounded[0].area.width, 768);
     assert_eq!((found.rounded[0].radius, found.rounded[1].radius), (8, 7));
