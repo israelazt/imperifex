@@ -21,8 +21,8 @@ pub enum UiFont {
 }
 
 /// The icons of the interface, as characters of its icon font. The one of a
-/// shell is not in it: it is drawn by [`crate::prompt_icon`], and its
-/// character only names it.
+/// shell and the logo are not in it: they are drawn by [`crate::prompt_icon`]
+/// and [`crate::logo`], and their characters only name them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Icon {
     Minimize,
@@ -43,10 +43,11 @@ pub enum Icon {
     /// The choice before, and the next one.
     Back,
     Forward,
+    Logo,
 }
 
 impl Icon {
-    pub const ALL: [Self; 13] = [
+    pub const ALL: [Self; 14] = [
         Self::Minimize,
         Self::Maximize,
         Self::Restore,
@@ -60,7 +61,13 @@ impl Icon {
         Self::Up,
         Self::Back,
         Self::Forward,
+        Self::Logo,
     ];
+
+    /// Whether the program draws it itself.
+    pub fn is_drawn(self) -> bool {
+        matches!(self, Self::Shell | Self::Logo)
+    }
 
     /// The same in Segoe Fluent Icons and in Segoe MDL2 Assets.
     pub fn character(self) -> char {
@@ -70,6 +77,7 @@ impl Icon {
             Self::Restore => '\u{E923}',
             Self::Close => '\u{E8BB}',
             Self::Shell => '\u{F8FF}',
+            Self::Logo => '\u{F8FE}',
             Self::Check => '\u{E73E}',
             Self::Cross => '\u{E711}',
             Self::Copy => '\u{E8C8}',

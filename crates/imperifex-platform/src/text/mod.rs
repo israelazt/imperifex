@@ -13,7 +13,7 @@ use imperifex_domain::draw::{Icon, UiFont};
 use imperifex_domain::font::{cell_size, CellSize};
 use imperifex_domain::log_warn;
 use imperifex_domain::ports::TextMeasure;
-use imperifex_domain::prompt_icon;
+use imperifex_domain::{logo, prompt_icon};
 use windows::Win32::Graphics::DirectWrite::{
     DWriteCreateFactory, IDWriteFactory2, IDWriteFontCollection, DWRITE_FACTORY_TYPE_SHARED,
 };
@@ -183,12 +183,23 @@ fn face_at(faces: &[Face], number: u32) -> Result<&Face, String> {
         .ok_or_else(|| format!("there is no face {number}"))
 }
 
-/// The icon of a shell: as wide as its size, like those of the icon font.
-fn drawn_prompt(size: u32) -> Shaped {
+/// The drawn icon that `character` names, if it is one of the interface's.
+fn drawn(font: UiFont, character: char) -> Option<Icon> {
+    (font == UiFont::Icons)
+        .then(|| {
+            Icon::ALL
+                .into_iter()
+                .find(|icon| icon.is_drawn() && icon.character() == character)
+        })
+        .flatten()
+}
+
+/// A drawn icon: as wide as its size, like those of the icon font.
+fn shape_drawn(icon: Icon, size: u32) -> Shaped {
     Shaped {
         key: GlyphKey {
             face: DRAWN_FACE,
-            glyph: 0,
+            glyph: u16::from(icon == Icon::Logo),
             size: size.saturating_mul(64),
         },
         advance: size as f32,
@@ -197,8 +208,8 @@ fn drawn_prompt(size: u32) -> Shaped {
 
 impl GlyphSource for DirectWriteText {
     fn shape(&self, font: UiFont, character: char, size: u32) -> Option<Shaped> {
-        if font == UiFont::Icons && character == Icon::Shell.character() {
-            return Some(drawn_prompt(size));
+        if let Some(icon) = drawn(font, character) {
+            return Some(shape_drawn(icon, size));
         }
         self.shape_in(number_of(font), character, size as f32)
             .map_err(|error| log_warn!("{character:?} cannot be drawn: {error}"))
@@ -216,7 +227,10 @@ impl GlyphSource for DirectWriteText {
     fn picture(&self, key: GlyphKey) -> Result<Picture, String> {
         if key.face == DRAWN_FACE {
             let side = key.size / 64;
-            let coverage = prompt_icon::coverage(side);
+            let coverage = match key.glyph {
+                0 => prompt_icon::coverage(side),
+                _ => logo::coverage(side),
+            };
             return Ok(Picture {
                 left: 0,
                 // Its top where that of the icon font's line is.

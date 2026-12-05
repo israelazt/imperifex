@@ -21,6 +21,7 @@ pub mod interpret;
 pub mod line_text;
 pub mod links;
 pub mod log;
+pub mod logo;
 pub mod mouse;
 pub mod mouse_report;
 pub mod paste;

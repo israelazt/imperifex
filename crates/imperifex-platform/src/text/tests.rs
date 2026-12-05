@@ -61,9 +61,9 @@ fn words_measure_the_sum_of_their_letters_and_grow_with_the_scale() {
 }
 
 #[test]
-fn every_icon_is_in_the_icon_font_but_the_one_we_draw() {
+fn every_icon_is_in_the_icon_font_but_those_we_draw() {
     let text = text_with("Consolas");
-    for icon in Icon::ALL.into_iter().filter(|&icon| icon != Icon::Shell) {
+    for icon in Icon::ALL.into_iter().filter(|icon| !icon.is_drawn()) {
         let shaped = text
             .shape(UiFont::Icons, icon.character(), 10)
             .expect("a glyph");
@@ -90,6 +90,25 @@ fn the_icon_of_a_shell_is_drawn_to_fill_the_line_of_the_icons() {
     // As the glyphs of the icon font, it ends on the baseline.
     assert_eq!(text.line_height(UiFont::Icons, 20), 20);
     assert_eq!(picture.top, -20);
+}
+
+#[test]
+fn the_logo_is_drawn_at_the_size_of_each_scale_and_is_not_the_shells_icon() {
+    let text = text_with("Consolas");
+    for side in [24, 36] {
+        let of = |icon: Icon| {
+            let shaped = text
+                .shape(UiFont::Icons, icon.character(), side)
+                .expect("a glyph");
+            (shaped.key, text.picture(shaped.key).expect("its picture"))
+        };
+        let (logo_key, logo) = of(Icon::Logo);
+        let (shell_key, shell) = of(Icon::Shell);
+        assert_ne!(logo_key, shell_key);
+        assert_eq!((logo.width, logo.height), (side, side));
+        assert_ne!(logo.coverage, shell.coverage);
+        assert!(logo.coverage.contains(&255));
+    }
 }
 
 #[test]
