@@ -2,16 +2,15 @@
 //! plan). These are not steps of the spacing scale: margins and paddings are,
 //! and take a [`imperifex_domain::space::Space`].
 
-pub const TITLE_BAR_HEIGHT: f32 = 40.0;
-pub const BUTTON_WIDTH: f32 = 46.0;
+pub const TITLE_BAR_HEIGHT: f32 = 48.0;
+pub const BUTTON_WIDTH: f32 = 48.0;
 /// How far in from the window's sides the mouse changes its size.
 pub const RESIZE_EDGE: f32 = 8.0;
 pub const TAB_HEIGHT: f32 = 32.0;
 pub const TAB_RADIUS: f32 = 6.0;
 /// A tab with a long name gets no wider.
 pub const TAB_WIDEST: f32 = 220.0;
-/// The button that opens a tab and that of the menu of profiles.
-pub const ADD_WIDTH: f32 = 32.0;
+/// The button of the menu of profiles, and those of the search box.
 pub const MORE_WIDTH: f32 = 24.0;
 pub const ADD_ICON: f32 = 16.0;
 pub const MENU_WIDTH: f32 = 220.0;
@@ -35,7 +34,6 @@ pub const TEXT: f32 = 20.0;
 pub const TITLE_TEXT: f32 = 24.0;
 pub const SECONDARY_TEXT: f32 = 16.0;
 pub const BUTTON_ICON: f32 = 16.0;
-pub const TAB_ICON: f32 = 14.0;
 pub const TAB_TEXT: f32 = 20.0;
 pub const STATUS_ICON: f32 = 12.0;
 

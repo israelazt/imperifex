@@ -44,9 +44,9 @@ fn the_output_goes_between_the_two_bars_with_the_base_space_around_it() {
     let found = frame(&model(Theme::Dark), &Pointer::default(), &FixedWidth);
     let expected = Rect {
         x: 20,
-        y: 70,
+        y: 80,
         width: 760,
-        height: 475,
+        height: 465,
     };
     assert_eq!(found.terminal_area, expected);
 }
@@ -81,9 +81,9 @@ fn a_program_that_uses_the_whole_screen_gets_no_margins() {
     let found = frame(&model, &Pointer::default(), &FixedWidth);
     let under_the_bar = Rect {
         x: 0,
-        y: 50,
+        y: 60,
         width: 800,
-        height: 515,
+        height: 505,
     };
     assert_eq!(found.terminal_area, under_the_bar);
 }
@@ -104,7 +104,7 @@ fn each_line_of_a_notice_is_written_where_the_output_goes() {
         .collect();
     let error = model.palette.error_text;
     // At 125 % the lines of the fake font are 29 high.
-    assert_eq!(said, [(20, 70, "first", error), (20, 99, "second", error)]);
+    assert_eq!(said, [(20, 80, "first", error), (20, 109, "second", error)]);
 }
 
 #[test]

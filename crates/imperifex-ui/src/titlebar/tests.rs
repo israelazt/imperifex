@@ -1,4 +1,4 @@
-use imperifex_domain::draw::{Icon, Rounded, TextRun, UiFont};
+use imperifex_domain::draw::{Icon, TextRun, UiFont};
 use imperifex_domain::i18n::Language;
 use imperifex_domain::theme::{palette, Theme};
 
@@ -63,9 +63,9 @@ fn asked(model: &Model, pointer: &Pointer) -> Option<Action> {
 fn the_three_buttons_sit_against_the_right_at_the_windows_scale() {
     let areas = |scale| Button::ALL.map(|button| button_area(button, 1000, scale));
     let found = areas(1.0).map(|area| (area.x, area.width, area.height));
-    assert_eq!(found, [(862, 46, 40), (908, 46, 40), (954, 46, 40)]);
+    assert_eq!(found, [(856, 48, 48), (904, 48, 48), (952, 48, 48)]);
     let found = areas(1.25).map(|area| (area.x, area.width, area.height));
-    assert_eq!(found, [(826, 58, 50), (884, 58, 50), (942, 58, 50)]);
+    assert_eq!(found, [(820, 60, 60), (880, 60, 60), (940, 60, 60)]);
 }
 
 #[test]
@@ -92,19 +92,19 @@ fn a_release_after_pressing_elsewhere_does_nothing() {
 #[test]
 fn the_strip_drags_maximizes_with_two_clicks_and_has_the_menu() {
     let model = model(1.0, false);
-    assert_eq!(asked(&model, &pressed(300, 20)), Some(Action::Drag));
+    assert_eq!(asked(&model, &pressed(700, 20)), Some(Action::Drag));
     let double = Pointer {
         double_click: true,
-        ..pressed(300, 20)
+        ..pressed(700, 20)
     };
     assert_eq!(asked(&model, &double), Some(Action::ToggleMaximize));
     let right = Pointer {
         right_click: true,
-        ..at(300, 20)
+        ..at(700, 20)
     };
     assert_eq!(asked(&model, &right), Some(Action::SystemMenu));
-    assert_eq!(asked(&model, &at(300, 20)), None);
-    assert_eq!(asked(&model, &pressed(300, 40)), None);
+    assert_eq!(asked(&model, &at(700, 20)), None);
+    assert_eq!(asked(&model, &pressed(700, 48)), None);
 }
 
 #[test]
@@ -141,8 +141,8 @@ fn beside_a_program_on_the_whole_screen_the_mouse_is_its_own() {
         ..model(1.0, false)
     };
     // The first and the last column, from under the title bar, which ends at
-    // 40, to over the status bar, which starts at 572.
-    for point in [(0, 40), (3, 300), (999, 300), (7, 571)] {
+    // 48, to over the status bar, which starts at 572.
+    for point in [(0, 48), (3, 300), (999, 300), (7, 571)] {
         let found = input(&full, &pressed(point.0, point.1), &FixedWidth);
         assert_eq!(found, (None, CursorIcon::Default), "{point:?}");
         let asked = crate::frame(&full, &pressed(point.0, point.1), &FixedWidth).actions;
@@ -167,7 +167,7 @@ fn a_maximized_window_has_no_edges_and_its_corner_closes() {
     let model = model(1.0, true);
     let found = input(&model, &released((999, 0), 999, 0), &FixedWidth);
     assert_eq!(found, (Some(Action::Close), CursorIcon::Default));
-    assert_eq!(asked(&model, &pressed(500, 0)), Some(Action::Drag));
+    assert_eq!(asked(&model, &pressed(700, 0)), Some(Action::Drag));
 }
 
 fn drawn(model: &Model, pointer: &Pointer) -> DrawList {
@@ -193,11 +193,8 @@ fn only_the_button_under_the_mouse_is_lit_and_close_turns_red() {
     assert_eq!(background_of(&over_close, area(Button::Close)), red);
     assert_eq!(background_of(&over_close, area(Button::Minimize)), None);
     let over_minimize = drawn(&model, &at(880, 20));
-    let raised = Some(model.palette.raised);
-    assert_eq!(
-        background_of(&over_minimize, area(Button::Minimize)),
-        raised
-    );
+    let card = Some(model.palette.card);
+    assert_eq!(background_of(&over_minimize, area(Button::Minimize)), card);
     assert_eq!(background_of(&over_minimize, area(Button::Close)), None);
 }
 
@@ -205,7 +202,7 @@ fn only_the_button_under_the_mouse_is_lit_and_close_turns_red() {
 fn moving_over_the_strip_does_not_change_what_is_drawn() {
     let model = model(1.0, false);
     let away = drawn(&model, &Pointer::default());
-    assert_eq!(drawn(&model, &at(300, 20)), away);
+    assert_eq!(drawn(&model, &at(700, 20)), away);
     assert_eq!(drawn(&model, &at(500, 300)), away);
 }
 
@@ -213,7 +210,7 @@ fn moving_over_the_strip_does_not_change_what_is_drawn() {
 fn icons(list: &DrawList) -> Vec<&TextRun> {
     list.texts
         .iter()
-        .filter(|run| run.font == UiFont::Icons && run.x >= 862)
+        .filter(|run| run.font == UiFont::Icons && run.x >= 856)
         .collect()
 }
 
@@ -230,44 +227,53 @@ fn each_button_has_its_icon_in_its_middle_and_maximized_offers_to_restore() {
     let maximized = drawn(&model(1.0, true), &Pointer::default());
     let expected = of([Icon::Minimize, Icon::Restore, Icon::Close]);
     assert_eq!(characters(&maximized), expected);
-    // The fake font's icon is 16 wide and 20 high, in a button of 46 by 40.
+    // The fake font's icon is 16 wide and 20 high, in a button of 48 by 48.
     let found: Vec<_> = icons(&normal).iter().map(|run| (run.x, run.y)).collect();
-    assert_eq!(found, [(877, 10), (923, 10), (969, 10)]);
+    assert_eq!(found, [(872, 14), (920, 14), (968, 14)]);
 }
 
 #[test]
-fn the_tab_of_the_shell_has_its_icon_and_name_on_a_raised_rounded_box() {
+fn the_header_is_two_pieces_and_the_left_one_starts_with_the_logo_and_the_name() {
     let model = model(1.0, false);
     let found = drawn(&model, &Pointer::default());
-    let area = Rect {
-        x: 8,
-        y: 4,
-        width: 220,
-        height: 32,
-    };
-    let expected = Rounded {
-        area,
-        radius: 6,
-        color: model.palette.raised,
-    };
-    assert_eq!(found.rounded, [expected]);
-    let said: Vec<_> = found.texts[..2]
+    // The name is 180 wide in the fake font: the tabs start at 284, and the
+    // left piece ends a button after the last thing in it.
+    let pieces: Vec<Rect> = found
+        .rects
         .iter()
-        .map(|run| (run.text.clone(), run.x, run.y, run.size))
+        .filter(|(_, colour)| *colour == model.palette.panel)
+        .map(|&(area, _)| area)
         .collect();
-    let icon = Icon::Shell.character().to_string();
-    assert_eq!(said, [(icon, 20, 11, 14), ("PowerSh…".into(), 42, 8, 20)]);
+    let piece = |x, width| Rect {
+        x,
+        y: 0,
+        width,
+        height: 48,
+    };
+    assert_eq!(pieces, [piece(0, 624), piece(808, 192)]);
+    let said: Vec<_> = found.texts[..3]
+        .iter()
+        .map(|run| (run.text.clone(), run.x, run.size))
+        .collect();
+    let logo = Icon::Logo.character().to_string();
+    let expected = [
+        (logo, 32, 24),
+        ("IMPERIFEX".into(), 72, 20),
+        ("PowerS…".into(), 316, 20),
+    ];
+    assert_eq!(said, expected);
+    assert_eq!(
+        background_of(&found, piece(284, 220)),
+        Some(model.palette.accent)
+    );
 }
 
 #[test]
-fn the_tab_grows_with_the_windows_scale() {
+fn the_header_grows_with_the_windows_scale() {
     let found = drawn(&model(1.25, false), &Pointer::default());
     let name = &found.texts[1];
-    assert_eq!((name.x, name.y, name.size), (53, 10, 25));
-    assert_eq!(
-        (found.rounded[0].area.height, found.rounded[0].radius),
-        (40, 8)
-    );
+    assert_eq!((name.x, name.size), (90, 25));
+    assert!(found.rects.iter().all(|(area, _)| area.height == 60));
 }
 
 #[test]
@@ -278,11 +284,10 @@ fn there_are_no_tabs_or_their_buttons_without_a_shell() {
         ..model(1.0, false)
     };
     let found = drawn(&none, &Pointer::default());
-    assert!(found.rounded.is_empty());
     assert_eq!(
         found.texts.len(),
-        3,
-        "only the icons of the window's buttons"
+        5,
+        "the logo, the name and the icons of the window's buttons"
     );
 }
 
@@ -297,23 +302,21 @@ fn the_icon_that_closes_turns_white_on_its_red() {
 }
 
 #[test]
-fn without_focus_the_tab_and_the_icons_dim() {
-    let unfocused = Model {
-        focused: false,
-        ..model(1.0, false)
+fn without_focus_the_name_and_the_icons_dim() {
+    let colours = |focused| {
+        let model = Model {
+            focused,
+            ..model(1.0, false)
+        };
+        let list = drawn(&model, &Pointer::default());
+        let name = list.texts[1].color;
+        let buttons: Vec<Rgb> = icons(&list).iter().map(|run| run.color).collect();
+        (name, buttons)
     };
-    let dim = drawn(&unfocused, &Pointer::default());
-    let muted = unfocused.palette.muted;
-    assert!(dim.texts.iter().all(|run| run.color == muted));
-    let normal = drawn(&model(1.0, false), &Pointer::default());
-    let text = model(1.0, false).palette.text;
-    // The two buttons after the tabs are always dim.
-    let after_the_tabs = [Icon::Add, Icon::More].map(|icon| icon.character().to_string());
-    let others = normal
-        .texts
-        .iter()
-        .filter(|run| !after_the_tabs.contains(&run.text));
-    assert!(others.map(|run| run.color).all(|color| color == text));
+    let found = model(1.0, false).palette;
+    assert_eq!(colours(true), (found.text, vec![found.text; 3]));
+    let dim = found.text_secondary;
+    assert_eq!(colours(false), (dim, vec![dim; 3]));
 }
 
 fn resting(x: i32, y: i32) -> Pointer {
@@ -349,7 +352,7 @@ fn a_mouse_resting_on_a_button_is_told_what_it_does_in_the_chosen_language() {
 fn the_help_waits_for_the_rest_and_is_only_for_buttons() {
     let model = model(1.0, false);
     assert_eq!(help_in(&drawn(&model, &at(930, 20))), None);
-    assert_eq!(help_in(&drawn(&model, &resting(300, 20))), None);
+    assert_eq!(help_in(&drawn(&model, &resting(700, 20))), None);
     assert_eq!(help_in(&drawn(&model, &resting(930, 200))), None);
 }
 
@@ -362,10 +365,10 @@ fn the_help_stays_inside_the_window_under_the_bar() {
     };
     // "Minimize" is 128 wide and its box 144: centred under its button.
     let found = drawn(&english, &resting(880, 20));
-    assert_eq!(help_in(&found).map(|run| (run.x, run.y)), Some((821, 52)));
+    assert_eq!(help_in(&found).map(|run| (run.x, run.y)), Some((816, 60)));
     // "Cerrar" is 96 and its box 112: centred it would stick out, so it is
     // pushed in to leave 4.
     let found = drawn(&spanish, &resting(970, 20));
     let help = found.floating_rects[0].0;
-    assert_eq!((help.x, help.width, help.y), (884, 112, 44));
+    assert_eq!((help.x, help.width, help.y), (884, 112, 52));
 }

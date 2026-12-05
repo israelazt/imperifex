@@ -1,5 +1,5 @@
-//! The title bar of our own: the strip that moves the window, with the tab of
-//! the shell, its three buttons and the edges that resize it.
+//! The header of our own: two pieces on a strip that moves the window, one with
+//! the tabs and one with the three buttons, and the edges that resize it.
 
 use imperifex_domain::draw::{DrawList, Rect};
 use imperifex_domain::ports::TextMeasure;
@@ -8,6 +8,7 @@ use imperifex_domain::view::{Action, CursorIcon, Edge, Model, Point, Pointer};
 
 use crate::{metrics, statusbar};
 
+mod brand;
 mod labels;
 pub mod tabs;
 
@@ -168,6 +169,9 @@ pub fn draw(model: &Model, pointer: &Pointer, measure: &dyn TextMeasure, into: &
         height: height(model.scale),
     };
     into.rects.push((strip, model.palette.background));
+    let places = tabs::places(model, measure);
+    let content_end = places.end().unwrap_or_else(|| brand::end(model, measure));
+    brand::draw(model, content_end, measure, into);
     tabs::draw(model, pointer, measure, into);
     let hovered = hovered(model, pointer);
     for button in Button::ALL {
@@ -201,7 +205,7 @@ fn hovered(model: &Model, pointer: &Pointer) -> Option<Button> {
 fn colours(button: Button, lit: bool, focused: bool, palette: &Palette) -> (Option<Rgb>, Rgb) {
     match (lit, button) {
         (true, Button::Close) => (Some(palette.close_hover), palette.on_close_hover),
-        (true, _) => (Some(palette.raised), palette.text),
+        (true, _) => (Some(palette.card), palette.text),
         (false, _) if focused => (None, palette.text),
         (false, _) => (None, palette.muted),
     }
