@@ -1,18 +1,21 @@
-//! The tabs of the strip, the buttons that open another and the menu of
-//! profiles: where each is, how it looks and what the mouse asks of it.
+//! The tabs of the header, the buttons after them and their menus: where each is, how it looks and what the mouse asks of it.
 
 use imperifex_domain::draw::{DrawList, Icon, Rect, UiFont};
+use imperifex_domain::i18n::{fill, Text};
 use imperifex_domain::ports::TextMeasure;
 use imperifex_domain::scale::{Height, IconSize, Space};
 use imperifex_domain::theme::Rgb;
 use imperifex_domain::type_style::TextStyle;
-use imperifex_domain::view::{Action, Button as MouseButton, Model, Point, Pointer, RenamingView};
+use imperifex_domain::view::{
+    Action, Button as MouseButton, MenuView, Model, Point, Pointer, RenamingView,
+};
 
 use super::{brand, contains, height};
 use crate::metrics;
 use crate::parts::piece;
 use crate::text::{half_of_the_rest, Ink};
 
+mod fit;
 mod menu;
 mod name;
 
@@ -22,18 +25,22 @@ pub use menu::{draw_menu, menu_input, menu_items};
 /// name, where a cross shows while the mouse is on the tab.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct TabPlace {
+    /// Which of the tabs it is.
+    pub tab: usize,
     pub area: Rect,
     pub close: Rect,
 }
 
-/// Where everything of the strip that is not a button of the window is.
+/// Where everything of the header's left piece is, after the name.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Places {
-    /// Those that fit, from the first.
+    /// Those that are seen.
     pub tabs: Vec<TabPlace>,
-    /// The button that opens the usual tab, and that of the menu.
-    pub add: Option<Rect>,
+    /// Those that do not fit.
+    pub hidden: Vec<usize>,
+    /// The button that lists them, and the one that opens another tab.
     pub more: Option<Rect>,
+    pub add: Option<Rect>,
 }
 
 /// What of them is at a place.
@@ -47,11 +54,11 @@ pub enum Part {
 
 impl Places {
     pub fn at(&self, point: Point) -> Option<Part> {
-        let on_tab = self.tabs.iter().enumerate().find_map(|(at, tab)| {
+        let on_tab = self.tabs.iter().find_map(|tab| {
             let part = if contains(tab.close, point) {
-                Part::Close(at)
+                Part::Close(tab.tab)
             } else {
-                Part::Tab(at)
+                Part::Tab(tab.tab)
             };
             contains(tab.area, point).then_some(part)
         });
@@ -71,40 +78,27 @@ fn padding(scale: f32) -> u32 {
     Space::Two.px(scale)
 }
 
-/// How wide each tab is, in `room`: as wide as its name up to a limit, and
-/// when they do not fit, all as narrow as needed, down to their padding.
-fn widths(model: &Model, room: u32, measure: &dyn TextMeasure) -> Vec<u32> {
-    let narrowest = padding(model.scale) * 2;
-    let widest = metrics::px(metrics::TAB_WIDEST, model.scale);
-    let letters = TextStyle::Tab.px(model.scale);
-    let natural: Vec<u32> = model
-        .tabs
-        .iter()
-        .map(|name| {
-            // As wide as when it is the one seen, so that none moves.
-            let words = measure.width(name, TextStyle::TabActive.font(), letters);
-            (narrowest + words).min(widest)
-        })
-        .collect();
-    let count = u32::try_from(natural.len()).unwrap_or(u32::MAX);
-    if natural.iter().sum::<u32>() <= room {
-        return natural;
-    }
-    let share = (room / count.max(1)).max(narrowest);
-    natural.into_iter().map(|width| width.min(share)).collect()
+/// What the button of the tabs that do not fit says.
+fn more_label(model: &Model, hidden: usize) -> String {
+    fill(model.language, Text::MoreTabs, &[&hidden])
 }
 
-/// Where the tabs and their buttons go, side by side after the name. Those that
-/// do not fit even as narrow as they get are left out. Some of the strip is
-/// always left to move the window by.
+fn more_width(model: &Model, measure: &dyn TextMeasure) -> u32 {
+    let style = TextStyle::Tab;
+    let said = more_label(model, model.tabs.len());
+    let words = measure.width(&said, style.font(), style.px(model.scale));
+    words + Space::One.px(model.scale) * 2
+}
+
+/// Where the tabs and their buttons go, side by side after the name. Some of
+/// the strip is always left to move the window by.
 pub fn places(model: &Model, measure: &dyn TextMeasure) -> Places {
     let scale = model.scale;
     let add_wide = Height::Control.px(scale);
-    let more_wide = metrics::px(metrics::MORE_WIDTH, scale);
     let left = brand::end(model, measure);
     // The piece goes on for a button's width after the last, and then there is
     // the strip between the pieces.
-    let after = add_wide + more_wide + Height::Control.px(scale) + Space::Two.px(scale);
+    let after = add_wide + Height::Control.px(scale) + Space::Two.px(scale);
     let end = brand::right_piece(model).x.saturating_sub(signed(after));
     let room = u32::try_from(end.saturating_sub(left)).unwrap_or(0);
     let place = |x, width| Rect {
@@ -115,22 +109,26 @@ pub fn places(model: &Model, measure: &dyn TextMeasure) -> Places {
     };
     let mut x = left;
     let mut found = Places::default();
-    for width in widths(model, room, measure) {
-        if x.saturating_add(signed(width)) > end {
-            break;
-        }
+    let more = more_width(model, measure);
+    let seen = fit::fit(model, room, more, measure);
+    for (tab, &width) in (seen.first..).zip(&seen.widths) {
         let area = place(x, width);
         let close = Rect {
             x: x + signed(width.saturating_sub(padding(scale))),
             width: padding(scale),
             ..area
         };
-        found.tabs.push(TabPlace { area, close });
+        found.tabs.push(TabPlace { tab, area, close });
         x += signed(width);
     }
-    if !model.tabs.is_empty() && x <= end {
+    let last = seen.first + seen.widths.len();
+    found.hidden = (0..seen.first).chain(last..model.tabs.len()).collect();
+    if !found.hidden.is_empty() {
+        found.more = Some(place(x, more));
+        x += signed(more);
+    }
+    if !model.tabs.is_empty() {
         found.add = Some(place(x, add_wide));
-        found.more = Some(place(x + signed(add_wide), more_wide));
     }
     found
 }
@@ -138,16 +136,17 @@ pub fn places(model: &Model, measure: &dyn TextMeasure) -> Places {
 impl Places {
     /// Where the last thing of them ends.
     pub fn end(&self) -> Option<i32> {
-        let last = self.more.or_else(|| self.tabs.last().map(|tab| tab.area))?;
+        let last = self.add.or_else(|| self.tabs.last().map(|tab| tab.area))?;
         Some(last.x.saturating_add(signed(last.width)))
     }
 }
 
-/// The tabs and the two buttons after them, those under the mouse lit.
+/// The tabs and the buttons after them, those under the mouse lit.
 pub fn draw(model: &Model, pointer: &Pointer, measure: &dyn TextMeasure, into: &mut DrawList) {
     let places = places(model, measure);
     let over = pointer.position.and_then(|at| places.at(at));
-    for (at, (place, name)) in places.tabs.iter().zip(&model.tabs).enumerate() {
+    for place in &places.tabs {
+        let at = place.tab;
         let hovered = matches!(over, Some(Part::Tab(found) | Part::Close(found)) if found == at);
         let state = State {
             active: at == model.active_tab,
@@ -155,24 +154,48 @@ pub fn draw(model: &Model, pointer: &Pointer, measure: &dyn TextMeasure, into: &
             closing: over == Some(Part::Close(at)),
         };
         let field = model.renaming.as_ref().filter(|open| open.tab == at);
+        let name = model.tabs.get(at).map_or("", String::as_str);
         draw_tab(model, *place, (name, field), state, measure, into);
     }
-    let buttons = [
-        (places.add, Part::Add, Icon::Add),
-        (places.more, Part::More, Icon::More),
-    ];
-    for (area, part, icon) in buttons {
-        let Some(area) = area else { continue };
-        let open = part == Part::More && model.menu.is_some();
+    draw_buttons(model, &places, over, measure, into);
+}
+
+/// The button of the tabs that do not fit and the one that opens another.
+fn draw_buttons(
+    model: &Model,
+    places: &Places,
+    over: Option<Part>,
+    measure: &dyn TextMeasure,
+    into: &mut DrawList,
+) {
+    let color = model.palette.text_secondary;
+    let lit = |area, part, open: bool, into: &mut DrawList| {
         if open || over == Some(part) {
             piece(area, model.palette.card, into);
         }
+    };
+    if let Some(area) = places.more {
+        let open = model.menu == Some(MenuView::HiddenTabs);
+        lit(area, Part::More, open, into);
+        let letters = Ink {
+            font: TextStyle::Tab.font(),
+            size: TextStyle::Tab.px(model.scale),
+            color,
+        };
+        let said = more_label(model, places.hidden.len());
+        let wide = measure.width(&said, letters.font, letters.size);
+        let x = area.x + half_of_the_rest(area.width, wide);
+        letters.beside(x, area, said, measure, into);
+    }
+    if let Some(area) = places.add {
+        let open = matches!(model.menu, Some(MenuView::Profiles(_)));
+        lit(area, Part::Add, open, into);
         let glyph = Ink {
             font: UiFont::Icons,
             size: metrics::px(metrics::ADD_ICON, model.scale),
-            color: model.palette.text_secondary,
+            color,
         };
-        glyph.centred(icon, area, measure, into);
+        glyph.centred(Icon::Add, area, measure, into);
     }
 }
 
@@ -289,6 +312,6 @@ pub fn action(part: Part, places: &Places, pointer: &Pointer) -> Option<Action> 
         Part::Tab(_) => None,
         Part::Close(tab) => Some(Action::CloseTab(tab)),
         Part::Add => Some(Action::NewTab(None)),
-        Part::More => Some(Action::ToggleMenu),
+        Part::More => Some(Action::ToggleHiddenTabs),
     }
 }

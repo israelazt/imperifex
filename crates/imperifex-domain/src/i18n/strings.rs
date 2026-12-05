@@ -217,6 +217,18 @@ crate::strings! {
         es: "Imperifex {}",
         en: "Imperifex {}",
     },
+    MoreTabs {
+        es: "{} más",
+        en: "{} more",
+    },
+    NewTabHelp {
+        es: "Nueva pestaña (clic derecho: perfiles)",
+        en: "New tab (right click: profiles)",
+    },
+    CloseTabHelp {
+        es: "Cerrar pestaña",
+        en: "Close tab",
+    },
     OutputCopied {
         es: "Salida copiada",
         en: "Output copied",

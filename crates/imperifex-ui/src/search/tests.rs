@@ -7,7 +7,7 @@ use crate::testing::FixedWidth;
 fn model(view: SearchView) -> Model {
     Model {
         title: String::new(),
-        profile: None,
+        tab_profiles: Vec::new(),
         tabs: Vec::new(),
         active_tab: 0,
         renaming: None,

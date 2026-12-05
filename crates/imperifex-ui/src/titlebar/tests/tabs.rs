@@ -1,7 +1,7 @@
 //! The tabs, the buttons after them and the menu of profiles.
 
 use imperifex_domain::theme::Rgb;
-use imperifex_domain::view::{Button as MouseButton, RenamingView};
+use imperifex_domain::view::{Button as MouseButton, MenuView, RenamingView};
 
 use super::*;
 use crate::titlebar::tabs::{menu_items, places, TabPlace};
@@ -21,7 +21,10 @@ fn two() -> Model {
 
 fn with_menu() -> Model {
     Model {
-        menu: Some(vec!["Windows PowerShell".into(), "WSL".into()]),
+        menu: Some(MenuView::Profiles(vec![
+            "Windows PowerShell".into(),
+            "WSL".into(),
+        ])),
         ..two()
     }
 }
@@ -33,7 +36,7 @@ fn middle_of(area: Rect) -> (i32, i32) {
 
 /// Where the name of the tab at `at` is.
 fn on_name(model: &Model, at: usize) -> (i32, i32) {
-    let TabPlace { area, close } = places(model, &FixedWidth).tabs[at];
+    let TabPlace { area, close, .. } = places(model, &FixedWidth).tabs[at];
     ((area.x + close.x) / 2, 20)
 }
 
@@ -50,7 +53,7 @@ fn press(model: &Model, (x, y): (i32, i32)) -> Option<Action> {
 }
 
 #[test]
-fn the_tabs_go_side_by_side_and_the_two_buttons_after_the_last() {
+fn the_tabs_go_side_by_side_and_the_button_that_opens_another_after_the_last() {
     let found = places(&two(), &FixedWidth);
     let [first, second] = [found.tabs[0].area, found.tabs[1].area];
     // Three letters of 20 and 32 at each side.
@@ -58,32 +61,92 @@ fn the_tabs_go_side_by_side_and_the_two_buttons_after_the_last() {
     assert_eq!((second.x, second.width), (408, 124));
     let add = found.add.expect("the button");
     assert_eq!((add.x, add.width, add.height), (532, 48, 48));
-    let more = found.more.expect("the menu's");
-    assert_eq!((more.x, more.width), (580, 24));
+    assert_eq!((found.more, found.hidden.len()), (None, 0));
 }
 
 #[test]
-fn when_they_do_not_fit_they_get_narrower_and_some_strip_is_left() {
-    let names: Vec<String> = (0..4).map(|at| format!("a long name {at}")).collect();
-    let names: Vec<&str> = names.iter().map(String::as_str).collect();
+fn when_they_do_not_fit_they_are_squeezed_with_their_names_cut() {
+    let names = ["a long name 1", "a long name 2"];
     let model = with_tabs(&names, 0);
     let found = places(&model, &FixedWidth);
     let widths: Vec<u32> = found.tabs.iter().map(|tab| tab.area.width).collect();
-    assert_eq!(widths, [93; 4]);
-    // The right piece starts at 808: after the left one's padding, 32 of strip
-    // are left before it.
-    assert!(found.end().expect("some") + 48 + 32 <= 808);
+    // From 284 to 680: the right piece at 808, less 48 of the piece, 32 of
+    // strip and 48 of the button.
+    assert_eq!(widths, [198; 2]);
+    assert!(found.hidden.is_empty());
     let list = drawn(&model, &Pointer::default());
     let cut = list.texts.iter().filter(|run| run.text.ends_with('…'));
-    assert_eq!(cut.count(), 4);
+    assert_eq!(cut.count(), 2);
 }
 
 #[test]
-fn with_far_too_many_those_left_out_are_not_drawn() {
-    let names = ["x"; 60];
-    let found = places(&with_tabs(&names, 0), &FixedWidth);
-    assert!(found.tabs.len() < 60 && !found.tabs.is_empty());
-    assert!(found.tabs.iter().all(|tab| tab.area.width == 64));
+fn past_the_narrowest_the_rest_are_listed_and_the_one_seen_stays() {
+    for window in [640, 1440] {
+        for count in [1, 5, 20] {
+            for active in [0, count - 1] {
+                let names = vec!["a tab"; count];
+                let model = Model {
+                    window: (window, 600),
+                    ..with_tabs(&names, active)
+                };
+                let found = places(&model, &FixedWidth);
+                let case = (window, count, active);
+                assert_eq!(found.tabs.len() + found.hidden.len(), count, "{case:?}");
+                assert!(found.tabs.iter().any(|tab| tab.tab == active), "{case:?}");
+                assert_eq!(found.more.is_some(), !found.hidden.is_empty(), "{case:?}");
+                let end = found.end().expect("some") + 48 + 32;
+                let right = i32::try_from(window).expect("small") - 192;
+                assert!(end <= right, "{case:?} {end}");
+                let crowded = found.hidden.len() > 1 && found.tabs.len() > 1;
+                let wide = found.tabs.iter().all(|tab| tab.area.width >= 128);
+                assert!(!crowded || wide, "{case:?}");
+            }
+        }
+    }
+}
+
+#[test]
+fn the_button_of_the_rest_says_how_many_and_opens_their_list() {
+    let names = ["a name long enough"; 9];
+    let model = with_tabs(&names, 0);
+    let found = places(&model, &FixedWidth);
+    let said = format!("{} más", found.hidden.len());
+    let list = drawn(&model, &Pointer::default());
+    assert!(list.texts.iter().any(|run| run.text == said), "{said}");
+    let more = middle_of(found.more.expect("the button"));
+    assert_eq!(click(&model, more), Some(Action::ToggleHiddenTabs));
+    let open = Model {
+        menu: Some(MenuView::HiddenTabs),
+        ..model
+    };
+    let items = menu_items(&open, &FixedWidth);
+    assert_eq!(items.len(), found.hidden.len());
+    let chosen = found.hidden[0];
+    assert_eq!(
+        press(&open, middle_of(items[0])),
+        Some(Action::SelectTab(chosen))
+    );
+    assert_eq!(press(&open, (700, 300)), Some(Action::ToggleHiddenTabs));
+    // On its own button the press waits, and letting go closes it.
+    assert_eq!(press(&open, more), None);
+    assert_eq!(click(&open, more), Some(Action::ToggleHiddenTabs));
+}
+
+#[test]
+fn the_mouse_resting_on_a_tab_is_told_its_profile() {
+    let model = Model {
+        tab_profiles: vec!["WSL".into(), "cmd".into()],
+        ..two()
+    };
+    let help = |at: (i32, i32)| {
+        let list = drawn(&model, &resting(at.0, at.1));
+        list.floating_texts.first().map(|run| run.text.clone())
+    };
+    assert_eq!(help(on_name(&model, 1)).as_deref(), Some("cmd"));
+    assert_eq!(help(on_cross(&model, 1)).as_deref(), Some("Cerrar pestaña"));
+    let add = middle_of(places(&model, &FixedWidth).add.expect("add"));
+    let said = help(add).expect("said");
+    assert!(said.starts_with("Nueva pestaña"), "{said}");
 }
 
 #[test]
@@ -145,13 +208,15 @@ fn only_the_tab_seen_is_on_the_mint() {
 }
 
 #[test]
-fn the_buttons_after_the_tabs_open_one_and_the_menu() {
+fn the_button_after_the_tabs_opens_one_and_with_the_other_button_its_profiles() {
     let model = two();
-    let found = places(&model, &FixedWidth);
-    let add = middle_of(found.add.expect("add"));
+    let add = middle_of(places(&model, &FixedWidth).add.expect("add"));
     assert_eq!(click(&model, add), Some(Action::NewTab(None)));
-    let more = middle_of(found.more.expect("more"));
-    assert_eq!(click(&model, more), Some(Action::ToggleMenu));
+    let other = Pointer {
+        right_click: true,
+        ..at(add.0, add.1)
+    };
+    assert_eq!(asked(&model, &other), Some(Action::ToggleMenu));
 }
 
 #[test]
@@ -172,10 +237,10 @@ fn the_open_menu_opens_the_name_pressed_and_any_other_press_closes_it() {
         let found = press(&model, elsewhere);
         assert_eq!(found, Some(Action::ToggleMenu), "{elsewhere:?}");
     }
-    // On its own button, the press waits and letting go closes it.
-    let more = middle_of(places(&model, &FixedWidth).more.expect("more"));
-    assert_eq!(press(&model, more), None);
-    assert_eq!(click(&model, more), Some(Action::ToggleMenu));
+    // On its own button, the press waits and letting go opens the usual tab.
+    let add = middle_of(places(&model, &FixedWidth).add.expect("add"));
+    assert_eq!(press(&model, add), None);
+    assert_eq!(click(&model, add), Some(Action::NewTab(None)));
 }
 
 #[test]
@@ -248,9 +313,8 @@ fn painted(model: &Model, color: Rgb) -> Option<Rect> {
 }
 
 #[test]
-fn the_field_takes_the_names_place_without_moving_the_tabs() {
+fn the_field_takes_the_names_place() {
     let model = naming("api", true);
-    assert_eq!(places(&model, &FixedWidth), places(&two(), &FixedWidth));
     assert!(said(&model).contains(&"api".to_string()));
     assert!(!said(&model).contains(&"uno".to_string()));
     // Selected, it is written the other way round; else the cursor is after it.
@@ -265,7 +329,7 @@ fn the_field_takes_the_names_place_without_moving_the_tabs() {
 fn of_a_long_name_being_written_the_end_is_seen_and_it_stays_in_its_tab() {
     let model = naming("abcdefghijklmnopqrstuvwxyz0123456789-fin", false);
     let shown = said(&model);
-    // The tab is no wider than with its name, `uno`: three letters are seen.
+    // The tab is as wide as the narrowest, 128: three letters are seen.
     assert!(shown.contains(&"fin".to_string()), "{shown:?}");
     let tab = places(&model, &FixedWidth).tabs[0].area;
     let cursor = painted(&model, model.palette.on_accent).expect("the cursor");
@@ -274,16 +338,8 @@ fn of_a_long_name_being_written_the_end_is_seen_and_it_stays_in_its_tab() {
 }
 
 #[test]
-fn a_tab_as_narrow_as_its_padding_draws_no_field() {
-    let names = ["a long name"; 14];
-    let model = Model {
-        renaming: Some(RenamingView {
-            tab: 0,
-            text: "oculto".into(),
-            selected: false,
-        }),
-        window: (1000, 400),
-        ..with_tabs(&names, 0)
-    };
-    assert!(!said(&model).iter().any(|text| text.contains('o')));
+fn a_tab_being_named_is_never_too_narrow_to_write_in() {
+    let model = naming("x", false);
+    let tab = places(&model, &FixedWidth).tabs[0].area;
+    assert_eq!(tab.width, 128);
 }

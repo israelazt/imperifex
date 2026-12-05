@@ -18,7 +18,6 @@ use imperifex_domain::draw::DrawList;
 use imperifex_domain::i18n::{text, Language, Text};
 use imperifex_domain::ports::SystemAppearance;
 use imperifex_domain::settings::Settings;
-use imperifex_domain::shell::tab_name;
 use imperifex_domain::theme::Theme;
 use imperifex_domain::view::{Action, Edge, Model};
 use imperifex_domain::zoom::Zoom;
@@ -111,11 +110,8 @@ impl Core {
     pub fn model(&self) -> Model {
         Model {
             title: text(self.language, Text::AppName).into(),
-            profile: self
-                .output
-                .tab()
-                .map(|tab| tab_name(tab.line(), self.language)),
             tabs: self.tab_titles(),
+            tab_profiles: self.tab_profiles(),
             active_tab: self.output.active,
             renaming: self.renaming_view(),
             menu: self.strip.menu(),
@@ -222,6 +218,10 @@ impl Core {
             Action::NewTab(choice) => self.asked_for_tab(choice),
             Action::ToggleMenu => {
                 self.toggle_menu();
+                redraw_if(true)
+            }
+            Action::ToggleHiddenTabs => {
+                self.strip.toggle_list();
                 redraw_if(true)
             }
             Action::Close => self.quit(),

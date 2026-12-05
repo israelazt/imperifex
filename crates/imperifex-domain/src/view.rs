@@ -8,16 +8,16 @@ use crate::theme::Palette;
 #[derive(Debug, Clone, PartialEq)]
 pub struct Model {
     pub title: String,
-    /// The name of the profile of the shell seen, if one is.
-    pub profile: Option<String>,
+    /// The profile of the shell of each tab, told when the mouse rests on it.
+    pub tab_profiles: Vec<String>,
     /// What each tab is called, from the left.
     pub tabs: Vec<String>,
     /// Which of them is seen.
     pub active_tab: usize,
     /// The field where a tab's name is written, while it is open.
     pub renaming: Option<RenamingView>,
-    /// The names of the profiles a new tab can open, while their menu is open.
-    pub menu: Option<Vec<String>>,
+    /// The menu of the header, while one is open.
+    pub menu: Option<MenuView>,
     /// The settings screen, while it is open: it takes the output's place.
     pub settings: Option<SettingsView>,
     /// The search box, while it is open.
@@ -46,6 +46,15 @@ pub struct Model {
     pub toast: Option<String>,
     /// The blocks with rows in view, from the top down.
     pub blocks: Vec<BlockView>,
+}
+
+/// A menu that hangs from the header.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum MenuView {
+    /// The names of the profiles a new tab can open.
+    Profiles(Vec<String>),
+    /// The tabs that do not fit.
+    HiddenTabs,
 }
 
 /// The settings screen as it is to be drawn.
@@ -219,6 +228,8 @@ pub enum Action {
     NewTab(Option<usize>),
     /// Open the menu of profiles, or close it.
     ToggleMenu,
+    /// Open the list of the tabs that do not fit, or close it.
+    ToggleHiddenTabs,
     /// Go to an older match of the search, or a newer one; close its box, or
     /// only press on it.
     SearchOlder,

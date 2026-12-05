@@ -1,5 +1,6 @@
 //! The tabs inside the window.
 
+use imperifex_domain::view::MenuView;
 use std::time::Duration;
 
 use std::cell::RefCell;
@@ -81,7 +82,7 @@ fn a_new_tab_opens_the_shell_asked_for_with_the_size_that_fits_and_is_seen() {
     assert_eq!(started[1], ("cmd.exe".into(), 40, 10));
     let names = vec!["PowerShell".to_string(), "Command Prompt".into()];
     assert_eq!(seen(&core), (names, 1));
-    assert_eq!(core.model().profile.as_deref(), Some("Command Prompt"));
+    assert_eq!(core.model().tab_profiles[1], "Command Prompt");
 }
 
 #[test]
@@ -261,13 +262,27 @@ fn the_menu_lists_what_is_installed_and_choosing_asks_for_that_shell() {
     core.use_programs(Box::new(NoPwsh));
     assert_eq!(core.model().menu, None);
     core.apply(Action::ToggleMenu);
-    let names = core.model().menu.expect("the menu");
-    assert_eq!(names, ["Windows PowerShell", "Command Prompt", "WSL"]);
+    let names = ["Windows PowerShell", "Command Prompt", "WSL"].map(String::from);
+    let expected = MenuView::Profiles(names.to_vec());
+    assert_eq!(core.model().menu, Some(expected));
     let asked = core.apply(Action::NewTab(Some(1)));
     assert_eq!(asked, [WindowCommand::OpenTab(Some("cmd"))]);
     assert_eq!(core.model().menu, None);
     let asked = core.apply(Action::NewTab(None));
     assert_eq!(asked, [WindowCommand::OpenTab(None)]);
+}
+
+#[test]
+fn only_one_menu_of_the_header_is_open_at_a_time() {
+    let (mut core, _) = running(Script::default());
+    core.apply(Action::ToggleHiddenTabs);
+    assert_eq!(core.model().menu, Some(MenuView::HiddenTabs));
+    core.apply(Action::ToggleMenu);
+    assert!(matches!(core.model().menu, Some(MenuView::Profiles(_))));
+    core.apply(Action::ToggleHiddenTabs);
+    assert_eq!(core.model().menu, Some(MenuView::HiddenTabs));
+    core.apply(Action::ToggleHiddenTabs);
+    assert_eq!(core.model().menu, None);
 }
 
 #[test]

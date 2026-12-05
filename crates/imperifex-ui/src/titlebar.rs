@@ -135,6 +135,10 @@ pub fn input(
         return (Some(asked), cursor);
     }
     let places = tabs::places(model, measure);
+    // The other button on `+` asks for its profiles (P10).
+    if pointer.right_click && places.at(at) == Some(tabs::Part::Add) {
+        return (Some(Action::ToggleMenu), cursor);
+    }
     if let Some(part) = places.at(at).filter(|_| !pointer.right_click) {
         return (tabs::action(part, &places, pointer), cursor);
     }
@@ -187,8 +191,13 @@ pub fn draw(model: &Model, pointer: &Pointer, measure: &dyn TextMeasure, into: &
 /// over everything else, so they are drawn last.
 pub fn draw_help(model: &Model, pointer: &Pointer, measure: &dyn TextMeasure, into: &mut DrawList) {
     tabs::draw_menu(model, pointer, measure, into);
-    if let Some(button) = hovered(model, pointer).filter(|_| pointer.rested) {
+    if !pointer.rested {
+        return;
+    }
+    if let Some(button) = hovered(model, pointer) {
         labels::help(button, model, measure, into);
+    } else if let Some(at) = pointer.position.filter(|_| model.menu.is_none()) {
+        labels::tab_help(model, at, measure, into);
     }
 }
 

@@ -8,6 +8,10 @@ pub const BUTTON_WIDTH: f32 = 48.0;
 pub const RESIZE_EDGE: f32 = 8.0;
 pub const TAB_HEIGHT: f32 = 32.0;
 pub const TAB_RADIUS: f32 = 6.0;
+/// Tabs are not squeezed under this: the ones that do not fit are listed.
+pub const TAB_NARROWEST: f32 = 128.0;
+/// From this width on the header has room for the name of the program.
+pub const NAME_FROM: f32 = 800.0;
 /// A tab with a long name gets no wider.
 pub const TAB_WIDEST: f32 = 220.0;
 /// The button of the menu of profiles, and those of the search box.

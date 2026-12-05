@@ -8,7 +8,7 @@ use crate::testing::FixedWidth;
 fn model(scale: f32, maximized: bool) -> Model {
     Model {
         title: "Imperifex".into(),
-        profile: Some("PowerShell".into()),
+        tab_profiles: vec!["PowerShell".into()],
         tabs: vec!["PowerShell".into()],
         active_tab: 0,
         renaming: None,
@@ -250,7 +250,7 @@ fn the_header_is_two_pieces_and_the_left_one_starts_with_the_logo_and_the_name()
         width,
         height: 48,
     };
-    assert_eq!(pieces, [piece(0, 624), piece(808, 192)]);
+    assert_eq!(pieces, [piece(0, 600), piece(808, 192)]);
     let said: Vec<_> = found.texts[..3]
         .iter()
         .map(|run| (run.text.clone(), run.x, run.size))
@@ -279,7 +279,7 @@ fn the_header_grows_with_the_windows_scale() {
 #[test]
 fn there_are_no_tabs_or_their_buttons_without_a_shell() {
     let none = Model {
-        profile: None,
+        tab_profiles: Vec::new(),
         tabs: Vec::new(),
         ..model(1.0, false)
     };

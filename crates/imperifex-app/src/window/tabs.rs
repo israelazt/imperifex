@@ -6,6 +6,9 @@ use imperifex_domain::log_warn;
 use imperifex_domain::ports::{Processes, Programs};
 use imperifex_domain::processes::started_by;
 use imperifex_domain::shell::installed;
+use imperifex_domain::shell::tab_name;
+
+use imperifex_domain::view::MenuView;
 
 use super::pointing::Pointing;
 use super::renaming::Renaming;
@@ -61,6 +64,8 @@ pub(super) struct Strip {
     programs: Option<Box<dyn Programs>>,
     /// The menu of profiles, while it is open.
     menu: Option<Vec<Choice>>,
+    /// The list of the tabs that do not fit is open.
+    listing: bool,
     asked: Option<Closing>,
     /// Why the last tab asked for did not open.
     not_opened: Option<String>,
@@ -77,9 +82,13 @@ impl Strip {
         asked || told
     }
 
-    pub fn menu(&self) -> Option<Vec<String>> {
+    pub fn menu(&self) -> Option<MenuView> {
+        if self.listing {
+            return Some(MenuView::HiddenTabs);
+        }
         let choices = self.menu.as_ref()?;
-        Some(choices.iter().map(|(_, name)| name.clone()).collect())
+        let names = choices.iter().map(|(_, name)| name.clone());
+        Some(MenuView::Profiles(names.collect()))
     }
 
     /// What says which shells are installed, if something does.
@@ -87,9 +96,17 @@ impl Strip {
         self.programs.as_deref()
     }
 
-    /// Closes the menu; `true` if it was open.
+    /// Closes the menu that is open; `true` if one was.
     pub fn close_menu(&mut self) -> bool {
-        self.menu.take().is_some()
+        let listing = std::mem::take(&mut self.listing);
+        self.menu.take().is_some() || listing
+    }
+
+    /// Opens the list of the tabs that do not fit, or closes it.
+    pub fn toggle_list(&mut self) {
+        let open = self.listing;
+        self.close_menu();
+        self.listing = !open;
     }
 }
 
@@ -118,6 +135,12 @@ impl Core {
                 Some(fill(self.language, Text::TabNotOpened, &[why]))
             }
         }
+    }
+
+    pub(super) fn tab_profiles(&self) -> Vec<String> {
+        let tabs = self.output.tabs.iter();
+        tabs.map(|tab| tab_name(tab.shell.line(), self.language))
+            .collect()
     }
 
     pub(super) fn tab_titles(&self) -> Vec<String> {
@@ -319,7 +342,9 @@ impl Core {
 
     /// Opens the menu of the profiles that are installed, or closes it.
     pub(super) fn toggle_menu(&mut self) {
-        if self.strip.close_menu() {
+        let open = self.strip.menu.is_some();
+        self.strip.close_menu();
+        if open {
             return;
         }
         let programs = self.strip.programs.as_deref();
