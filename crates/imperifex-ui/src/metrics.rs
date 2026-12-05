@@ -21,7 +21,6 @@ pub const SEARCH_HEIGHT: f32 = 36.0;
 pub const SETTINGS_WIDTH: f32 = 640.0;
 pub const SETTING_HEIGHT: f32 = 44.0;
 pub const SETTING_VALUE: f32 = 220.0;
-pub const STATUS_BAR_HEIGHT: f32 = 28.0;
 pub const BLOCK_RADIUS: f32 = 4.0;
 pub const RESULT_ICON: f32 = 14.0;
 pub const EDITOR_RADIUS: f32 = 8.0;
@@ -35,7 +34,6 @@ pub const TITLE_TEXT: f32 = 24.0;
 pub const SECONDARY_TEXT: f32 = 16.0;
 pub const BUTTON_ICON: f32 = 16.0;
 pub const TAB_TEXT: f32 = 20.0;
-pub const STATUS_ICON: f32 = 12.0;
 
 /// A logical measure in whole physical pixels at the window's `scale`.
 pub fn px(logical: f32, scale: f32) -> u32 {

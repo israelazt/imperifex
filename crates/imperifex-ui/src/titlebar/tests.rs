@@ -141,21 +141,21 @@ fn beside_a_program_on_the_whole_screen_the_mouse_is_its_own() {
         ..model(1.0, false)
     };
     // The first and the last column, from under the title bar, which ends at
-    // 48, to over the status bar, which starts at 572.
+    // 48, to over the 8 of the edge at the bottom.
     for point in [(0, 48), (3, 300), (999, 300), (7, 571)] {
         let found = input(&full, &pressed(point.0, point.1), &FixedWidth);
         assert_eq!(found, (None, CursorIcon::Default), "{point:?}");
         let asked = crate::frame(&full, &pressed(point.0, point.1), &FixedWidth).actions;
         assert!(matches!(asked[..], [Action::Output(_)]), "{point:?}");
     }
-    // Beside the bars, and over and under them, it still changes the size.
+    // Beside the bar, over it and at the bottom, it still changes the size.
     for ((x, y), edge) in [
         ((3, 20), Edge::West),
         ((500, 3), Edge::North),
         ((500, 595), Edge::South),
         ((3, 595), Edge::SouthWest),
         ((999, 0), Edge::NorthEast),
-        ((997, 580), Edge::East),
+        ((997, 595), Edge::SouthEast),
     ] {
         let found = asked(&full, &pressed(x, y));
         assert_eq!(found, Some(Action::Resize(edge)), "{x},{y}");

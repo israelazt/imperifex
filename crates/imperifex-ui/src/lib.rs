@@ -13,7 +13,6 @@ mod notice;
 pub mod parts;
 pub mod search;
 pub mod settings;
-pub mod statusbar;
 #[cfg(test)]
 mod testing;
 mod text;
@@ -37,9 +36,8 @@ pub struct Frame {
     pub cursor: CursorIcon,
 }
 
-/// The window: its title bar, the status bar at the bottom and between them the
-/// output, with the base space around its grid unless a program uses the whole
-/// screen.
+/// The window: its header and under it the output, with the base space around
+/// its grid unless a program uses the whole screen.
 pub fn frame(model: &Model, pointer: &Pointer, measure: &dyn TextMeasure) -> Frame {
     let (width, height) = model.window;
     let window = Rect {
@@ -49,17 +47,13 @@ pub fn frame(model: &Model, pointer: &Pointer, measure: &dyn TextMeasure) -> Fra
         height,
     };
     let bar = titlebar::height(model.scale).min(height);
-    let status = statusbar::height(model.scale).min(height - bar);
     let below = Rect {
         y: i32::try_from(bar).unwrap_or(0),
-        height: height - bar - status,
+        height: height - bar,
         ..window
     };
-    let bottom = Rect {
-        y: i32::try_from(height - status).unwrap_or(0),
-        height: status,
-        ..window
-    };
+    // The editor stands as far from the bottom as from the sides.
+    let bottom = i32::try_from(height.saturating_sub(Space::L.px(model.scale))).unwrap_or(0);
     let terminal_area = if model.full_screen {
         below
     } else {
@@ -70,11 +64,10 @@ pub fn frame(model: &Model, pointer: &Pointer, measure: &dyn TextMeasure) -> Fra
     draw.rects.push((below, model.palette.canvas));
     titlebar::draw(model, pointer, measure, &mut draw);
     in_the_output(model, pointer, (below, terminal_area), measure, &mut draw);
-    statusbar::draw(model, bottom, measure, &mut draw);
     if let Some(view) = &model.settings {
         settings::draw(model, view, below, pointer, measure, &mut draw);
     }
-    let output_area = with_editor(model, terminal_area, bottom.y, measure, &mut draw);
+    let output_area = with_editor(model, terminal_area, bottom, measure, &mut draw);
     over_all(model, pointer, terminal_area, measure, &mut draw);
     let (action, cursor) = titlebar::input(model, pointer, measure);
     let on_search = || {
@@ -83,7 +76,7 @@ pub fn frame(model: &Model, pointer: &Pointer, measure: &dyn TextMeasure) -> Fra
     };
     let action = action
         .or_else(on_search)
-        .or_else(|| under_the_bar(model, pointer, below, bottom.y, measure));
+        .or_else(|| under_the_bar(model, pointer, below, bottom, measure));
     Frame {
         draw,
         actions: action.into_iter().collect(),
@@ -136,8 +129,8 @@ fn over_a_link(model: &Model, cursor: CursorIcon) -> CursorIcon {
     }
 }
 
-/// What the mouse asks of what is under the title bar, in `below`, whose
-/// status bar starts at `bottom`.
+/// What the mouse asks of what is under the title bar, in `below`, whose editor
+/// ends at `bottom`.
 fn under_the_bar(
     model: &Model,
     pointer: &Pointer,

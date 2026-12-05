@@ -6,7 +6,7 @@ use imperifex_domain::ports::TextMeasure;
 use imperifex_domain::theme::{Palette, Rgb};
 use imperifex_domain::view::{Action, CursorIcon, Edge, Model, Point, Pointer};
 
-use crate::{metrics, statusbar};
+use crate::metrics;
 
 mod brand;
 mod labels;
@@ -78,12 +78,10 @@ fn zone(model: &Model, at: Point) -> Zone {
 
 /// Whether `at` is beside the output of a program on the whole screen. There
 /// it reaches the window's sides, and the mouse is its own: the window changes
-/// width only from the bars over and under it.
+/// width only from the bar over it and from the edge under it.
 fn on_full_output(model: &Model, y: i32) -> bool {
-    let bottom = model
-        .window
-        .1
-        .saturating_sub(statusbar::height(model.scale));
+    let edge = metrics::px(metrics::RESIZE_EDGE, model.scale);
+    let bottom = model.window.1.saturating_sub(edge);
     model.full_screen && (i64::from(height(model.scale))..i64::from(bottom)).contains(&i64::from(y))
 }
 
