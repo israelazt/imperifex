@@ -42,6 +42,12 @@ pub fn shown_folder(folder: &str, home: Option<&str>) -> String {
     }
 }
 
+/// How many files `git status --porcelain=v1` names: a line each.
+pub fn changed_files(porcelain: &str) -> u32 {
+    let lines = porcelain.lines().filter(|line| !line.is_empty());
+    u32::try_from(lines.count()).unwrap_or(u32::MAX)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -78,5 +84,11 @@ mod tests {
         assert_eq!(shown("C:\\Users\\Anabel"), "C:\\Users\\Anabel");
         assert_eq!(shown("D:\\ñ"), "D:\\ñ");
         assert_eq!(shown_folder("D:\\x", None), "D:\\x");
+    }
+
+    #[test]
+    fn each_line_of_the_status_is_a_changed_file() {
+        assert_eq!(changed_files(""), 0);
+        assert_eq!(changed_files(" M a.rs\nA  b.rs\n"), 2);
     }
 }

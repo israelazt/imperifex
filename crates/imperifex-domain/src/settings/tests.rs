@@ -13,6 +13,7 @@ fn chosen() -> Settings {
         adjust_contrast: false,
         shell_integration: false,
         command_editor: false,
+        git_changes: false,
         ..Settings::default()
     }
 }
@@ -55,6 +56,7 @@ fn the_names_in_the_file_are_a_contract() {
         "adjust_contrast": false,
         "shell_integration": false,
         "command_editor": false,
+        "git_changes": false,
     });
     assert_eq!(value, expected);
 }

@@ -141,6 +141,10 @@ crate::strings! {
         es: "Fuente de la terminal",
         en: "Terminal font",
     },
+    SettingChanges {
+        es: "Cambios de git",
+        en: "Git changes",
+    },
     SettingLineHeight {
         es: "Interlineado",
         en: "Line height",

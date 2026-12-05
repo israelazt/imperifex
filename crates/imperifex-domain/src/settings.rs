@@ -57,6 +57,9 @@ pub struct Settings {
     /// Whether commands are written in Imperifex's own editor (T-D22) while
     /// such a shell waits for one.
     pub command_editor: bool,
+    /// Whether `git` is run after each command to say how many changes the
+    /// repository has (P18).
+    pub git_changes: bool,
 }
 
 impl Default for Settings {
@@ -70,6 +73,7 @@ impl Default for Settings {
             adjust_contrast: true,
             shell_integration: true,
             command_editor: true,
+            git_changes: true,
         }
     }
 }
@@ -122,6 +126,7 @@ impl Settings {
             Value::as_bool,
         );
         fields.read("command_editor", &mut self.command_editor, Value::as_bool);
+        fields.read("git_changes", &mut self.git_changes, Value::as_bool);
         fields.read_object("font", |font| {
             font.read("family", &mut self.font.family, filled_text);
             font.read("size", &mut self.font.size, font_size);

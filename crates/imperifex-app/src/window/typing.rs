@@ -151,7 +151,9 @@ impl Core {
     }
 
     pub(super) fn editor_view(&self) -> Option<EditorView> {
-        let prompt = self.typing.prompt(self.output.tab()?)?;
+        let tab = self.output.tab()?;
+        let prompt = self.typing.prompt(tab)?;
+        let changes = self.changes_of(tab.terminal().folder.as_deref());
         let editor = &self.typing.draft.editor;
         let letters = pixels_of_points(self.font_points(), self.scale);
         Some(EditorView {
@@ -162,6 +164,7 @@ impl Core {
             refused: self.typing.draft.refused,
             // A size of letters is far inside what these hold, never negative.
             letters: letters.round().max(0.0) as u32,
+            changes,
         })
     }
 

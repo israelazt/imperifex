@@ -39,11 +39,12 @@ pub enum Field {
     Contrast,
     Integration,
     Editor,
+    Changes,
     LineHeight,
 }
 
 impl Field {
-    pub const ALL: [Self; 9] = [
+    pub const ALL: [Self; 10] = [
         Self::Theme,
         Self::Language,
         Self::Font,
@@ -52,6 +53,7 @@ impl Field {
         Self::Contrast,
         Self::Integration,
         Self::Editor,
+        Self::Changes,
         Self::LineHeight,
     ];
 
@@ -65,6 +67,7 @@ impl Field {
             Self::Contrast => Text::SettingContrast,
             Self::Integration => Text::SettingIntegration,
             Self::Editor => Text::SettingEditor,
+            Self::Changes => Text::SettingChanges,
             Self::LineHeight => Text::SettingLineHeight,
         };
         text(language, key)
@@ -97,6 +100,7 @@ impl Field {
             Self::Contrast => yes_or_no(settings.adjust_contrast),
             Self::Integration => yes_or_no(settings.shell_integration),
             Self::Editor => yes_or_no(settings.command_editor),
+            Self::Changes => yes_or_no(settings.git_changes),
             Self::LineHeight => {
                 let written = format!("{:.1}", settings.font.line_height);
                 match language {
@@ -140,6 +144,7 @@ impl Field {
             Self::Contrast => changed.adjust_contrast = !settings.adjust_contrast,
             Self::Integration => changed.shell_integration = !settings.shell_integration,
             Self::Editor => changed.command_editor = !settings.command_editor,
+            Self::Changes => changed.git_changes = !settings.git_changes,
             Self::LineHeight => {
                 changed.font.line_height = next_line_height(settings.font.line_height, forward);
             }

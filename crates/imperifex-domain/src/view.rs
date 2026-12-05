@@ -162,6 +162,8 @@ pub struct EditorView {
     /// The size of the letters of the prompt and the command, in physical
     /// pixels: that of the output.
     pub letters: u32,
+    /// How many files of the folder's repository have changes, if any do.
+    pub changes: Option<u32>,
 }
 
 /// A place in physical pixels from the top left of the window.

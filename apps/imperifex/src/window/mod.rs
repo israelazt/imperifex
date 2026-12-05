@@ -2,12 +2,13 @@
 //! they answer goes back to the real window and the renderer. No decisions.
 
 mod frame;
+mod told;
 mod translate;
 
+use told::{telling, Told};
 use translate::Shortcut;
 
 use std::rc::Rc;
-use std::sync::Arc;
 use std::time::Instant;
 
 use imperifex_app::settings::SettingsService;
@@ -20,8 +21,8 @@ use imperifex_domain::settings_page::FONTS;
 use imperifex_domain::view::{Action, Button, Pointer};
 use imperifex_domain::{log_error, log_info, log_warn};
 use imperifex_platform::{
-    D3dRenderer, DirectWriteText, DiskFolders, FileCommandHistory, GitFiles, PathPrograms,
-    SystemClock, WindowsAppearance, WindowsClipboard, WindowsLanguage, WindowsLinks,
+    D3dRenderer, DirectWriteText, DiskFolders, FileCommandHistory, GitFiles, GitStatus,
+    PathPrograms, SystemClock, WindowsAppearance, WindowsClipboard, WindowsLanguage, WindowsLinks,
     WindowsLocalTime, WindowsProcesses,
 };
 use winit::application::ApplicationHandler;
@@ -30,14 +31,6 @@ use winit::event::{ElementState, MouseButton, StartCause, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop};
 use winit::keyboard::ModifiersState;
 use winit::window::{Window, WindowId};
-
-/// What other threads tell the window.
-#[derive(Debug, Clone, Copy)]
-enum Told {
-    ThemeChanged,
-    /// The shell wrote something, or it is gone.
-    ShellSpoke,
-}
 
 /// Opens the window and stays until it is closed.
 pub fn run(
@@ -75,6 +68,10 @@ pub fn run(
     if let Err(error) = core.watch_system(telling(&events, Told::ThemeChanged)) {
         log_warn!("changes of the system theme will not be seen: {error}");
     }
+    core.use_change_counts(Box::new(GitStatus::new(telling(
+        &events,
+        Told::ChangesCounted,
+    ))));
     let mut app = App {
         output_arrived: telling(&events, Told::ShellSpoke),
         core,
@@ -90,15 +87,6 @@ pub fn run(
         .map_err(|e| format!("the event loop stopped: {e}"));
     log_info!("window closed after {} frames drawn", app.frames);
     result
-}
-
-/// What another thread calls to tell the window `told`.
-fn telling(events: &EventLoop<Told>, told: Told) -> Wake {
-    let proxy = events.create_proxy();
-    Arc::new(move || {
-        // It only fails once the loop is over: nobody is left to tell.
-        let _ = proxy.send_event(told);
-    })
 }
 
 struct App {
@@ -380,6 +368,10 @@ impl ApplicationHandler<Told> for App {
                 self.obey_all(event_loop, commands);
             }
             Told::ShellSpoke => self.read_shell(event_loop),
+            Told::ChangesCounted => {
+                let commands = self.core.changes_heard();
+                self.obey_all(event_loop, commands);
+            }
         }
     }
 

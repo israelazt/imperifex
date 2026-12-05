@@ -51,6 +51,11 @@ impl Blocks {
         }
     }
 
+    /// The number of the last block that started.
+    pub fn newest(&self) -> u32 {
+        self.last
+    }
+
     /// Its command starts to write: the mark for that row.
     pub fn output(&mut self) -> Mark {
         self.running = Some(self.last);

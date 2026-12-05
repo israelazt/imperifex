@@ -9,6 +9,7 @@ use imperifex_domain::terminal::MouseTracking;
 use imperifex_domain::view::Pointer;
 
 mod choosing;
+mod counting;
 mod running;
 
 use super::*;

@@ -144,7 +144,7 @@ impl Core {
             // The size chosen here is the one wanted, zoomed or not.
             Field::FontSize => self.zoom = Zoom::default(),
             Field::Font | Field::Shell | Field::LineHeight => {}
-            Field::Contrast | Field::Integration => {}
+            Field::Contrast | Field::Integration | Field::Changes => {}
         }
     }
 

@@ -10,6 +10,7 @@ mod clipboard;
 mod clock;
 mod data_folder;
 mod folders;
+mod git_status;
 mod history_file;
 #[cfg(any(windows, test))]
 mod instances;
@@ -42,6 +43,7 @@ pub use clipboard::WindowsClipboard;
 pub use clock::SystemClock;
 pub use data_folder::{adopt_old_data, data_folder};
 pub use folders::DiskFolders;
+pub use git_status::GitStatus;
 pub use history_file::FileCommandHistory;
 #[cfg(windows)]
 pub use language::WindowsLanguage;

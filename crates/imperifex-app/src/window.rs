@@ -2,6 +2,7 @@
 //! what the program is asked to do with the real window.
 
 mod blocks;
+mod changes;
 mod clipboard;
 mod facts;
 mod focus;
@@ -70,6 +71,7 @@ pub struct Core {
     notices: notices::Notices,
     /// The block of the output the user chose.
     chosen: Chosen,
+    changes: changes::Changes,
     pointing: pointing::Pointing,
     strip: tabs::Strip,
     page: settings::Page,
@@ -94,6 +96,7 @@ impl Core {
             focus: Focus::default(),
             notices: notices::Notices::default(),
             chosen: Chosen::default(),
+            changes: changes::Changes::default(),
             pointing: pointing::Pointing::default(),
             strip: tabs::Strip::default(),
             page: settings::Page::default(),

@@ -67,6 +67,15 @@ pub trait Renderer {
 /// thread, so it only passes the word on.
 pub type Wake = Arc<dyn Fn() + Send + Sync>;
 
+/// How many files of a folder's repository have changes. Counting takes time,
+/// so it is asked and answered later.
+pub trait ChangeCounts {
+    fn ask(&mut self, folder: &str);
+    /// What has been answered since the last time, each folder with its count;
+    /// `None` where there is none to say.
+    fn heard(&mut self) -> Vec<(String, Option<u32>)>;
+}
+
 /// How the system is set to look.
 pub trait SystemAppearance {
     fn dark(&self) -> Result<bool, String>;
