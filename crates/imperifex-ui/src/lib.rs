@@ -101,7 +101,7 @@ fn in_the_output(
         Some(_) => Pointer::default(),
         None => *pointer,
     };
-    blocks::draw_labels(model, &on_output, measure, draw);
+    blocks::draw_heads(model, &on_output, measure, draw);
     notice::draw(model, terminal_area, measure, draw);
 }
 

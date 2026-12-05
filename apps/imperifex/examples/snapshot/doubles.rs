@@ -7,7 +7,8 @@ use std::time::Duration;
 
 use imperifex_domain::command_history;
 use imperifex_domain::ports::{
-    Clipboard, CommandHistory, Pty, PtyLauncher, PtyRead, SystemAppearance, Wake,
+    Clipboard, CommandHistory, LocalTime, Pty, PtyLauncher, PtyRead, Repository, SystemAppearance,
+    Wake,
 };
 use imperifex_domain::theme::SystemColors;
 
@@ -113,5 +114,20 @@ impl Clipboard for Holding {
 
     fn write(&self, _text: &str) -> Result<(), String> {
         Ok(())
+    }
+}
+
+/// The time and the branch of every block, made up.
+pub struct MadeUp;
+
+impl LocalTime for MadeUp {
+    fn now(&self) -> (u8, u8) {
+        (14, 2)
+    }
+}
+
+impl Repository for MadeUp {
+    fn head(&self, _folder: &str) -> Option<String> {
+        Some("main".into())
     }
 }

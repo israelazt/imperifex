@@ -1,7 +1,6 @@
-use imperifex_domain::draw::Icon;
 use imperifex_domain::i18n::Language;
 use imperifex_domain::theme::{palette, Theme};
-use imperifex_domain::view::{CommandRow, RanView};
+use imperifex_domain::view::{BlockFacts, CommandRow, RanView};
 
 use super::*;
 use crate::testing::FixedWidth;
@@ -42,6 +41,7 @@ fn block(free: u32, code: i32) -> BlockView {
         top: 100,
         height: 60,
         divided: true,
+        head: Some(108),
         command: Some(CommandRow {
             y: 100,
             height: 20,
@@ -70,10 +70,10 @@ fn pressed(x: i32, y: i32) -> Pointer {
     }
 }
 
-fn drawn(model: &Model, pointer: &Pointer) -> DrawList {
+fn drawn(model: &Model) -> DrawList {
     let mut list = DrawList::default();
-    draw_behind(model, 40, &mut list);
-    draw_labels(model, pointer, &FixedWidth, &mut list);
+    draw_behind(model, 48, &mut list);
+    draw_heads(model, &Pointer::default(), &FixedWidth, &mut list);
     list
 }
 
@@ -81,85 +81,89 @@ fn said(list: &DrawList) -> Vec<String> {
     list.texts.iter().map(|run| run.text.clone()).collect()
 }
 
-#[test]
-fn a_line_goes_over_each_block_that_starts_in_view_but_not_at_the_very_top() {
-    let model_with = |divided, top| {
-        model(vec![BlockView {
-            divided,
-            top,
-            ..block(700, 0)
-        }])
-    };
-    let lines = |model: &Model| {
-        let list = drawn(model, &Pointer::default());
-        let color = model.palette.line;
-        let found = list.rects.iter().filter(|rect| rect.1 == color);
-        found.map(|rect| rect.0).collect::<Vec<_>>()
-    };
-    let line = Rect {
-        x: 16,
-        y: 100,
-        width: 768,
-        height: 1,
-    };
-    assert_eq!(lines(&model_with(true, 100)), [line]);
-    assert!(lines(&model_with(false, 100)).is_empty());
-    assert!(lines(&model_with(true, 40)).is_empty());
+fn told(code: i32) -> BlockView {
+    BlockView {
+        facts: BlockFacts {
+            folder: Some("~".into()),
+            branch: Some("main".into()),
+            at: Some("14:05".into()),
+            running: None,
+            repeatable: true,
+        },
+        ..block(700, code)
+    }
 }
 
 #[test]
-fn a_good_end_is_a_green_check_and_a_bad_one_a_red_cross_with_its_code() {
-    let good = model(vec![block(700, 0)]);
-    let found = drawn(&good, &Pointer::default());
-    assert_eq!(
-        said(&found),
-        [Icon::Check.character().to_string(), "0,1 s".into()]
-    );
-    assert_eq!(found.texts[0].color, good.palette.ok);
-    assert_eq!(found.texts[1].color, good.palette.muted);
-    // The check ends at the right side of the output.
-    assert_eq!(found.texts[0].x + 14, 784);
-    let bad = model(vec![block(700, 101)]);
-    let found = drawn(&bad, &Pointer::default());
-    let cross = Icon::Cross.character().to_string();
-    assert_eq!(said(&found), ["101".into(), cross, "0,1 s".into()]);
-    let colours: Vec<_> = found.texts.iter().map(|run| run.color).collect();
-    let error = bad.palette.error_text;
-    assert_eq!(colours[..2], [error, error]);
+fn over_a_command_it_says_where_and_when_it_ran_and_for_how_long() {
+    let model = model(vec![told(0)]);
+    let found = drawn(&model);
+    assert_eq!(said(&found), ["~", "main", "0,1 s", "14:05"]);
+    assert_eq!(found.texts[0].color, model.palette.accent_text);
+    assert_eq!(found.texts[1].color, model.palette.text_secondary);
+    // From 32, with 16 between: the fake font's letters are 16 wide.
+    let places: Vec<i32> = found.texts.iter().map(|run| run.x).collect();
+    assert_eq!(places, [32, 64, 144, 240]);
+    // A command that went well is not pointed out.
+    assert!(found.rects.is_empty());
 }
 
 #[test]
-fn where_they_would_cover_text_they_show_only_under_the_mouse_and_on_top() {
-    let model = model(vec![block(50, 0)]);
-    let away = drawn(&model, &at(300, 400));
-    assert!(said(&away).is_empty() && away.floating_texts.is_empty());
-    let over = drawn(&model, &at(300, 130));
-    assert!(over.texts.is_empty());
-    assert_eq!(over.floating_texts.len(), 2);
-    let patch = over.floating_rects[0];
-    assert_eq!(patch.1, model.palette.canvas);
-    assert_eq!((patch.0.y, patch.0.height), (100, 20));
+fn a_failed_one_has_its_mark_and_a_chip_with_the_code() {
+    let model = model(vec![told(101)]);
+    let found = drawn(&model);
+    assert_eq!(said(&found)[4], "Falló, código 101");
+    let mark = Rect {
+        x: 8,
+        y: 108,
+        width: 8,
+        height: 48,
+    };
+    assert_eq!(found.rects[0], (mark, model.palette.fail_mark));
+    assert_eq!(found.rects[1].1, model.palette.fail_chip);
 }
 
 #[test]
-fn the_chosen_block_is_raised_and_has_the_button_that_copies() {
-    let mut chosen = block(700, 0);
+fn the_chosen_block_has_its_background_from_side_to_side_and_its_actions() {
+    let mut chosen = told(0);
     chosen.selected = true;
     let model = model(vec![chosen]);
-    let found = drawn(&model, &Pointer::default());
-    let back = found.rounded[0];
-    assert_eq!(back.color, model.palette.selected_block);
-    assert_eq!((back.area.x, back.area.width, back.radius), (8, 784, 4));
-    assert!(said(&found).contains(&"Copiar salida".to_string()));
-    let button = found.rounded[1].area;
-    let press = |x, y| input(&model, &pressed(x, y), &FixedWidth);
-    let inside = (button.x + 5, button.y + 5);
-    assert_eq!(press(inside.0, inside.1), Some(Action::CopyBlock(4)));
-    assert_eq!(press(20, 140), None, "beside the button");
+    let found = drawn(&model);
+    let back = Rect {
+        x: 0,
+        y: 100,
+        width: 800,
+        height: 60,
+    };
+    assert_eq!(found.rects[0], (back, model.palette.selected_block));
+    assert_eq!(found.rects[1].1, model.palette.accent);
+    let words = said(&found);
+    assert_eq!(words[4..], ["Repetir", "Copiar salida"]);
+    let press = |x| input(&model, &pressed(x, 130), &FixedWidth);
+    // "Repetir" is 144 wide with its padding, and ends at 768.
+    assert_eq!(press(700), Some(Action::RepeatBlock(4)));
+    assert_eq!(press(500), Some(Action::CopyBlock(4)));
+    assert_eq!(press(100), None, "beside them");
 }
 
 #[test]
-fn a_block_that_is_not_chosen_takes_no_press() {
-    let ran = model(vec![block(700, 0)]);
-    assert_eq!(input(&ran, &pressed(20, 120), &FixedWidth), None);
+fn a_block_that_is_not_chosen_takes_no_press_and_without_room_says_nothing() {
+    let ran = model(vec![told(0)]);
+    assert_eq!(input(&ran, &pressed(700, 130), &FixedWidth), None);
+    let no_room = model(vec![BlockView {
+        head: None,
+        ..told(101)
+    }]);
+    assert_eq!(drawn(&no_room), DrawList::default());
+}
+
+#[test]
+fn one_that_runs_is_marked_and_says_for_how_long() {
+    let mut running = told(0);
+    running.ran = None;
+    running.facts.running = Some("2,0 s".into());
+    let model = model(vec![running]);
+    let found = drawn(&model);
+    assert!(said(&found).contains(&"2,0 s".to_string()));
+    assert_eq!(found.rects[0].1, model.palette.accent);
 }

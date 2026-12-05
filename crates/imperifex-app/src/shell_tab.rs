@@ -38,6 +38,8 @@ pub struct Read {
 type Cursor = Option<Position>;
 
 pub struct ShellTab {
+    /// The command last sent from the editor, until its block takes it.
+    pub sent: Option<String>,
     session: Session,
     /// The line of its shell, without what the integration adds.
     line: String,
@@ -89,6 +91,7 @@ impl ShellTab {
                         title: None,
                         view: View::default(),
                         wheel: Wheel::default(),
+                        sent: None,
                     });
                 }
                 Err(why) => {
@@ -124,6 +127,11 @@ impl ShellTab {
 
     pub fn terminal(&self) -> &Terminal {
         &self.session.terminal
+    }
+
+    /// The terminal and the command waiting for its block, to be put together.
+    pub fn block_parts(&mut self) -> (&mut Terminal, &mut Option<String>) {
+        (&mut self.session.terminal, &mut self.sent)
     }
 
     /// For whoever draws it, which takes its damage.

@@ -346,3 +346,20 @@ fn there_are_no_blocks_with_a_program_on_the_whole_screen() {
     tab.terminal_mut().enter_alternate_screen();
     assert!(core.model().blocks.is_empty());
 }
+
+#[test]
+fn a_command_is_repeated_only_while_the_shell_waits_for_one() {
+    let mut core = ran_ls(&FakeHistory::default());
+    let id = core.model().blocks[0].id;
+    assert!(!core.model().blocks[0].facts.repeatable);
+    let tab = core.output.tab_mut().expect("a shell");
+    tab.terminal_mut().blocks.keep_command(id, "ls".into());
+    assert!(core.model().blocks[0].facts.repeatable);
+    assert_eq!(core.apply(Action::RepeatBlock(id)), [WindowCommand::Redraw]);
+    let tab = core.output.tab().expect("a shell");
+    assert_eq!(tab.sent.as_deref(), Some("ls"));
+    // It runs now: nothing waits for a command.
+    assert_eq!(core.apply(Action::RepeatBlock(id)), [WindowCommand::Redraw]);
+    let said = core.model().toast.expect("said");
+    assert!(said.contains("cannot be repeated"), "{said}");
+}

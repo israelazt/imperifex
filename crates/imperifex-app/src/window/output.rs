@@ -155,7 +155,7 @@ impl Core {
             }
             let read = tab.shell.read(clock);
             tab.unread = read.more && !read.ended;
-            self.facts.stamp(tab.shell.terminal_mut());
+            self.facts.stamp(tab.shell.block_parts());
             if index == active {
                 self.pointing.check(tab.shell.terminal());
                 if read.redraw {

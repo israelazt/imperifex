@@ -18,6 +18,8 @@ pub enum Kind {
     Neutral,
     /// Only its words.
     Text,
+    /// Only its words, small: what can be done with a block.
+    Action,
     /// Only its icon.
     Icon,
 }
@@ -61,7 +63,7 @@ impl Button<'_> {
         let (fill, ink) = match self.kind {
             Kind::Primary => (Some(palette.accent), palette.on_accent),
             Kind::Neutral => (Some(palette.background), palette.text),
-            Kind::Text | Kind::Icon => (None, palette.text),
+            Kind::Text | Kind::Action | Kind::Icon => (None, palette.text),
         };
         let seen = |color| {
             if over {
@@ -75,7 +77,12 @@ impl Button<'_> {
         }
         match self.content {
             Content::Words(words) => {
-                let ink = letters(TextStyle::Button, model.scale, seen(ink));
+                let style = if self.kind == Kind::Action {
+                    TextStyle::Meta
+                } else {
+                    TextStyle::Button
+                };
+                let ink = letters(style, model.scale, seen(ink));
                 let wide = measure.width(words, ink.font, ink.size);
                 let x = self.area.x + half_of_the_rest(self.area.width, wide);
                 ink.beside(x, self.area, words.into(), measure, into);

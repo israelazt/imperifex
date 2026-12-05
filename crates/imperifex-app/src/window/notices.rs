@@ -12,23 +12,21 @@ use super::{redraw_if, Core, WindowCommand};
 pub(super) struct Notices {
     /// The one seen, and since when.
     seen: Option<Toast>,
-    /// The output of a command was just copied.
-    copied: bool,
+    /// What was just told, such as that something was copied.
+    told: Option<Text>,
 }
 
 impl Core {
     /// What the notice says now.
     pub(super) fn toast(&self) -> Option<String> {
         let pasting = self.paste_warning().or_else(|| self.tab_warning());
-        pasting.or_else(|| {
-            let copied = self.notices.copied;
-            copied.then(|| text(self.language, Text::OutputCopied).into())
-        })
+        let told = self.notices.told;
+        pasting.or_else(|| told.map(|told| text(self.language, told).into()))
     }
 
-    /// Says that something was copied, from the start of its time.
-    pub(super) fn say_copied(&mut self) {
-        self.notices.copied = true;
+    /// Says `told`, from the start of its time.
+    pub(super) fn say(&mut self, told: Text) {
+        self.notices.told = Some(told);
         self.notices.seen = None;
     }
 

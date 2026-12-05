@@ -2,7 +2,9 @@
 //! and copying what its command wrote.
 
 use imperifex_domain::blocks::{duration, output, room, seen, SeenBlock};
+use imperifex_domain::i18n::Text;
 use imperifex_domain::row_gaps::RowGaps;
+use imperifex_domain::scale::Space;
 use imperifex_domain::view::{BlockView, CommandRow, RanView};
 
 use super::output::Layout;
@@ -39,6 +41,7 @@ impl Core {
                 top: down(top),
                 height: bottom.saturating_sub(top),
                 divided: block.starts_here && block.follows,
+                head: head_of(&block, &gaps, tall, scale).map(down),
                 command: block.command.map(|(row, columns)| {
                     let written = u32::try_from(columns).unwrap_or(u32::MAX);
                     CommandRow {
@@ -71,7 +74,7 @@ impl Core {
         // Windows programs expect both characters at each line's end.
         let copied = found.is_some_and(|text| self.copy(&text.replace('\n', "\r\n")));
         if copied {
-            self.say_copied();
+            self.say(Text::OutputCopied);
         }
         copied
     }
@@ -90,4 +93,13 @@ fn span(block: &SeenBlock, gaps: &RowGaps, tall: u32, scale: f32) -> (u32, u32) 
     };
     let top = gaps.top(from, tall).saturating_sub(over);
     (top, gaps.top(last, tall) + tall + under)
+}
+
+/// The top of the row that says of a block, under its padding: only where the
+/// block starts in view and has the room.
+fn head_of(block: &SeenBlock, gaps: &RowGaps, tall: u32, scale: f32) -> Option<u32> {
+    let head = room::head(scale);
+    let (top, _) = span(block, gaps, tall, scale);
+    let has_room = block.starts_here && gaps.before(block.from) >= head;
+    has_room.then(|| top + Space::Half.px(scale))
 }

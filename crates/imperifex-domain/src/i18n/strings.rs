@@ -229,6 +229,18 @@ crate::strings! {
         es: "Cerrar pestaña",
         en: "Close tab",
     },
+    RepeatCommand {
+        es: "Repetir",
+        en: "Repeat",
+    },
+    CannotRepeat {
+        es: "No se puede repetir mientras corre otra orden",
+        en: "It cannot be repeated while another command runs",
+    },
+    FailedWithCode {
+        es: "Falló, código {}",
+        en: "Failed, code {}",
+    },
     OutputCopied {
         es: "Salida copiada",
         en: "Output copied",

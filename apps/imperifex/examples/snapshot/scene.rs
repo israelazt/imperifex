@@ -10,6 +10,8 @@
 //! | `history COMMAND` | a command run before, for the editor to suggest |
 //! | `tab` | what follows is of one more tab; the first one is the one seen |
 //! | `title TEXT` | the title the program sets |
+//! | `folder PATH` | where the shell says it is |
+//! | `choose N` | the block in view at this place, from 0, is chosen |
 //! | `prompt TEXT` | a prompt, after which the shell waits |
 //! | `command TEXT` | the command after the prompt, which starts to run |
 //! | `out TEXT` | a line of output |
@@ -30,6 +32,8 @@ pub struct Scene {
     /// What the shell of each tab writes.
     pub tabs: Vec<String>,
     pub typed: String,
+    /// The block to be chosen.
+    pub chosen: Option<usize>,
 }
 
 /// As deep as scenes may include one another.
@@ -43,6 +47,7 @@ pub fn load(folder: &Path, name: &str) -> Result<Scene, String> {
         history: Vec::new(),
         tabs: vec![String::new()],
         typed: String::new(),
+        chosen: None,
     };
     scene.read(folder, name, 0)?;
     Ok(scene)
@@ -75,6 +80,7 @@ impl Scene {
             "history" => self.history.push(given),
             "tab" => self.tabs.push(String::new()),
             "type" => self.typed = given,
+            "choose" => self.chosen = given.parse().ok(),
             _ => {
                 let written = written(order, &given)
                     .ok_or_else(|| format!("unknown order {order:?} with {given:?}"))?;
@@ -93,6 +99,7 @@ fn written(order: &str, given: &str) -> Option<String> {
         "title" => format!("\x1b]0;{given}\x07"),
         // The space after the prompt is part of it.
         "prompt" => format!("\x1b]133;A\x07{given} \x1b]133;B\x07"),
+        "folder" => format!("\x1b]9;9;{given}\x07"),
         "command" => format!("{given}\r\n\x1b]133;C\x07"),
         "out" => format!("{given}\x1b[0m\r\n"),
         "done" => {

@@ -208,6 +208,7 @@ impl Core {
             // The output is under the settings screen.
             Action::Output(pointer) if !self.page.is_open() => self.pointed(pointer),
             Action::CopyBlock(id) => redraw_if(self.copy_block(id)),
+            Action::RepeatBlock(id) => self.repeat_block(id),
             Action::SearchOlder => self.go_to_match(search::Toward::Older),
             Action::SearchNewer => self.go_to_match(search::Toward::Newer),
             Action::CloseSearch => redraw_if(self.finding.close()),

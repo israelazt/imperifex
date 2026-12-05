@@ -12,6 +12,8 @@ pub struct Facts {
     pub folder: Option<String>,
     pub branch: Option<String>,
     pub started: Option<Started>,
+    /// What was sent from the command editor.
+    pub command: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -49,6 +51,16 @@ impl Blocks {
         if let Some(facts) = self.facts.get_mut(&id) {
             facts.started = Some(started);
             facts.branch = branch;
+        }
+    }
+
+    pub fn has_unstamped(&self) -> bool {
+        !self.unstamped.is_empty()
+    }
+
+    pub fn keep_command(&mut self, id: u32, command: String) {
+        if let Some(facts) = self.facts.get_mut(&id) {
+            facts.command = Some(command);
         }
     }
 

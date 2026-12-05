@@ -23,7 +23,11 @@ pub(super) struct Facts {
 
 impl Facts {
     /// Gives their time and branch to the blocks of `terminal` that started.
-    pub fn stamp(&self, terminal: &mut Terminal) {
+    pub fn stamp(&self, (terminal, sent): (&mut Terminal, &mut Option<String>)) {
+        if !terminal.blocks.has_unstamped() {
+            return;
+        }
+        let mut sent = sent.take();
         for (id, folder) in terminal.blocks.take_unstamped() {
             let Some(time) = &self.time else { continue };
             let started = Started {
@@ -33,6 +37,9 @@ impl Facts {
             let repository = self.repository.as_deref();
             let branch = folder.and_then(|folder| repository?.head(&folder));
             terminal.blocks.stamp(id, started, branch);
+            if let Some(command) = sent.take() {
+                terminal.blocks.keep_command(id, command);
+            }
         }
     }
 }
@@ -64,6 +71,7 @@ impl Core {
                 .as_deref()
                 .map(|folder| shown_folder(folder, home)),
             branch: facts.branch.clone(),
+            repeatable: facts.command.is_some(),
             at: facts.started.map(
                 |Started {
                      at: (hour, minute), ..

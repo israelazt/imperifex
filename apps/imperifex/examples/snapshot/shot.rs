@@ -13,7 +13,7 @@ use imperifex_platform::{snapshot, DirectWriteText, SystemClock, VteParser};
 use imperifex_ui::Frame;
 
 use super::args::Args;
-use super::doubles::{Holding, NoAppearance, Remembered, Scripts};
+use super::doubles::{Holding, MadeUp, NoAppearance, Remembered, Scripts};
 use super::scene::{self, Scene};
 
 /// Draws what `args` ask for, and says where it went.
@@ -35,6 +35,9 @@ pub fn take(args: &Args) -> Result<String, String> {
     open(&mut core, &letters, &scene)?;
     // Twice: the editor that appears changes the room of the grid.
     lay_out(&mut core, &letters)?;
+    if let Some(chosen) = scene.chosen {
+        choose(&mut core, chosen);
+    }
     let frame = lay_out(&mut core, &letters)?;
     let damage = core.take_damage();
     let picture = core.picture(&damage);
@@ -42,6 +45,27 @@ pub fn take(args: &Args) -> Result<String, String> {
     let file = png::encode(size.0, size.1, &pixels)?;
     std::fs::write(&args.out, file).map_err(|error| format!("{}: {error}", args.out.display()))?;
     Ok(format!("{}: {} x {}", args.out.display(), size.0, size.1))
+}
+
+/// Clicks on the block in view at `place`.
+fn choose(core: &mut Core, place: usize) {
+    let Some(block) = core.model().blocks.get(place).cloned() else {
+        return;
+    };
+    let at = Some((100, block.top + 1));
+    let pointer = Pointer {
+        position: at,
+        ..Pointer::default()
+    };
+    core.apply(Action::Output(Pointer {
+        held_from: at,
+        pressed: true,
+        ..pointer
+    }));
+    core.apply(Action::Output(Pointer {
+        released: true,
+        ..pointer
+    }));
 }
 
 /// The interface of what there is now, once the application knows where the
@@ -69,6 +93,8 @@ fn open(core: &mut Core, letters: &DirectWriteText, scene: &Scene) -> Result<(),
         wake: Arc::new(|| {}),
     };
     core.keep_history(Box::new(Remembered(scene.history.clone())));
+    let home = Some(r"C:\Users\ana".to_string());
+    core.describe_blocks(Box::new(MadeUp), Box::new(MadeUp), home);
     core.use_clipboard(Box::new(Holding(scene.typed.clone())));
     lay_out(core, letters)?;
     core.open_shell(&start);

@@ -106,6 +106,8 @@ pub struct BlockView {
     pub height: u32,
     /// A line goes at its top: it starts in view, after something else.
     pub divided: bool,
+    /// The top of the row that says of it, where there is room for one.
+    pub head: Option<i32>,
     /// The row of its command, if it is in view.
     pub command: Option<CommandRow>,
     pub ran: Option<RanView>,
@@ -123,6 +125,8 @@ pub struct BlockFacts {
     pub at: Option<String>,
     /// How long it has been running, while it runs.
     pub running: Option<String>,
+    /// Its command is known, so that it can be run again.
+    pub repeatable: bool,
 }
 
 /// The row of a command.
@@ -246,6 +250,8 @@ pub enum Action {
     Output(Pointer),
     /// Copy what the command of a block wrote.
     CopyBlock(u32),
+    /// Run the command of a block again.
+    RepeatBlock(u32),
     /// Go to the tab at this place.
     SelectTab(usize),
     /// Write the name of the tab at this place.

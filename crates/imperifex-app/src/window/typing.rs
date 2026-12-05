@@ -5,6 +5,7 @@ use imperifex_domain::command_history::{is_kept, line, read};
 use imperifex_domain::completion::{folder_of, options, Word};
 use imperifex_domain::editor::{editor_key, Editor, Outcome};
 use imperifex_domain::font::pixels_of_points;
+use imperifex_domain::i18n::Text;
 use imperifex_domain::input::{KeyInput, NamedKey};
 use imperifex_domain::integration::submission;
 use imperifex_domain::log_warn;
@@ -233,6 +234,32 @@ impl Core {
         }
     }
 
+    /// Runs the command of a block again, if the shell is waiting for one (P17).
+    /// What is written in the editor stays.
+    pub(super) fn repeat_block(&mut self, id: u32) -> Vec<WindowCommand> {
+        let tab = self.output.tab();
+        let facts = tab.and_then(|tab| tab.terminal().blocks.facts(id));
+        let Some(command) = facts.and_then(|facts| facts.command.clone()) else {
+            return Vec::new();
+        };
+        let waiting = tab.is_some_and(|tab| self.typing.prompt(tab).is_some());
+        let Some(tab) = self.output.tab_mut().filter(|_| waiting) else {
+            self.say(Text::CannotRepeat);
+            return redraw_if(true);
+        };
+        let Some(sent) = submission(&command, tab.terminal().modes, tab.integrated()) else {
+            return Vec::new();
+        };
+        if let Err(error) = tab.send(&sent) {
+            log_warn!("the command did not reach the shell: {error}");
+            return Vec::new();
+        }
+        tab.sent = Some(command);
+        tab.running();
+        self.chosen_block = None;
+        redraw_if(true)
+    }
+
     /// Sends the command of the editor to the shell. What cannot be sent whole
     /// stays written, and the editor says why.
     fn run(&mut self, command: &str) -> Vec<WindowCommand> {
@@ -255,6 +282,7 @@ impl Core {
         self.typing.draft.editor.sent(kept);
         // An empty one only gets another prompt.
         if !command.trim().is_empty() {
+            tab.sent = Some(command.to_string());
             tab.running();
         }
         redraw_if(true)
