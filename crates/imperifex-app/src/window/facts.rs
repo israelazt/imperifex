@@ -9,7 +9,7 @@ use imperifex_domain::repository::shown_folder;
 use imperifex_domain::terminal::Terminal;
 use imperifex_domain::view::BlockFacts;
 
-use super::Core;
+use super::{redraw_if, Core, WindowCommand};
 
 #[derive(Default)]
 pub(super) struct Facts {
@@ -19,6 +19,8 @@ pub(super) struct Facts {
     home: Option<String>,
     /// The time of the monotonic clock, as last told.
     pub now: Duration,
+    /// The whole seconds last told of the command seen running.
+    second: Option<u64>,
 }
 
 impl Facts {
@@ -77,13 +79,41 @@ impl Core {
                      at: (hour, minute), ..
                  }| format!("{hour:02}:{minute:02}"),
             ),
+            // Told once a second: whole ones.
             running: running.map(|started| {
                 let ran = self.facts.now.saturating_sub(started.monotonic);
-                duration(
-                    self.language,
-                    u64::try_from(ran.as_millis()).unwrap_or(u64::MAX),
-                )
+                duration(self.language, ran.as_secs().saturating_mul(1000))
             }),
         }
+    }
+
+    /// When the command whose time is in view started; `None` if no running
+    /// command is seen, so that nothing has to be drawn as time passes (T-D6).
+    fn running_in_view(&self) -> Option<Duration> {
+        let terminal = self.output.tab()?.terminal();
+        let id = terminal.blocks.running()?;
+        let started = terminal.blocks.facts(id)?.started?;
+        let seen = self.block_views();
+        let said = seen
+            .iter()
+            .any(|block| block.id == id && block.head.is_some());
+        said.then_some(started.monotonic)
+    }
+
+    /// Draws again if the command in view has run for one more second.
+    pub(super) fn tick(&mut self) -> Vec<WindowCommand> {
+        let second = self
+            .running_in_view()
+            .map(|started| self.facts.now.saturating_sub(started).as_secs());
+        let more = second.is_some() && second != self.facts.second;
+        self.facts.second = second;
+        redraw_if(more)
+    }
+
+    /// How long until the time of the command in view changes.
+    pub(super) fn ticks_in(&self, now: Duration) -> Option<Duration> {
+        let ran = now.saturating_sub(self.running_in_view()?);
+        let past = Duration::from_nanos(u64::from(ran.subsec_nanos()));
+        Some(Duration::from_secs(1).saturating_sub(past))
     }
 }

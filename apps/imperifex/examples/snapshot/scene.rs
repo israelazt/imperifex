@@ -11,6 +11,7 @@
 //! | `tab` | what follows is of one more tab; the first one is the one seen |
 //! | `title TEXT` | the title the program sets |
 //! | `folder PATH` | where the shell says it is |
+//! | `after SECONDS` | this long passes since the shells wrote |
 //! | `choose N` | the block in view at this place, from 0, is chosen |
 //! | `prompt TEXT` | a prompt, after which the shell waits |
 //! | `command TEXT` | the command after the prompt, which starts to run |
@@ -34,6 +35,8 @@ pub struct Scene {
     pub typed: String,
     /// The block to be chosen.
     pub chosen: Option<usize>,
+    /// Seconds that pass before the picture.
+    pub after: Option<u64>,
 }
 
 /// As deep as scenes may include one another.
@@ -48,6 +51,7 @@ pub fn load(folder: &Path, name: &str) -> Result<Scene, String> {
         tabs: vec![String::new()],
         typed: String::new(),
         chosen: None,
+        after: None,
     };
     scene.read(folder, name, 0)?;
     Ok(scene)
@@ -81,6 +85,7 @@ impl Scene {
             "tab" => self.tabs.push(String::new()),
             "type" => self.typed = given,
             "choose" => self.chosen = given.parse().ok(),
+            "after" => self.after = given.parse().ok(),
             _ => {
                 let written = written(order, &given)
                     .ok_or_else(|| format!("unknown order {order:?} with {given:?}"))?;

@@ -1,0 +1,13 @@
+# A command that has been running for a while.
+title imperifex
+folder C:\Users\ana\code\imperifex
+prompt PS ~\code\imperifex>
+command cargo build --release
+out    Compiling imperifex-domain v0.4.0
+done 0 12000
+folder C:\Users\ana\code\imperifex
+prompt PS ~\code\imperifex>
+command cargo test --workspace
+out    Compiling imperifex-app v0.4.0
+out    Compiling imperifex-ui v0.4.0
+after 43

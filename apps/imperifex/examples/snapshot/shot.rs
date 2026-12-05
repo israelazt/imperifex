@@ -4,6 +4,7 @@
 use std::path::Path;
 use std::rc::Rc;
 use std::sync::Arc;
+use std::time::Duration;
 
 use imperifex_app::window::{Core, Start};
 use imperifex_domain::png;
@@ -35,6 +36,9 @@ pub fn take(args: &Args) -> Result<String, String> {
     open(&mut core, &letters, &scene)?;
     // Twice: the editor that appears changes the room of the grid.
     lay_out(&mut core, &letters)?;
+    if let Some(seconds) = scene.after {
+        core.time_passed(Duration::from_secs(seconds));
+    }
     if let Some(chosen) = scene.chosen {
         choose(&mut core, chosen);
     }
@@ -74,7 +78,7 @@ fn lay_out(core: &mut Core, letters: &DirectWriteText) -> Result<Frame, String> 
     let frame = imperifex_ui::frame(&core.model(), &Pointer::default(), letters);
     let scale = core.model().scale;
     let cell = letters.cell(core.font_points(), scale, core.line_height())?;
-    let now = std::time::Duration::ZERO;
+    let now = Duration::ZERO;
     core.fit(frame.terminal_area, frame.output_area, cell, now);
     Ok(imperifex_ui::frame(
         &core.model(),
