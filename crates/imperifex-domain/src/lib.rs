@@ -9,6 +9,7 @@ pub mod blocks;
 pub mod box_drawing;
 pub mod command_history;
 pub mod command_line;
+pub mod commands;
 pub mod completion;
 pub mod draw;
 pub mod editor;

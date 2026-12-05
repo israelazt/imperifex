@@ -12,21 +12,6 @@ pub enum ZoomStep {
     Reset,
 }
 
-/// What the key of `character` asks with these held. `AltGr`, which Windows
-/// gives as `Ctrl` and `Alt`, writes. Both `+` and `=` are taken: on a Latin
-/// American keyboard `=` needs `Shift` and `+` has a key of its own.
-pub fn zoom_key(character: &str, ctrl: bool, alt: bool) -> Option<ZoomStep> {
-    if !ctrl || alt {
-        return None;
-    }
-    match character {
-        "+" | "=" => Some(ZoomStep::In),
-        "-" => Some(ZoomStep::Out),
-        "0" => Some(ZoomStep::Reset),
-        _ => None,
-    }
-}
-
 #[derive(Debug, Clone, Copy, Default)]
 pub struct Zoom {
     /// The size in points in place of the settings' one, while zoomed.
@@ -76,23 +61,6 @@ impl Zoom {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn the_keys_of_both_keyboards_zoom_and_altgr_writes() {
-        for (character, step) in [
-            ("+", ZoomStep::In),
-            ("=", ZoomStep::In),
-            ("-", ZoomStep::Out),
-            ("0", ZoomStep::Reset),
-        ] {
-            assert_eq!(zoom_key(character, true, false), Some(step), "{character}");
-            assert_eq!(zoom_key(character, false, false), None, "{character}");
-            assert_eq!(zoom_key(character, true, true), None, "{character}");
-        }
-        // `Ctrl`+`_` is the program's: some undo with it.
-        assert_eq!(zoom_key("_", true, false), None);
-        assert_eq!(zoom_key("1", true, false), None);
-    }
 
     #[test]
     fn it_goes_a_point_at_a_time_and_back_to_the_settings_size() {

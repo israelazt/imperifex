@@ -1,8 +1,8 @@
 //! From the words of the interface to winit's, and back.
 
+use imperifex_domain::commands::{Command, Key as Shortcut};
 use imperifex_domain::input::{KeyInput, NamedKey};
 use imperifex_domain::view::{CursorIcon, Edge, Keys, Point};
-use imperifex_domain::zoom::{zoom_key, ZoomStep};
 use winit::dpi::{LogicalSize, PhysicalPosition};
 use winit::event::{KeyEvent, MouseScrollDelta};
 use winit::keyboard::{Key, ModifiersState, NamedKey as Named};
@@ -133,78 +133,15 @@ pub fn key(event: &KeyEvent, modifiers: ModifiersState) -> KeyInput {
     .without_alt_graph()
 }
 
-/// The keys that are for the window and not for what is written.
-pub enum Shortcut {
-    /// `Shift` with `Page Up` or `Page Down`: look back, or forward.
-    Page {
-        back: bool,
-    },
-    /// `Ctrl`+`Shift`+`E` (T-D25).
-    ToggleEditor,
-    /// `Ctrl`+`V`, with Shift or not, and `Shift`+`Insert`.
-    Paste,
-    /// `Ctrl`+`Shift`+`C` and `Ctrl`+`Insert`. `Ctrl`+`C` alone is a key.
-    Copy,
-    /// `Ctrl`+`Shift`+`T` and `Ctrl`+`Shift`+`W`.
-    NewTab,
-    CloseTab,
-    /// `Ctrl` with `+`, `=`, `-` or `0`.
-    Zoom(ZoomStep),
-    /// `Ctrl`+`,`.
-    Settings,
-    /// `Ctrl`+`Shift`+`F`.
-    Search,
-    /// `Ctrl`+`Tab`, and with `Shift` the other way.
-    NextTab {
-        back: bool,
-    },
-}
-
-pub fn shortcut(event: &KeyEvent, modifiers: ModifiersState) -> Option<Shortcut> {
-    let shift = modifiers.shift_key();
-    match &event.logical_key {
-        Key::Named(Named::PageUp) if shift => Some(Shortcut::Page { back: true }),
-        Key::Named(Named::PageDown) if shift => Some(Shortcut::Page { back: false }),
-        Key::Named(Named::Insert) if shift => Some(Shortcut::Paste),
-        Key::Named(Named::Insert) if modifiers.control_key() => Some(Shortcut::Copy),
-        Key::Named(Named::Tab) if modifiers.control_key() && !modifiers.alt_key() => {
-            Some(Shortcut::NextTab { back: shift })
-        }
-        Key::Character(comma)
-            if comma == "," && modifiers.control_key() && !modifiers.alt_key() =>
-        {
-            Some(Shortcut::Settings)
-        }
-        Key::Character(sign) if zoom_of(sign, modifiers).is_some() => {
-            zoom_of(sign, modifiers).map(Shortcut::Zoom)
-        }
-        // With AltGr, which Windows gives as Ctrl and Alt, a letter writes.
-        Key::Character(letter) if modifiers.control_key() && !modifiers.alt_key() => {
-            if letter.eq_ignore_ascii_case("v") {
-                Some(Shortcut::Paste)
-            } else if shift && letter.eq_ignore_ascii_case("c") {
-                Some(Shortcut::Copy)
-            } else {
-                with_shift(letter).filter(|_| shift)
-            }
-        }
-        _ => None,
-    }
-}
-
-fn zoom_of(sign: &str, modifiers: ModifiersState) -> Option<ZoomStep> {
-    zoom_key(sign, modifiers.control_key(), modifiers.alt_key())
-}
-
-/// What `Ctrl`+`Shift` with `letter` is for.
-fn with_shift(letter: &str) -> Option<Shortcut> {
-    match letter.to_ascii_lowercase().as_str() {
-        "e" => Some(Shortcut::ToggleEditor),
-        "f" => Some(Shortcut::Search),
-        "t" => Some(Shortcut::NewTab),
-        "w" => Some(Shortcut::CloseTab),
-        _ => None,
-    }
+/// The command that the key asks of the window, if it is not for what is
+/// written.
+pub fn command(event: &KeyEvent, modifiers: ModifiersState) -> Option<Command> {
+    let key = match &event.logical_key {
+        Key::Character(character) => Shortcut::Character(character),
+        other => Shortcut::Named(named_key(other)?),
+    };
+    let held = keys(modifiers);
+    Command::of(key, held.ctrl, held.shift, held.alt)
 }
 
 /// How far the wheel turned, in notches, up when positive.

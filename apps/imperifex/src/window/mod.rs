@@ -6,7 +6,6 @@ mod told;
 mod translate;
 
 use told::{telling, Told};
-use translate::Shortcut;
 
 use std::rc::Rc;
 use std::time::Instant;
@@ -18,7 +17,7 @@ use imperifex_domain::mouse::Mouse;
 use imperifex_domain::ports::{Clock, Renderer, SystemLanguage, Wake};
 use imperifex_domain::settings::Settings;
 use imperifex_domain::settings_page::FONTS;
-use imperifex_domain::view::{Action, Button, Pointer};
+use imperifex_domain::view::{Button, Pointer};
 use imperifex_domain::{log_error, log_info, log_warn};
 use imperifex_platform::{
     D3dRenderer, DirectWriteText, DiskFolders, FileCommandHistory, GitFiles, GitStatus,
@@ -234,17 +233,8 @@ impl App {
         } = event
         {
             if event.state == ElementState::Pressed {
-                let commands = match translate::shortcut(event, self.modifiers) {
-                    Some(Shortcut::Page { back }) => self.core.page_view(back),
-                    Some(Shortcut::Zoom(step)) => self.core.zoom(step),
-                    Some(Shortcut::Settings) => self.core.open_settings(),
-                    Some(Shortcut::Search) => self.core.toggle_search(),
-                    Some(Shortcut::ToggleEditor) => self.core.toggle_editor(),
-                    Some(Shortcut::Paste) => self.core.paste(),
-                    Some(Shortcut::Copy) => self.core.copy_selection(),
-                    Some(Shortcut::NewTab) => self.core.apply(Action::NewTab(None)),
-                    Some(Shortcut::CloseTab) => self.core.close_active_tab(),
-                    Some(Shortcut::NextTab { back }) => self.core.next_tab(back),
+                let commands = match translate::command(event, self.modifiers) {
+                    Some(command) => self.core.perform(command),
                     None => self.core.typed(&translate::key(event, self.modifiers)),
                 };
                 self.obey_all(event_loop, commands);

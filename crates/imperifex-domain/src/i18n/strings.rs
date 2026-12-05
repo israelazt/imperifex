@@ -153,6 +153,18 @@ crate::strings! {
         es: "Tab completa: {}",
         en: "Tab completes: {}",
     },
+    KeyShift {
+        es: "Mayús",
+        en: "Shift",
+    },
+    KeyPageUp {
+        es: "RePág",
+        en: "PgUp",
+    },
+    KeyPageDown {
+        es: "AvPág",
+        en: "PgDn",
+    },
     SettingChanges {
         es: "Cambios de git",
         en: "Git changes",

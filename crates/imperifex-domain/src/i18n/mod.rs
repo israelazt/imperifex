@@ -1,6 +1,7 @@
 //! The languages of the interface: the rule that picks one, its texts, and how
 //! it writes counts and numbers. What programs print is never translated.
 
+pub mod command_names;
 pub mod number;
 pub mod plural;
 pub mod strings;

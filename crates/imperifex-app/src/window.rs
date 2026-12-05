@@ -9,6 +9,7 @@ mod facts;
 mod focus;
 mod notices;
 mod output;
+mod perform;
 mod pointing;
 mod renaming;
 mod search;
