@@ -240,7 +240,7 @@ fn the_tab_of_the_shell_has_its_icon_and_name_on_a_raised_rounded_box() {
     let area = Rect {
         x: 8,
         y: 4,
-        width: 166,
+        width: 220,
         height: 32,
     };
     let expected = Rounded {
@@ -254,17 +254,14 @@ fn the_tab_of_the_shell_has_its_icon_and_name_on_a_raised_rounded_box() {
         .map(|run| (run.text.clone(), run.x, run.y, run.size))
         .collect();
     let icon = Icon::Shell.character().to_string();
-    assert_eq!(
-        said,
-        [(icon, 20, 11, 14), ("PowerShell".into(), 42, 12, 12)]
-    );
+    assert_eq!(said, [(icon, 20, 11, 14), ("PowerSh…".into(), 42, 8, 20)]);
 }
 
 #[test]
 fn the_tab_grows_with_the_windows_scale() {
     let found = drawn(&model(1.25, false), &Pointer::default());
     let name = &found.texts[1];
-    assert_eq!((name.x, name.y, name.size), (53, 15, 15));
+    assert_eq!((name.x, name.y, name.size), (53, 10, 25));
     assert_eq!(
         (found.rounded[0].area.height, found.rounded[0].radius),
         (40, 8)
@@ -361,12 +358,12 @@ fn the_help_stays_inside_the_window_under_the_bar() {
         language: Language::English,
         ..spanish.clone()
     };
-    // "Minimize" is 96 wide and its box 112: centred under its button.
+    // "Minimize" is 128 wide and its box 144: centred under its button.
     let found = drawn(&english, &resting(880, 20));
-    assert_eq!(help_in(&found).map(|run| (run.x, run.y)), Some((837, 52)));
-    // "Cerrar" is 72 and its box 88: centred it would stick out, so it is
+    assert_eq!(help_in(&found).map(|run| (run.x, run.y)), Some((821, 52)));
+    // "Cerrar" is 96 and its box 112: centred it would stick out, so it is
     // pushed in to leave 4.
     let found = drawn(&spanish, &resting(970, 20));
     let help = found.floating_rects[0].0;
-    assert_eq!((help.x, help.width, help.y), (908, 88, 44));
+    assert_eq!((help.x, help.width, help.y), (884, 112, 44));
 }

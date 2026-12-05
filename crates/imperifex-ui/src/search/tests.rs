@@ -88,7 +88,7 @@ fn it_says_what_is_looked_for_and_which_match_of_how_many() {
 #[test]
 fn of_a_long_search_the_end_is_kept_in_sight() {
     let long = "a".repeat(100) + "final";
-    let list = drawn(&view(&long, None));
+    let list = drawn(&view(&long, Some((1, 2))));
     let shown = said(&list).into_iter().find(|s| s.ends_with("final"));
     assert!(shown.is_some_and(|s| s.len() < long.len()));
 }

@@ -30,17 +30,36 @@ pub const CURSOR_WIDTH: f32 = 2.0;
 /// The line around a box.
 pub const BORDER: f32 = 1.0;
 
-/// The sizes of letters and icons.
-pub const TEXT: f32 = 13.0;
-pub const TITLE_TEXT: f32 = 20.0;
-pub const SECONDARY_TEXT: f32 = 12.0;
+/// The sizes of letters, those of the guide's kinds of text, and of icons.
+pub const TEXT: f32 = 20.0;
+pub const TITLE_TEXT: f32 = 24.0;
+pub const SECONDARY_TEXT: f32 = 16.0;
 pub const BUTTON_ICON: f32 = 16.0;
 pub const TAB_ICON: f32 = 14.0;
-pub const TAB_TEXT: f32 = 12.0;
+pub const TAB_TEXT: f32 = 20.0;
 pub const STATUS_ICON: f32 = 12.0;
 
 /// A logical measure in whole physical pixels at the window's `scale`.
 pub fn px(logical: f32, scale: f32) -> u32 {
     // Rounded and never negative before the cast, which then cannot wrap.
     (logical * scale).round().max(0.0) as u32
+}
+
+#[cfg(test)]
+mod tests {
+    use imperifex_domain::type_style::TextStyle;
+
+    use super::*;
+
+    #[test]
+    fn the_letters_of_the_parts_are_those_of_the_guides_kinds_of_text() {
+        for (logical, style) in [
+            (TEXT, TextStyle::Tab),
+            (TAB_TEXT, TextStyle::Tab),
+            (SECONDARY_TEXT, TextStyle::Meta),
+            (TITLE_TEXT, TextStyle::ActiveAgent),
+        ] {
+            assert_eq!(px(logical, 1.0), style.px(1.0), "{style:?}");
+        }
+    }
 }

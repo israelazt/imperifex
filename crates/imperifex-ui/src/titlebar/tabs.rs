@@ -5,6 +5,7 @@ use imperifex_domain::draw::{DrawList, Icon, Rect, Rounded, UiFont};
 use imperifex_domain::i18n::{text, Text};
 use imperifex_domain::ports::TextMeasure;
 use imperifex_domain::space::Space;
+use imperifex_domain::type_style::TextStyle;
 use imperifex_domain::view::{Action, Button as MouseButton, Model, Point, Pointer, RenamingView};
 
 use super::{button_area, contains, height, Button};
@@ -249,11 +250,20 @@ fn draw_tab(
         return;
     }
     let letters = Ink {
-        font: UiFont::TEXT,
+        font: tab_font(active),
         size: sizes.letters,
         color,
     };
     name::draw(words, letters, where_it_goes, measure, into);
+}
+
+/// That of a tab's name: heavier for the one seen.
+fn tab_font(active: bool) -> UiFont {
+    if active {
+        TextStyle::TabActive.font()
+    } else {
+        TextStyle::Tab.font()
+    }
 }
 
 /// What the open menu lists: the profiles and, after them, the settings.

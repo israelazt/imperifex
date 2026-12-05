@@ -62,7 +62,7 @@ fn the_colours_are_those_of_the_models_theme() {
 #[test]
 fn what_the_bar_is_asked_comes_out_of_the_frame() {
     let pointer = Pointer {
-        position: Some((300, 20)),
+        position: Some((600, 20)),
         pressed: true,
         ..Pointer::default()
     };
@@ -101,8 +101,8 @@ fn each_line_of_a_notice_is_written_where_the_output_goes() {
         .map(|run| (run.x, run.y, run.text.as_str(), run.color))
         .collect();
     let error = model.palette.error_text;
-    // At 125 % the lines of the fake font are 20 high.
-    assert_eq!(said, [(20, 70, "first", error), (20, 90, "second", error)]);
+    // At 125 % the lines of the fake font are 29 high.
+    assert_eq!(said, [(20, 70, "first", error), (20, 99, "second", error)]);
 }
 
 #[test]
@@ -123,14 +123,14 @@ fn the_bar_at_the_bottom_says_the_profile_of_the_shell() {
         .filter(|run| run.y >= bar.y)
         .map(|run| (run.text.clone(), run.x, run.size, run.color))
         .collect();
-    // At 125 %: 20 from the side, an icon of 15, 5 and the name.
+    // At 125 %: 20 from the side, an icon of 15, 5 and the name in 20.
     let icon = Icon::Shell.character().to_string();
     let muted = model.palette.muted;
     assert_eq!(
         said,
         [
             (icon, 20, 15, muted),
-            ("PowerShell".to_string(), 40, 15, muted)
+            ("PowerShell".to_string(), 40, 20, muted)
         ]
     );
 }
@@ -144,6 +144,6 @@ fn a_warning_goes_against_the_right_of_the_status_bar() {
     let found = frame(&model, &Pointer::default(), &FixedWidth).draw;
     let said = found.texts.iter().find(|run| run.text == "ojo");
     let said = said.expect("the warning");
-    // 3 letters of 15 and 20 from the side, in a window of 800.
-    assert_eq!((said.x, said.color), (735, model.palette.warning));
+    // 3 letters of 20 and 20 from the side, in a window of 800.
+    assert_eq!((said.x, said.color), (720, model.palette.warning));
 }

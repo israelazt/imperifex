@@ -601,3 +601,5 @@ Release con el código de `2fe80c2` y el perfil `imperifex`; Windows PowerShell 
   - El espaciado entre letras queda para R1.5, que es quien trae los estilos. Las cifras anchas se aplican a todo texto en Saira y quedan a la izquierda de su hueco: se ve en «0,1 s» (para mirar al aprobar).
   - Los iconos de los botones de ventana y de `+` pasan de 10 y 12 a 16 px (Lucide a 10 px se ve diminuto).
   - Medido: `imperifex.exe` 2 057 728 bytes, de los que unos 980 KB son fuentes. Celda a 12 pt: 8×20 a 100 %, 10×26 a 125 %, 12×31 a 150 % (Cascadia Mono daba 9×19, 12×23 y 14×28). **Sin medir:** el arranque hasta la primera imagen, que abre la ventana (🖥).
+- [x] R1.5 (2026-12-04): `domain/type_style.rs` con la tabla 5.2. Las piezas viejas pasan a los tamaños de la guía (13→20, 12→16, título 20→24 px lógicos) y la pestaña vista va en 800.
+  - **Distinto de lo escrito:** `TextRun` conserva `font` y `size` en vez de llevar un `TextStyle`: los iconos y el texto a la letra de la cuadrícula no son filas de la tabla. El espaciado entre letras (solo `SectionLabel`) se añade con el panel (R5.1).

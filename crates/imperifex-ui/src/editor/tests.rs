@@ -59,10 +59,10 @@ fn the_console_keeps_its_size_and_the_output_ends_over_the_editor() {
     let without = frame_of(&without);
     assert_eq!(with.terminal_area, without.terminal_area);
     assert_eq!(without.output_area, without.terminal_area);
-    // From the status bar at 572: 1 + 12 + (24 + 2 rows of 20 + 8) + 8 + 16
-    // + 12 is 121, and 12 more over it.
+    // From the status bar at 572: 1 + 12 + (24 + 2 rows of 20 + 8) + 8 + 20
+    // + 12 is 125, and 12 more over it.
     let area = with.output_area;
-    assert_eq!((area.y, area.y + area.height as i32), (56, 439));
+    assert_eq!((area.y, area.y + area.height as i32), (56, 435));
 }
 
 #[test]

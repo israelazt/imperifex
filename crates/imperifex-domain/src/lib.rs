@@ -45,5 +45,6 @@ pub mod space;
 pub mod tab_name;
 pub mod terminal;
 pub mod theme;
+pub mod type_style;
 pub mod view;
 pub mod zoom;

@@ -7,6 +7,7 @@ use imperifex_domain::i18n::{text, Text};
 use imperifex_domain::ports::TextMeasure;
 use imperifex_domain::space::Space;
 use imperifex_domain::theme::Rgb;
+use imperifex_domain::type_style::TextStyle;
 use imperifex_domain::view::{Action, Model, Point, Pointer, SettingRow, SettingsView};
 
 use crate::metrics;
@@ -217,7 +218,11 @@ pub fn draw(
         pointer,
         measure,
     };
-    let title = screen.ink(UiFont::TEXT, metrics::TITLE_TEXT, model.palette.text);
+    let title = screen.ink(
+        TextStyle::ActiveAgent.font(),
+        metrics::TITLE_TEXT,
+        model.palette.text,
+    );
     let said = text(model.language, Text::Settings).to_string();
     title.beside(found.title.x, found.title, said, measure, into);
     screen.button(found.close, Icon::Close, into);
