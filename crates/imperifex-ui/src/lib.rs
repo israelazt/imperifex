@@ -10,6 +10,7 @@ mod editor;
 pub mod layout;
 pub mod metrics;
 mod notice;
+pub mod parts;
 pub mod search;
 pub mod settings;
 pub mod statusbar;

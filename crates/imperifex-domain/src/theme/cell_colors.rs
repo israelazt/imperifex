@@ -69,6 +69,12 @@ fn indexed(index: u8, palette: &Palette) -> Rgb {
     }
 }
 
+/// `colour` as it is seen at 75 % over `behind`: how a control looks with the
+/// mouse on it.
+pub fn faded(colour: Rgb, behind: Rgb) -> Rgb {
+    mix(colour, behind, 64)
+}
+
 /// `from` moved toward `to`: not at all with 0, all the way with 255.
 fn mix(from: Rgb, to: Rgb, amount: u8) -> Rgb {
     let channel = |a: u8, b: u8| {

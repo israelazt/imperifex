@@ -608,3 +608,4 @@ Release con el código de `2fe80c2` y el perfil `imperifex`; Windows PowerShell 
   - A 960×600 y 100 %: filas de 24 px en lugar de 20; en los 500 px de salida caben 20 filas en vez de 25.
 - [ ] R1.7 hecha (2026-12-04), falta verla con el contraste alto de Windows encendido (👤): `SystemAppearance::reduced_motion` y `high_contrast`; el `Model` lleva `reduced_motion` y `high_contrast`. Con contraste alto, el marco se pinta con los colores del sistema (`theme/high_contrast.rs`) y el contraste mínimo de las celdas queda encendido (P6). Se vigila además la clave `Control Panel` del usuario. En las piezas viejas la pestaña activa no se distingue por el fondo con contraste alto; lo arregla R2.5.
 - **PAUSA de R1:** el autor pidió seguir sin pausas (2026-12-04).
+- [x] R2.1 (2026-12-04): `ui/src/parts/` con `piece`, `chip`, `button`, `mark`, `focus_ring` y `block_mark`, y `theme::faded` para el 75 % con el ratón encima. Sin cambios visibles.

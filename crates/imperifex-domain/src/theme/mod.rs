@@ -8,7 +8,7 @@ pub mod palette;
 
 use serde::{Deserialize, Serialize};
 
-pub use cell_colors::{cell_colors, selected_ink};
+pub use cell_colors::{cell_colors, faded, selected_ink};
 pub use high_contrast::{contrast_palette, SystemColors};
 pub use palette::{palette, Palette, Rgb};
 
