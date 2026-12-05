@@ -1,6 +1,8 @@
 //! The command editor of Imperifex (T5.6): a text of one or several lines with
 //! a cursor, the history of the commands run and the suggestion taken from it.
 
+pub mod highlight;
+
 use crate::completion::{word_before, Word};
 use crate::input::{KeyInput, NamedKey};
 

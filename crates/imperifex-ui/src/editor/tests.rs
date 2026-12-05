@@ -200,3 +200,15 @@ fn a_press_in_the_box_asks_for_the_cursor_at_the_closest_place_of_the_text() {
         "the output is not the box"
     );
 }
+
+#[test]
+fn strings_and_parameters_are_set_apart() {
+    let model = model(view("a -b 'c'"));
+    let found = frame_of(&model).draw;
+    let palette = model.palette;
+    let (plain, parameter) = (run(&found, "a "), run(&found, "-b"));
+    assert_eq!((plain.x, parameter.x), (112, 144));
+    assert_eq!(plain.color, palette.text);
+    assert_eq!(parameter.color, palette.text_secondary);
+    assert_eq!(run(&found, "'c'").color, palette.accent_text);
+}

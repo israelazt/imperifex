@@ -3,6 +3,7 @@
 //! after a mark, with what `Tab` would write at its right.
 
 use imperifex_domain::draw::{DrawList, Rect, Rounded, UiFont};
+use imperifex_domain::editor::highlight::{self, Kind};
 use imperifex_domain::i18n::{fill, Text};
 use imperifex_domain::ports::TextMeasure;
 use imperifex_domain::scale::Space;
@@ -159,6 +160,47 @@ impl Written {
         self.top.saturating_add(signed(count(row) * self.line))
     }
 
+    /// The rows of the command, with what is set apart in its colour.
+    fn rows(
+        &self,
+        model: &Model,
+        view: &EditorView,
+        command: &wrap::Command,
+        measure: &dyn TextMeasure,
+        into: &mut DrawList,
+    ) {
+        let ink = |color| Ink {
+            font: COMMAND,
+            size: view.letters,
+            color,
+        };
+        let kinds = highlight::kinds(&view.lines);
+        for (at, row) in command.rows.iter().enumerate() {
+            let (line, before) = command.starts[at];
+            let of_row = kinds.get(line).map(|kinds| kinds.get(before..));
+            let mut kinds = of_row.flatten().unwrap_or_default().iter().copied();
+            let mut x = self.left;
+            let mut rest = row.chars().peekable();
+            while rest.peek().is_some() {
+                // The characters from here that are of one kind.
+                let kind = kinds.clone().next().unwrap_or(Kind::Plain);
+                let long = kinds.clone().take_while(|&next| next == kind).count();
+                let long = long.max(1);
+                let piece: String = rest.by_ref().take(long).collect();
+                kinds.by_ref().take(long).for_each(drop);
+                let wide = measure.width(&piece, COMMAND, view.letters);
+                let color = match kind {
+                    Kind::Plain => model.palette.text,
+                    Kind::Text => model.palette.accent_text,
+                    Kind::Parameter => model.palette.text_secondary,
+                };
+                into.texts
+                    .push(ink(color).run((x, self.row_top(at)), piece));
+                x = x.saturating_add(signed(wide));
+            }
+        }
+    }
+
     /// The command, what is suggested after it and the cursor.
     fn draw(
         &self,
@@ -173,11 +215,7 @@ impl Written {
             size: view.letters,
             color,
         };
-        for (at, row) in command.rows.iter().enumerate() {
-            let place = (self.left, self.row_top(at));
-            into.texts
-                .push(ink(model.palette.text).run(place, row.clone()));
-        }
+        self.rows(model, view, command, measure, into);
         let (row, column) = command.cursor;
         let before: String = command
             .rows
