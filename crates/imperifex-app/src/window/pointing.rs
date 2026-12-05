@@ -375,7 +375,7 @@ impl Core {
         };
         if let Some(text) = found {
             // Windows programs expect both characters at each line's end.
-            self.copy(&text.replace('\n', "\r\n"));
+            let _ = self.copy(&text.replace('\n', "\r\n"));
         }
         redraw_if(self.pointing.unselect())
     }

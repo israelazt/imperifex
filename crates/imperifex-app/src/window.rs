@@ -3,6 +3,7 @@
 
 mod blocks;
 mod clipboard;
+mod notices;
 mod output;
 mod pointing;
 mod renaming;
@@ -62,6 +63,7 @@ pub struct Core {
     output: output::Output,
     typing: typing::Typing,
     pasting: clipboard::Pasting,
+    notices: notices::Notices,
     /// The block of the output the user chose.
     chosen_block: Option<u32>,
     pointing: pointing::Pointing,
@@ -84,6 +86,7 @@ impl Core {
         let typing = typing::Typing::new(settings.command_editor);
         Self {
             pasting: clipboard::Pasting::default(),
+            notices: notices::Notices::default(),
             chosen_block: None,
             pointing: pointing::Pointing::default(),
             strip: tabs::Strip::default(),
@@ -133,7 +136,7 @@ impl Core {
             high_contrast: self.looks.contrast.is_some(),
             notice: self.notice(),
             editor: self.editor_view().filter(|_| !self.page.is_open()),
-            warning: self.warning(),
+            toast: self.toast(),
             blocks: if self.page.is_open() {
                 Vec::new()
             } else {
@@ -200,10 +203,7 @@ impl Core {
             }
             // The output is under the settings screen.
             Action::Output(pointer) if !self.page.is_open() => self.pointed(pointer),
-            Action::CopyBlock(id) => {
-                self.copy_block(id);
-                Vec::new()
-            }
+            Action::CopyBlock(id) => redraw_if(self.copy_block(id)),
             Action::SearchOlder => self.go_to_match(search::Toward::Older),
             Action::SearchNewer => self.go_to_match(search::Toward::Newer),
             Action::CloseSearch => redraw_if(self.finding.close()),

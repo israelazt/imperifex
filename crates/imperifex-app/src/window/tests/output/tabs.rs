@@ -1,5 +1,7 @@
 //! The tabs inside the window.
 
+use std::time::Duration;
+
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -91,11 +93,11 @@ fn a_tab_that_does_not_open_says_why_until_something_else_is_done() {
     };
     new_tab(&mut core, &launcher, Some("cmd"));
     assert_eq!(seen(&core).0.len(), 1);
-    let warning = core.model().warning.expect("a warning");
+    let warning = core.model().toast.expect("a warning");
     assert!(warning.contains("cmd.exe is not installed"), "{warning}");
     assert!(core.model().notice.is_empty());
     assert_eq!(core.typed(&escape()), [WindowCommand::Redraw]);
-    assert_eq!(core.model().warning, None);
+    assert_eq!(core.model().toast, None);
 }
 
 #[test]
@@ -159,11 +161,11 @@ fn a_tab_with_something_running_is_closed_only_when_asked_twice() {
     assert_eq!(core.close_tab(0), [WindowCommand::Redraw]);
     // It is gone to, so that what is closed is seen.
     assert_eq!(seen(&core).1, 0);
-    let warning = core.model().warning.expect("a warning");
-    assert!(warning.contains("will end: node."), "{warning}");
+    let warning = core.model().toast.expect("a warning");
+    assert!(warning.contains("node will end."), "{warning}");
     // Anything else done is a no.
     core.typed(&escape());
-    assert_eq!(core.model().warning, None);
+    assert_eq!(core.model().toast, None);
     core.close_tab(0);
     assert_eq!(seen(&core).0.len(), 2);
     core.close_tab(0);
@@ -178,7 +180,7 @@ fn the_window_with_something_running_is_closed_only_when_asked_twice() {
     processes.0.borrow_mut().push("ping.exe");
     core.watch_processes(Box::new(processes));
     assert_eq!(core.apply(Action::Close), [WindowCommand::Redraw]);
-    let warning = core.model().warning.expect("a warning");
+    let warning = core.model().toast.expect("a warning");
     assert!(warning.contains("(2)"), "{warning}");
     assert_eq!(core.quit(), [WindowCommand::Close]);
 }
@@ -275,4 +277,24 @@ fn escape_only_closes_the_menu() {
     assert_eq!(core.typed(&escape()), [WindowCommand::Redraw]);
     assert_eq!(core.model().menu, None);
     assert!(launcher.asked.borrow().written.is_empty());
+}
+
+#[test]
+fn a_notice_goes_by_itself_and_with_it_what_it_asked() {
+    let (mut core, _) = two_tabs();
+    let processes = Running::default();
+    processes.0.borrow_mut().push("node.exe");
+    core.watch_processes(Box::new(processes));
+    let at = Duration::from_millis;
+    core.close_tab(0);
+    assert!(core.age_notice(at(1000)).is_empty());
+    assert_eq!(core.notice_ends_in(at(1600)), Some(at(2000)));
+    assert!(core.age_notice(at(3500)).is_empty());
+    assert!(core.model().toast.is_some());
+    assert_eq!(core.age_notice(at(3600)), [WindowCommand::Redraw]);
+    assert_eq!(core.model().toast, None);
+    assert_eq!(core.notice_ends_in(at(3600)), None);
+    // Asked again, it is not yet a yes.
+    core.close_tab(0);
+    assert_eq!(seen(&core).0.len(), 2);
 }

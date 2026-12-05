@@ -69,12 +69,14 @@ impl Core {
         self.chosen_block = (self.chosen_block != Some(id)).then_some(id);
     }
 
-    /// Copies what the command of a block wrote.
-    pub(super) fn copy_block(&self, id: u32) {
-        let text = self.output.tab().and_then(|tab| output(tab.terminal(), id));
-        if let Some(text) = text {
-            // Windows programs expect both characters at each line's end.
-            self.copy(&text.replace('\n', "\r\n"));
+    /// Copies what the command of a block wrote, and says so; `true` if it did.
+    pub(super) fn copy_block(&mut self, id: u32) -> bool {
+        let found = self.output.tab().and_then(|tab| output(tab.terminal(), id));
+        // Windows programs expect both characters at each line's end.
+        let copied = found.is_some_and(|text| self.copy(&text.replace('\n', "\r\n")));
+        if copied {
+            self.say_copied();
         }
+        copied
     }
 }

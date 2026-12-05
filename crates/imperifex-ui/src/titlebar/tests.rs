@@ -27,7 +27,7 @@ fn model(scale: f32, maximized: bool) -> Model {
         high_contrast: false,
         notice: Vec::new(),
         editor: None,
-        warning: None,
+        toast: None,
         blocks: Vec::new(),
     }
 }

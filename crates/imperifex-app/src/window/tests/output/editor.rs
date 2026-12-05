@@ -222,16 +222,16 @@ fn several_lines_into_a_program_warn_and_go_only_if_pasted_again() {
     core.use_clipboard(Box::new(FakeClipboard::holding("a\nb")));
     assert_eq!(core.paste(), [WindowCommand::Redraw]);
     assert_eq!(sent(&launcher), "");
-    let warning = core.model().warning.expect("a warning");
+    let warning = core.model().toast.expect("a warning");
     assert!(warning.contains('2'), "{warning}");
     // Anything else typed is a no: it is asked again.
     core.typed(&typed("x"));
-    assert_eq!(core.model().warning, None);
+    assert_eq!(core.model().toast, None);
     core.paste();
     assert_eq!(sent(&launcher), "x");
     core.paste();
     assert_eq!(sent(&launcher), "xa\rb");
-    assert_eq!(core.model().warning, None);
+    assert_eq!(core.model().toast, None);
 }
 
 #[test]
@@ -313,7 +313,8 @@ fn each_command_in_view_is_a_block_that_can_be_chosen_and_copied() {
     let on_it = (blocks[0].top + 1, 100);
     click(&mut core, (on_it.1, on_it.0));
     assert!(core.model().blocks[0].selected);
-    assert_eq!(core.apply(Action::CopyBlock(id)), []);
+    assert_eq!(core.apply(Action::CopyBlock(id)), [WindowCommand::Redraw]);
+    assert_eq!(core.model().toast.as_deref(), Some("Output copied"));
     let copied = clipboard.text.borrow().clone();
     assert_eq!(copied.as_deref(), Some("one\r\ntwo"));
     let top = core.model().blocks[0].top;

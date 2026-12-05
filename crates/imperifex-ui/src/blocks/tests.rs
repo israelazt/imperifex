@@ -29,7 +29,7 @@ fn model(blocks: Vec<BlockView>) -> Model {
         high_contrast: false,
         notice: Vec::new(),
         editor: None,
-        warning: None,
+        toast: None,
         blocks,
     }
 }

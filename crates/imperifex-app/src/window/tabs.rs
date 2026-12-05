@@ -104,7 +104,7 @@ impl Core {
         self.strip.programs = Some(programs);
     }
 
-    /// The warning of the tabs for the status bar.
+    /// What the notice says of the tabs.
     pub(super) fn tab_warning(&self) -> Option<String> {
         match &self.strip.asked {
             Some(Closing::Tab(_, names)) => Some(fill(

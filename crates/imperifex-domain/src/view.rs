@@ -42,8 +42,8 @@ pub struct Model {
     pub notice: Vec<String>,
     /// The command editor, while a command is to be written in it.
     pub editor: Option<EditorView>,
-    /// A warning for the status bar.
-    pub warning: Option<String>,
+    /// The short notice that is seen now.
+    pub toast: Option<String>,
     /// The blocks with rows in view, from the top down.
     pub blocks: Vec<BlockView>,
 }

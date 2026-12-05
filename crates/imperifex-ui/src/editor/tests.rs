@@ -29,7 +29,7 @@ fn model(view: EditorView) -> Model {
         high_contrast: false,
         notice: Vec::new(),
         editor: Some(view),
-        warning: None,
+        toast: None,
         blocks: Vec::new(),
     }
 }

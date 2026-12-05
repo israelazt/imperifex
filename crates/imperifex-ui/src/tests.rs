@@ -27,7 +27,7 @@ fn model(theme: Theme) -> Model {
         high_contrast: false,
         notice: Vec::new(),
         editor: None,
-        warning: None,
+        toast: None,
         blocks: Vec::new(),
     }
 }
@@ -138,14 +138,12 @@ fn the_bar_at_the_bottom_says_the_profile_of_the_shell() {
 }
 
 #[test]
-fn a_warning_goes_against_the_right_of_the_status_bar() {
+fn a_notice_floats_over_the_rest() {
     let model = Model {
-        warning: Some("ojo".into()),
+        toast: Some("ojo".into()),
         ..model(Theme::Dark)
     };
     let found = frame(&model, &Pointer::default(), &FixedWidth).draw;
-    let said = found.texts.iter().find(|run| run.text == "ojo");
-    let said = said.expect("the warning");
-    // 3 letters of 20 and 20 from the side, in a window of 800.
-    assert_eq!((said.x, said.color), (720, model.palette.warning));
+    let said = found.floating_texts.iter().find(|run| run.text == "ojo");
+    assert_eq!(said.expect("the notice").color, model.palette.panel);
 }

@@ -123,6 +123,7 @@ fn over_all(
     if let Some(view) = &model.search {
         search::draw(model, view, output, pointer, measure, draw);
     }
+    parts::toast::draw(model, measure, draw);
     titlebar::draw_help(model, pointer, measure, draw);
 }
 

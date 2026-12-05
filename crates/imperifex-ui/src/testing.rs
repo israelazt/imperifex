@@ -44,7 +44,7 @@ pub fn model() -> Model {
         high_contrast: false,
         notice: Vec::new(),
         editor: None,
-        warning: None,
+        toast: None,
         blocks: Vec::new(),
     }
 }

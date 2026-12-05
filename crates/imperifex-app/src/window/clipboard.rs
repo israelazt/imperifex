@@ -26,11 +26,10 @@ impl Core {
         self.pasting.clipboard = Some(clipboard);
     }
 
-    /// What the status bar warns of.
-    pub(super) fn warning(&self) -> Option<String> {
-        let pasting = self.pasting.asked.as_ref();
-        let pasting = pasting.map(|(_, lines)| fill(self.language, Text::PasteLines, &[lines]));
-        pasting.or_else(|| self.tab_warning())
+    /// What the notice says of a paste that was asked about.
+    pub(super) fn paste_warning(&self) -> Option<String> {
+        let (_, lines) = self.pasting.asked.as_ref()?;
+        Some(fill(self.language, Text::PasteLines, &[lines]))
     }
 
     /// Writes the clipboard in the editor, or else sends it to the program.
@@ -89,13 +88,14 @@ impl Core {
         }
     }
 
-    /// Puts `text` on the clipboard.
-    pub(super) fn copy(&self, text: &str) {
+    /// Puts `text` on the clipboard; `true` if it got there.
+    pub(super) fn copy(&self, text: &str) -> bool {
         let Some(clipboard) = &self.pasting.clipboard else {
-            return;
+            return false;
         };
-        if let Err(error) = clipboard.write(text) {
-            log_warn!("nothing was copied: {error}");
-        }
+        let written = clipboard.write(text);
+        written
+            .map_err(|error| log_warn!("nothing was copied: {error}"))
+            .is_ok()
     }
 }

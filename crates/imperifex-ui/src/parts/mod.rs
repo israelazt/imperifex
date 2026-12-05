@@ -4,6 +4,7 @@
 
 pub mod button;
 pub mod chip;
+pub mod toast;
 
 use imperifex_domain::draw::{DrawList, Rect};
 use imperifex_domain::scale::{focus_inset, Height, Space, Stroke};

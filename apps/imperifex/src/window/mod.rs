@@ -348,8 +348,7 @@ impl ApplicationHandler<Told> for App {
         // size to settle.
         if matches!(cause, StartCause::ResumeTimeReached { .. }) {
             self.redraw_if_changed();
-            let mut commands = self.core.settle_size(self.clock.monotonic());
-            commands.extend(self.core.autoscroll());
+            let commands = self.core.time_passed(self.clock.monotonic());
             self.obey_all(event_loop, commands);
         }
         if self.core.has_unread() {
@@ -359,11 +358,10 @@ impl ApplicationHandler<Told> for App {
 
     fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
         let now = self.clock.monotonic();
-        let waits = [
-            self.mouse.rests_in(now),
-            self.core.settles_in(now),
-            self.core.autoscrolls_in(),
-        ];
+        // A notice raised since the last wait starts its time here.
+        let aged = self.core.age_notice(now);
+        self.obey_all(event_loop, aged);
+        let waits = [self.mouse.rests_in(now), self.core.wakes_in(now)];
         event_loop.set_control_flow(match waits.into_iter().flatten().min() {
             // There is output left: back at once, after what else is waiting.
             _ if self.core.has_unread() => ControlFlow::Poll,
