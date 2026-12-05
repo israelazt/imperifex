@@ -35,10 +35,13 @@ pub fn cell_colors(style: Style, palette: &Palette, adjust_contrast: bool) -> (R
 /// The colour of text of `ink` once its cell is selected: the program's if it
 /// is still seen on the selection, and else the theme's.
 pub fn selected_ink(ink: Rgb, palette: &Palette) -> Rgb {
-    if contrast(ink, palette.text_selection) < ENOUGH {
+    if contrast(ink, palette.text_selection) >= ENOUGH {
+        ink
+    } else if contrast(palette.text, palette.text_selection) >= ENOUGH {
         palette.text
     } else {
-        ink
+        // A highlight the theme's text is not read on: that of Windows.
+        palette.on_accent
     }
 }
 

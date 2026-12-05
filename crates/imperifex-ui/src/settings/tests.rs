@@ -36,6 +36,8 @@ fn model() -> Model {
         maximized: false,
         focused: true,
         full_screen: false,
+        reduced_motion: false,
+        high_contrast: false,
         notice: Vec::new(),
         editor: None,
         warning: None,

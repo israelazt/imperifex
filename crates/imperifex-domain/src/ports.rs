@@ -2,6 +2,7 @@
 //! and not by how Windows (or another system) gives it. The real adapters live
 //! in `imperifex-platform`; the tests use fakes.
 
+use crate::theme::SystemColors;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -53,11 +54,15 @@ pub trait Renderer {
 /// thread, so it only passes the word on.
 pub type Wake = Arc<dyn Fn() + Send + Sync>;
 
-/// Whether the system is set to light or dark.
+/// How the system is set to look.
 pub trait SystemAppearance {
     fn dark(&self) -> Result<bool, String>;
-    /// From now until the program ends, calls `changed` when the setting may
-    /// have changed: `dark` says what it is now.
+    /// Whether the user asked for no animations.
+    fn reduced_motion(&self) -> Result<bool, String>;
+    /// The colours to use, only while the high contrast is on.
+    fn high_contrast(&self) -> Result<Option<SystemColors>, String>;
+    /// From now until the program ends, calls `changed` when any of those may
+    /// have changed: the others say what they are now.
     fn watch(&self, changed: Wake) -> Result<(), String>;
 }
 

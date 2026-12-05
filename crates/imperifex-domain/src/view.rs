@@ -34,6 +34,10 @@ pub struct Model {
     pub focused: bool,
     /// A program uses the whole screen: the output gets no margins (T-D5).
     pub full_screen: bool,
+    /// The system asks for no animations.
+    pub reduced_motion: bool,
+    /// The system's high contrast is on, and `palette` has its colours.
+    pub high_contrast: bool,
     /// What went wrong, one line each, shown where the output goes.
     pub notice: Vec<String>,
     /// The command editor, while a command is to be written in it.

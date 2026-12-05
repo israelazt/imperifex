@@ -23,6 +23,8 @@ fn model(scale: f32, maximized: bool) -> Model {
         maximized,
         focused: true,
         full_screen: false,
+        reduced_motion: false,
+        high_contrast: false,
         notice: Vec::new(),
         editor: None,
         warning: None,

@@ -9,6 +9,7 @@ use imperifex_domain::command_history;
 use imperifex_domain::ports::{
     Clipboard, CommandHistory, Pty, PtyLauncher, PtyRead, SystemAppearance, Wake,
 };
+use imperifex_domain::theme::SystemColors;
 
 /// The scene says the theme in the settings: the system is never asked for it.
 pub struct NoAppearance;
@@ -16,6 +17,14 @@ pub struct NoAppearance;
 impl SystemAppearance for NoAppearance {
     fn dark(&self) -> Result<bool, String> {
         Ok(true)
+    }
+
+    fn reduced_motion(&self) -> Result<bool, String> {
+        Ok(false)
+    }
+
+    fn high_contrast(&self) -> Result<Option<SystemColors>, String> {
+        Ok(None)
     }
 
     fn watch(&self, _changed: Wake) -> Result<(), String> {

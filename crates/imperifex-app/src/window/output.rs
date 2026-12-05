@@ -12,7 +12,6 @@ use imperifex_domain::ports::{Clock, PtyLauncher, SequenceParser, Wake};
 use imperifex_domain::row_gaps::{Anchor, RowGaps};
 use imperifex_domain::shell_state::ShellState;
 use imperifex_domain::space::Space;
-use imperifex_domain::theme::palette;
 use imperifex_domain::view::Point;
 
 use super::tabs::Tab;
@@ -340,8 +339,8 @@ impl Core {
             first,
             gaps,
             area,
-            palette: palette(self.theme),
-            adjust_contrast: self.settings.adjust_contrast,
+            palette: self.palette(),
+            adjust_contrast: self.settings.adjust_contrast || self.looks.contrast.is_some(),
             cell,
             letters: pixels_of_points(self.font_points(), self.scale),
             // One logical pixel; a scale is never negative.

@@ -1,4 +1,5 @@
 use imperifex_domain::theme::ThemeChoice;
+use imperifex_domain::theme::{palette, SystemColors};
 
 use super::*;
 use crate::testing::FakeAppearance;
@@ -100,4 +101,30 @@ fn only_what_differs_from_what_is_shown_is_news() {
         .rects
         .push((Default::default(), palette(Theme::Dark).text));
     assert!(core.is_news(&other));
+}
+
+#[test]
+fn the_high_contrast_and_the_wish_for_stillness_of_the_system_are_followed() {
+    let system = FakeAppearance::dark(true);
+    let mut core = core_with(ThemeChoice::System, &system);
+    assert!(!core.model().high_contrast && !core.model().reduced_motion);
+    assert!(core.system_theme_changed().is_empty());
+    system.keep_still(true);
+    system.contrast(Some(SystemColors {
+        window: palette(Theme::Light).canvas,
+        window_text: palette(Theme::Light).text,
+        highlight: palette(Theme::Light).accent,
+        highlight_text: palette(Theme::Light).on_accent,
+        gray_text: palette(Theme::Light).dim,
+        link: palette(Theme::Light).accent_text,
+    }));
+    assert_eq!(core.system_theme_changed(), [WindowCommand::Redraw]);
+    let model = core.model();
+    assert!(model.high_contrast && model.reduced_motion);
+    assert_eq!(model.palette.canvas, palette(Theme::Light).canvas);
+    // Nothing new, nothing to draw.
+    assert!(core.system_theme_changed().is_empty());
+    system.contrast(None);
+    assert_eq!(core.system_theme_changed(), [WindowCommand::Redraw]);
+    assert_eq!(core.model().palette, palette(Theme::Dark));
 }

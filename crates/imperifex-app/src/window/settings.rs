@@ -9,7 +9,8 @@ use imperifex_domain::shell::installed;
 use imperifex_domain::view::{SettingRow, SettingsView};
 use imperifex_domain::zoom::Zoom;
 
-use super::{current_theme, redraw_if, Core, WindowCommand};
+use super::system::current_theme;
+use super::{redraw_if, Core, WindowCommand};
 use crate::settings::SettingsService;
 
 /// The screen while it is open.

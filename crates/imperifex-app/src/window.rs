@@ -8,19 +8,20 @@ mod pointing;
 mod renaming;
 mod search;
 mod settings;
+mod system;
 mod tabs;
 mod typing;
 mod zoom;
 
 use imperifex_domain::draw::DrawList;
 use imperifex_domain::i18n::{text, Language, Text};
-use imperifex_domain::log_warn;
-use imperifex_domain::ports::{SystemAppearance, Wake};
+use imperifex_domain::ports::SystemAppearance;
 use imperifex_domain::settings::Settings;
 use imperifex_domain::shell::tab_name;
-use imperifex_domain::theme::{palette, resolve_theme, Theme};
+use imperifex_domain::theme::Theme;
 use imperifex_domain::view::{Action, Edge, Model};
 use imperifex_domain::zoom::Zoom;
+use system::{current_theme, Looks};
 
 pub use output::Start;
 
@@ -49,6 +50,7 @@ pub struct Core {
     settings: Settings,
     appearance: Box<dyn SystemAppearance>,
     theme: Theme,
+    looks: Looks,
     language: Language,
     /// Width and height in physical pixels.
     size: (u32, u32),
@@ -78,6 +80,7 @@ impl Core {
         appearance: Box<dyn SystemAppearance>,
     ) -> Self {
         let theme = current_theme(&settings, appearance.as_ref());
+        let looks = Looks::of(appearance.as_ref(), Looks::default());
         let typing = typing::Typing::new(settings.command_editor);
         Self {
             pasting: clipboard::Pasting::default(),
@@ -91,6 +94,7 @@ impl Core {
             settings,
             appearance,
             theme,
+            looks,
             language,
             size: (0, 0),
             scale: 1.0,
@@ -99,12 +103,6 @@ impl Core {
             shown: None,
             output: output::Output::default(),
         }
-    }
-
-    /// From now on `changed` is called when the system's theme may have changed;
-    /// then [`Core::system_theme_changed`] is to be asked.
-    pub fn watch_system(&self, changed: Wake) -> Result<(), String> {
-        self.appearance.watch(changed)
     }
 
     pub fn model(&self) -> Model {
@@ -122,7 +120,7 @@ impl Core {
             search: self.search_view(),
             on_link: self.is_on_link(),
             language: self.language,
-            palette: palette(self.theme),
+            palette: self.palette(),
             scale: self.scale,
             window: self.size,
             maximized: self.maximized,
@@ -131,6 +129,8 @@ impl Core {
                 .output
                 .tab()
                 .is_some_and(|tab| tab.terminal().on_alternate_screen()),
+            reduced_motion: self.looks.still,
+            high_contrast: self.looks.contrast.is_some(),
             notice: self.notice(),
             editor: self.editor_view().filter(|_| !self.page.is_open()),
             warning: self.warning(),
@@ -231,15 +231,6 @@ impl Core {
         }
     }
 
-    pub fn system_theme_changed(&mut self) -> Vec<WindowCommand> {
-        let theme = current_theme(&self.settings, self.appearance.as_ref());
-        if theme == self.theme {
-            return Vec::new();
-        }
-        self.theme = theme;
-        vec![WindowCommand::Redraw]
-    }
-
     /// Whether `list` differs from what the window shows: only then is there a
     /// reason to draw (T-D6).
     pub fn is_news(&self, list: &DrawList) -> bool {
@@ -259,14 +250,6 @@ fn redraw_if(changed: bool) -> Vec<WindowCommand> {
     } else {
         Vec::new()
     }
-}
-
-fn current_theme(settings: &Settings, appearance: &dyn SystemAppearance) -> Theme {
-    let dark = appearance
-        .dark()
-        .map_err(|e| log_warn!("the system theme is not known: {e}"))
-        .ok();
-    resolve_theme(settings.theme, dark)
 }
 
 #[cfg(test)]

@@ -11,11 +11,14 @@ use imperifex_domain::ports::{
     SettingsStore, SystemAppearance, Wake,
 };
 use imperifex_domain::sequence::Sequence;
+use imperifex_domain::theme::SystemColors;
 
 /// The system's theme as the test sets it. Its clones share it.
 #[derive(Clone)]
 pub struct FakeAppearance {
     says: Rc<RefCell<Result<bool, String>>>,
+    still: Rc<Cell<bool>>,
+    contrast: Rc<Cell<Option<SystemColors>>>,
     watched: Rc<Cell<usize>>,
 }
 
@@ -23,12 +26,22 @@ impl FakeAppearance {
     pub fn dark(dark: bool) -> Self {
         Self {
             says: Rc::new(RefCell::new(Ok(dark))),
+            still: Rc::default(),
+            contrast: Rc::default(),
             watched: Rc::default(),
         }
     }
 
     pub fn set(&self, says: Result<bool, String>) {
         *self.says.borrow_mut() = says;
+    }
+
+    pub fn keep_still(&self, still: bool) {
+        self.still.set(still);
+    }
+
+    pub fn contrast(&self, colors: Option<SystemColors>) {
+        self.contrast.set(colors);
     }
 
     /// How many times it was asked to watch.
@@ -40,6 +53,14 @@ impl FakeAppearance {
 impl SystemAppearance for FakeAppearance {
     fn dark(&self) -> Result<bool, String> {
         self.says.borrow().clone()
+    }
+
+    fn reduced_motion(&self) -> Result<bool, String> {
+        Ok(self.still.get())
+    }
+
+    fn high_contrast(&self) -> Result<Option<SystemColors>, String> {
+        Ok(self.contrast.get())
     }
 
     fn watch(&self, _changed: Wake) -> Result<(), String> {

@@ -1,5 +1,7 @@
-//! Light or dark, as Windows keeps it in the registry, and the notice when it
-//! changes. It does not need a window.
+//! Light or dark, as Windows keeps it in the registry, the wishes of
+//! accessibility, and the notice when any changes. It does not need a window.
+
+mod accessibility;
 
 use std::ffi::c_void;
 use std::sync::mpsc;
@@ -7,6 +9,7 @@ use std::thread;
 
 use imperifex_domain::log_warn;
 use imperifex_domain::ports::{SystemAppearance, Wake};
+use imperifex_domain::theme::SystemColors;
 use windows::core::{w, PCWSTR};
 use windows::Win32::Foundation::{CloseHandle, ERROR_FILE_NOT_FOUND, HANDLE, WAIT_OBJECT_0};
 use windows::Win32::System::Registry::{
@@ -16,6 +19,8 @@ use windows::Win32::System::Registry::{
 use windows::Win32::System::Threading::{CreateEventW, WaitForSingleObject, INFINITE};
 
 const KEY: PCWSTR = w!(r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
+/// Under it Windows keeps the animations and the high contrast.
+const PANEL: PCWSTR = w!(r"Control Panel");
 /// 0 when applications are to be dark.
 const VALUE: PCWSTR = w!("AppsUseLightTheme");
 
@@ -49,22 +54,52 @@ impl SystemAppearance for WindowsAppearance {
         Ok(light == 0)
     }
 
-    fn watch(&self, changed: Wake) -> Result<(), String> {
-        let (started, starting) = mpsc::channel();
-        thread::Builder::new()
-            .name("appearance".into())
-            .spawn(move || watch_the_key(&started, &changed))
-            .map_err(|e| format!("no se pudo crear el hilo del tema: {e}"))?;
-        starting
-            .recv()
-            .map_err(|_| "el hilo del tema terminó antes de empezar".to_string())?
+    fn reduced_motion(&self) -> Result<bool, String> {
+        accessibility::reduced_motion()
     }
+
+    fn high_contrast(&self) -> Result<Option<SystemColors>, String> {
+        accessibility::high_contrast()
+    }
+
+    fn watch(&self, changed: Wake) -> Result<(), String> {
+        watch_on_a_thread(Watched::Theme, changed.clone())?;
+        watch_on_a_thread(Watched::Accessibility, changed)
+    }
+}
+
+/// A key of the user's that is watched.
+#[derive(Debug, Clone, Copy)]
+enum Watched {
+    Theme,
+    /// With all that is under it.
+    Accessibility,
+}
+
+impl Watched {
+    fn path(self) -> PCWSTR {
+        match self {
+            Self::Theme => KEY,
+            Self::Accessibility => PANEL,
+        }
+    }
+}
+
+fn watch_on_a_thread(watched: Watched, changed: Wake) -> Result<(), String> {
+    let (started, starting) = mpsc::channel();
+    thread::Builder::new()
+        .name("appearance".into())
+        .spawn(move || watch_the_key(watched, &started, &changed))
+        .map_err(|e| format!("no se pudo crear el hilo del tema: {e}"))?;
+    starting
+        .recv()
+        .map_err(|_| "el hilo del tema terminó antes de empezar".to_string())?
 }
 
 /// Runs on its own thread until the program ends: Windows ties the request for
 /// a notice to the thread that made it.
-fn watch_the_key(started: &mpsc::Sender<Result<(), String>>, changed: &Wake) {
-    let watch = match Watch::new().and_then(|watch| watch.ask().map(|()| watch)) {
+fn watch_the_key(watched: Watched, started: &mpsc::Sender<Result<(), String>>, changed: &Wake) {
+    let watch = match Watch::new(watched).and_then(|watch| watch.ask().map(|()| watch)) {
         Ok(watch) => watch,
         Err(error) => {
             let _ = started.send(Err(error));
@@ -75,7 +110,7 @@ fn watch_the_key(started: &mpsc::Sender<Result<(), String>>, changed: &Wake) {
     loop {
         // Asked again before telling, so that no change falls in between.
         if let Err(error) = watch.wait().and_then(|()| watch.ask()) {
-            log_warn!("the system theme is no longer watched: {error}");
+            log_warn!("{watched:?} is no longer watched: {error}");
             return;
         }
         changed();
@@ -86,13 +121,15 @@ fn watch_the_key(started: &mpsc::Sender<Result<(), String>>, changed: &Wake) {
 struct Watch {
     key: Key,
     event: Event,
+    below: bool,
 }
 
 impl Watch {
-    fn new() -> Result<Self, String> {
+    fn new(watched: Watched) -> Result<Self, String> {
         Ok(Self {
-            key: Key::open()?,
+            key: Key::open(watched.path())?,
             event: Event::new()?,
+            below: matches!(watched, Watched::Accessibility),
         })
     }
 
@@ -102,7 +139,7 @@ impl Watch {
         let result = unsafe {
             RegNotifyChangeKeyValue(
                 self.key.0,
-                false,
+                self.below,
                 REG_NOTIFY_CHANGE_LAST_SET,
                 Some(self.event.0),
                 true,
@@ -127,10 +164,10 @@ impl Watch {
 struct Key(HKEY);
 
 impl Key {
-    fn open() -> Result<Self, String> {
+    fn open(path: PCWSTR) -> Result<Self, String> {
         let mut key = HKEY::default();
         // SAFETY: `key` lives through the call, which writes the opened key.
-        let result = unsafe { RegOpenKeyExW(HKEY_CURRENT_USER, KEY, None, KEY_NOTIFY, &mut key) };
+        let result = unsafe { RegOpenKeyExW(HKEY_CURRENT_USER, path, None, KEY_NOTIFY, &mut key) };
         result.ok().map_err(|e| format!("RegOpenKeyExW: {e}"))?;
         Ok(Self(key))
     }
