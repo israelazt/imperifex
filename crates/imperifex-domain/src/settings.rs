@@ -16,6 +16,9 @@ pub const GRID_FONT: &str = "Iosevka Charon Mono";
 /// being newer reads as [`GRID_FONT`].
 const OLD_GRID_FONT: &str = "Cascadia Mono";
 
+/// How tall a line of the output can be, in times the size of its letters.
+pub(crate) const LINE_HEIGHTS: std::ops::RangeInclusive<f64> = 1.0..=2.0;
+
 /// The sizes a font can have, in points.
 pub(crate) const FONT_SIZES: std::ops::RangeInclusive<f64> = 6.0..=72.0;
 
@@ -24,6 +27,8 @@ pub struct FontSettings {
     pub family: String,
     /// In points.
     pub size: f32,
+    /// How tall a line of the output is, in times the size of its letters (P3).
+    pub line_height: f32,
 }
 
 impl Default for FontSettings {
@@ -31,6 +36,7 @@ impl Default for FontSettings {
         Self {
             family: GRID_FONT.into(),
             size: 12.0,
+            line_height: 1.5,
         }
     }
 }
@@ -119,6 +125,7 @@ impl Settings {
         fields.read_object("font", |font| {
             font.read("family", &mut self.font.family, filled_text);
             font.read("size", &mut self.font.size, font_size);
+            font.read("line_height", &mut self.font.line_height, line_height);
         });
         if written < u64::from(VERSION) && self.font.family == OLD_GRID_FONT {
             self.font.family = GRID_FONT.into();
@@ -171,6 +178,14 @@ impl Fields<'_> {
 fn filled_text(value: &Value) -> Option<String> {
     let text = value.as_str()?;
     (!text.trim().is_empty()).then(|| text.to_string())
+}
+
+fn line_height(value: &Value) -> Option<f32> {
+    let times = value
+        .as_f64()
+        .filter(|times| LINE_HEIGHTS.contains(times))?;
+    // Between 1 and 2, which an `f32` holds.
+    Some(times as f32)
 }
 
 fn font_size(value: &Value) -> Option<f32> {

@@ -24,7 +24,8 @@ impl App {
     fn laid_out(&mut self) -> Frame {
         let frame = self.frame(&self.pointer());
         let scale = self.core.model().scale;
-        match self.letters.cell(self.core.font_points(), scale) {
+        let (points, times) = (self.core.font_points(), self.core.line_height());
+        match self.letters.cell(points, scale, times) {
             Ok(cell) => {
                 let now = self.clock.monotonic();
                 let (full, seen) = (frame.terminal_area, frame.output_area);

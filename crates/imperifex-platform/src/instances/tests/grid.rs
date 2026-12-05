@@ -16,6 +16,7 @@ const CELL: CellSize = CellSize {
     width: 10,
     height: 20,
     baseline: 15,
+    natural: 20,
 };
 
 /// Cells of 10 by 20 in an area at (100, 50) with room for 6 by 3.
@@ -344,11 +345,11 @@ fn looking_back_draws_the_history_over_the_screen_and_the_cursor_goes_down() {
 }
 
 #[test]
-fn a_line_of_a_box_is_cut_to_its_cell_and_meets_the_next_without_overlap() {
+fn what_the_font_draws_of_a_box_is_cut_to_its_cell_and_meets_the_next_without_overlap() {
     let mut window = Window::new();
-    window.write("\u{2502}");
+    window.write("\u{254E}");
     window.terminal.screen_mut().move_to(1, 0);
-    window.write("\u{2502}");
+    window.write("\u{254E}");
     let found = window.frame();
     assert_eq!(
         glyphs(&found),
@@ -359,6 +360,19 @@ fn a_line_of_a_box_is_cut_to_its_cell_and_meets_the_next_without_overlap() {
     let second = found[1].atlas;
     assert_eq!((first[3], second[3]), (20.0, 20.0));
     assert_eq!(first[1], second[1]);
+}
+
+#[test]
+fn a_line_made_here_is_as_big_as_its_cell_and_one_picture_for_all() {
+    let mut window = Window::new();
+    window.write("\u{2502}\u{2502}");
+    let found = window.frame();
+    assert_eq!(
+        glyphs(&found),
+        [[100.0, 50.0, 10.0, 20.0], [110.0, 50.0, 10.0, 20.0]]
+    );
+    assert_eq!(found[0].atlas, found[1].atlas);
+    assert_eq!(found[0].atlas[2..], [10.0, 20.0]);
 }
 
 #[test]

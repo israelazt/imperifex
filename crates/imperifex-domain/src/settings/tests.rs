@@ -7,6 +7,7 @@ fn chosen() -> Settings {
         font: FontSettings {
             family: "Consolas".into(),
             size: 11.5,
+            line_height: 1.25,
         },
         shell: Some("cmd".into()),
         adjust_contrast: false,
@@ -49,7 +50,7 @@ fn the_names_in_the_file_are_a_contract() {
         "version": 2,
         "theme": "light",
         "language": "english",
-        "font": { "family": "Consolas", "size": 11.5 },
+        "font": { "family": "Consolas", "size": 11.5, "line_height": 1.25 },
         "shell": "cmd",
         "adjust_contrast": false,
         "shell_integration": false,
@@ -72,6 +73,22 @@ fn the_old_default_font_becomes_the_new_one_only_in_an_old_file() {
     assert_eq!(family(new), "Cascadia Mono");
     let other = r#"{ "version": 1, "font": { "family": "Consolas" } }"#;
     assert_eq!(family(other), "Consolas");
+}
+
+#[test]
+fn the_lines_of_the_output_are_one_and_a_half_unless_chosen_between_one_and_two() {
+    assert_eq!(Settings::default().font.line_height, 1.5);
+    let read =
+        |value: &str| Settings::read(&format!(r#"{{ "font": {{ "line_height": {value} }} }}"#));
+    assert_eq!(read("1.0").settings.font.line_height, 1.0);
+    assert_eq!(read("2").settings.font.line_height, 2.0);
+    for wrong in ["0.9", "2.5", r#""1.5""#] {
+        let found = read(wrong);
+        assert_eq!(
+            (found.settings.font.line_height, found.damaged),
+            (1.5, true)
+        );
+    }
 }
 
 #[test]

@@ -45,7 +45,7 @@ impl GlyphSource for SquareLetters {
         // The vertical line of the boxes reaches past a cell of 20: 4 above it
         // and 3 below, from a baseline at 15.
         // An integral sign does the same without being of a box.
-        let (top, tall) = if [0x2502, 0x222B].contains(&key.glyph) {
+        let (top, tall) = if [0x254E, 0x222B].contains(&key.glyph) {
             (-19, 27)
         } else {
             (-5, 6)

@@ -14,6 +14,7 @@ const CELL: CellSize = CellSize {
     width: 10,
     height: 20,
     baseline: 15,
+    natural: 20,
 };
 
 fn area(width: u32, height: u32) -> Rect {

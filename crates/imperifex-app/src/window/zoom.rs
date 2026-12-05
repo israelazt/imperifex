@@ -12,6 +12,11 @@ impl Core {
         self.zoom.points(self.settings.font.size)
     }
 
+    /// How tall a line of the grid is, in times the size of its letters.
+    pub fn line_height(&self) -> f32 {
+        self.settings.font.line_height
+    }
+
     /// Bigger, smaller, or back to the settings' size. The settings screen
     /// shows that one: it is not zoomed over it.
     pub fn zoom(&mut self, step: ZoomStep) -> Vec<WindowCommand> {

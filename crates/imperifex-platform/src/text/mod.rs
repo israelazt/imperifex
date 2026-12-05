@@ -118,11 +118,12 @@ impl DirectWriteText {
             .is_ok_and(|found| found.is_some())
     }
 
-    /// The cell of the grid for letters of `points` at the window's `scale`.
-    pub fn cell(&self, points: f32, scale: f32) -> Result<CellSize, String> {
+    /// The cell of the grid for letters of `points` at the window's `scale`,
+    /// with lines `line_height` times as tall as those.
+    pub fn cell(&self, points: f32, scale: f32, line_height: f32) -> Result<CellSize, String> {
         let faces = self.faces.borrow();
         let metrics = face_at(&faces, GRID_FACES)?.metrics;
-        Ok(cell_size(&metrics, points, scale))
+        Ok(cell_size(&metrics, points, scale, Some(line_height)))
     }
 
     /// The glyph of `character` in the face `wanted`, or in one that stands in

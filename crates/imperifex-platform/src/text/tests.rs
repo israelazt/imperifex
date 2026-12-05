@@ -72,13 +72,13 @@ fn a_font_that_is_not_installed_gives_the_spare_one() {
     assert!(consolas.found_grid_font());
     let spare = text_with("No Such Font 8d2f");
     assert!(!spare.found_grid_font());
-    assert_eq!(spare.cell(12.0, 1.0), consolas.cell(12.0, 1.0));
+    assert_eq!(spare.cell(12.0, 1.0, 1.5), consolas.cell(12.0, 1.0, 1.5));
 }
 
 #[test]
 fn the_cell_of_consolas_grows_with_the_scale() {
     let text = text_with("Consolas");
-    let at = |scale| text.cell(12.0, scale).expect("a cell");
+    let at = |scale| text.cell(12.0, scale, 1.5).expect("a cell");
     let (one, half_more) = (at(1.0), at(1.5));
     assert!(one.width > 5 && one.width < one.height, "{one:?}");
     assert!(one.baseline > 0 && one.baseline < one.height, "{one:?}");

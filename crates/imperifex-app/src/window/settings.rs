@@ -142,7 +142,7 @@ impl Core {
             Field::Editor => self.typing.on = self.settings.command_editor,
             // The size chosen here is the one wanted, zoomed or not.
             Field::FontSize => self.zoom = Zoom::default(),
-            Field::Font | Field::Shell => {}
+            Field::Font | Field::Shell | Field::LineHeight => {}
             Field::Contrast | Field::Integration => {}
         }
     }

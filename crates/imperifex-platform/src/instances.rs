@@ -3,6 +3,7 @@
 //! everywhere: the letters come from a [`GlyphSource`].
 
 mod grid;
+mod made;
 
 use imperifex_domain::atlas::{Atlas, GlyphKey, Slot};
 use imperifex_domain::draw::{DrawList, Rect, Rounded, TextRun, UiFont};
@@ -215,7 +216,8 @@ impl Letters<'_> {
         if let Some(slot) = self.atlas.get(key) {
             return Ok(slot);
         }
-        let picture = self.source.picture(key).unwrap_or_else(|error| {
+        let pictured = made::picture(key).map_or_else(|| self.source.picture(key), Ok);
+        let picture = pictured.unwrap_or_else(|error| {
             log_info!("a glyph could not be drawn: {error}");
             Picture::default()
         });

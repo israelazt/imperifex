@@ -141,6 +141,10 @@ crate::strings! {
         es: "Fuente de la terminal",
         en: "Terminal font",
     },
+    SettingLineHeight {
+        es: "Interlineado",
+        en: "Line height",
+    },
     SettingFontSize {
         es: "Tamaño de letra",
         en: "Font size",

@@ -48,7 +48,8 @@ pub fn take(args: &Args) -> Result<String, String> {
 /// grid goes in it.
 fn lay_out(core: &mut Core, letters: &DirectWriteText) -> Result<Frame, String> {
     let frame = imperifex_ui::frame(&core.model(), &Pointer::default(), letters);
-    let cell = letters.cell(core.font_points(), core.model().scale)?;
+    let scale = core.model().scale;
+    let cell = letters.cell(core.font_points(), scale, core.line_height())?;
     let now = std::time::Duration::ZERO;
     core.fit(frame.terminal_area, frame.output_area, cell, now);
     Ok(imperifex_ui::frame(

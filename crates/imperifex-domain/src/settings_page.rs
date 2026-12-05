@@ -3,7 +3,7 @@
 //! way or the other, and around.
 
 use crate::i18n::{fill, text, Language, LanguageChoice, Text};
-use crate::settings::{Settings, FONT_SIZES, GRID_FONT};
+use crate::settings::{Settings, FONT_SIZES, GRID_FONT, LINE_HEIGHTS};
 use crate::theme::ThemeChoice;
 
 /// The monospaced fonts offered, if they are installed.
@@ -39,10 +39,11 @@ pub enum Field {
     Contrast,
     Integration,
     Editor,
+    LineHeight,
 }
 
 impl Field {
-    pub const ALL: [Self; 8] = [
+    pub const ALL: [Self; 9] = [
         Self::Theme,
         Self::Language,
         Self::Font,
@@ -51,6 +52,7 @@ impl Field {
         Self::Contrast,
         Self::Integration,
         Self::Editor,
+        Self::LineHeight,
     ];
 
     pub fn label(self, language: Language) -> &'static str {
@@ -63,6 +65,7 @@ impl Field {
             Self::Contrast => Text::SettingContrast,
             Self::Integration => Text::SettingIntegration,
             Self::Editor => Text::SettingEditor,
+            Self::LineHeight => Text::SettingLineHeight,
         };
         text(language, key)
     }
@@ -94,6 +97,13 @@ impl Field {
             Self::Contrast => yes_or_no(settings.adjust_contrast),
             Self::Integration => yes_or_no(settings.shell_integration),
             Self::Editor => yes_or_no(settings.command_editor),
+            Self::LineHeight => {
+                let written = format!("{:.1}", settings.font.line_height);
+                match language {
+                    Language::Spanish => written.replace('.', ","),
+                    Language::English => written,
+                }
+            }
         }
     }
 
@@ -130,9 +140,27 @@ impl Field {
             Self::Contrast => changed.adjust_contrast = !settings.adjust_contrast,
             Self::Integration => changed.shell_integration = !settings.shell_integration,
             Self::Editor => changed.command_editor = !settings.command_editor,
+            Self::LineHeight => {
+                changed.font.line_height = next_line_height(settings.font.line_height, forward);
+            }
         }
         changed
     }
+}
+
+/// A tenth more or less, from a whole one, stopping at the ends.
+fn next_line_height(times: f32, forward: bool) -> f32 {
+    let tenths = f64::from(times) * 10.0;
+    // What a tenth written in an `f32` is off by must not count as a part.
+    let near = (tenths - tenths.round()).abs() < 0.001;
+    let tenths = if near { tenths.round() } else { tenths };
+    let wanted = if forward {
+        tenths.floor() + 1.0
+    } else {
+        tenths.ceil() - 1.0
+    };
+    // Between 1 and 2, which an `f32` holds.
+    (wanted / 10.0).clamp(*LINE_HEIGHTS.start(), *LINE_HEIGHTS.end()) as f32
 }
 
 /// The one after `current` in `all`, or before it, going around; the first if
@@ -229,6 +257,23 @@ mod tests {
             size(6.0, false),
         ];
         assert_eq!(found, [13.0, 12.0, 72.0, 6.0]);
+    }
+
+    #[test]
+    fn the_line_height_moves_a_tenth_and_stops_at_its_ends() {
+        let mut from = Settings::default();
+        let up = through(Field::LineHeight, &from, true, 6);
+        assert_eq!(up, ["1.6", "1.7", "1.8", "1.9", "2.0", "2.0"]);
+        assert_eq!(
+            through(Field::LineHeight, &from, false, 6)[4..],
+            ["1.0", "1.0"]
+        );
+        from.font.line_height = 1.25;
+        let changed = |forward| Field::LineHeight.change(&from, &choices(), forward);
+        assert_eq!(changed(true).font.line_height, 1.3);
+        assert_eq!(changed(false).font.line_height, 1.2);
+        let spanish = Field::LineHeight.value(&from, &choices(), Language::Spanish);
+        assert!(spanish.contains(','), "{spanish}");
     }
 
     #[test]
