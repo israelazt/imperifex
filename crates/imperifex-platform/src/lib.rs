@@ -16,6 +16,7 @@ mod instances;
 mod language;
 #[cfg(windows)]
 mod links;
+#[cfg(windows)]
 mod local_time;
 mod log_console;
 mod parser;
@@ -46,6 +47,7 @@ pub use history_file::FileCommandHistory;
 pub use language::WindowsLanguage;
 #[cfg(windows)]
 pub use links::WindowsLinks;
+#[cfg(windows)]
 pub use local_time::WindowsLocalTime;
 pub use log_console::install_stderr_log;
 pub use parser::VteParser;
