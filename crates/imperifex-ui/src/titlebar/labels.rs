@@ -57,7 +57,7 @@ pub fn help(button: Button, model: &Model, measure: &dyn TextMeasure, into: &mut
     let padding = Space::S.px(model.scale);
     let margin = Space::Xs.px(model.scale);
     let letters = Ink {
-        font: UiFont::Text,
+        font: UiFont::TEXT,
         size: metrics::px(metrics::SECONDARY_TEXT, model.scale),
         color: model.palette.text,
     };

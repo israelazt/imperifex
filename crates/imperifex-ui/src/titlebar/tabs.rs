@@ -91,7 +91,7 @@ fn widths(model: &Model, room: u32, measure: &dyn TextMeasure) -> Vec<u32> {
         .tabs
         .iter()
         .map(|name| {
-            let words = measure.width(name, UiFont::Text, sizes.letters);
+            let words = measure.width(name, UiFont::TEXT, sizes.letters);
             (narrowest + sizes.gap + words).min(widest)
         })
         .collect();
@@ -249,7 +249,7 @@ fn draw_tab(
         return;
     }
     let letters = Ink {
-        font: UiFont::Text,
+        font: UiFont::TEXT,
         size: sizes.letters,
         color,
     };
@@ -276,7 +276,7 @@ pub fn menu_items(model: &Model, measure: &dyn TextMeasure) -> Vec<Rect> {
     let letters = metrics::px(metrics::TEXT, scale);
     let longest = names
         .iter()
-        .map(|name| measure.width(name, UiFont::Text, letters))
+        .map(|name| measure.width(name, UiFont::TEXT, letters))
         .max()
         .unwrap_or(0);
     let margin = Space::Xs.px(scale);
@@ -323,7 +323,7 @@ pub fn draw_menu(model: &Model, pointer: &Pointer, measure: &dyn TextMeasure, in
     into.floating_rects.push((outside, model.palette.muted));
     into.floating_rects.push((inside, model.palette.raised));
     let letters = Ink {
-        font: UiFont::Text,
+        font: UiFont::TEXT,
         size: metrics::px(metrics::TEXT, model.scale),
         color: model.palette.text,
     };

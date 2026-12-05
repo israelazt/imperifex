@@ -70,7 +70,7 @@ fn run(text: &str) -> TextRun {
         y: 20,
         text: text.into(),
         color: Rgb::WHITE,
-        font: UiFont::Text,
+        font: UiFont::TEXT,
         size: 8,
     }
 }

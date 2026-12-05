@@ -9,7 +9,12 @@ use crate::i18n::LanguageChoice;
 use crate::theme::ThemeChoice;
 
 /// The version of the file written today.
-const VERSION: u32 = 1;
+const VERSION: u32 = 2;
+/// The font of the grid, one of those the program carries.
+pub const GRID_FONT: &str = "Iosevka Charon Mono";
+/// The one that was the default until version 2: a file that says it without
+/// being newer reads as [`GRID_FONT`].
+const OLD_GRID_FONT: &str = "Cascadia Mono";
 
 /// The sizes a font can have, in points.
 pub(crate) const FONT_SIZES: std::ops::RangeInclusive<f64> = 6.0..=72.0;
@@ -24,7 +29,7 @@ pub struct FontSettings {
 impl Default for FontSettings {
     fn default() -> Self {
         Self {
-            family: "Cascadia Mono".into(),
+            family: GRID_FONT.into(),
             size: 12.0,
         }
     }
@@ -95,9 +100,9 @@ impl Settings {
     }
 
     fn take(&mut self, fields: &mut Fields<'_>) {
-        fields.read("version", &mut self.version, |value| {
-            value.as_u64().map(|_| VERSION)
-        });
+        // A file that does not say its version is one of the first.
+        let mut written = 1;
+        fields.read("version", &mut written, Value::as_u64);
         fields.read("theme", &mut self.theme, named);
         fields.read("language", &mut self.language, named);
         fields.read("shell", &mut self.shell, |value| match value {
@@ -115,6 +120,9 @@ impl Settings {
             font.read("family", &mut self.font.family, filled_text);
             font.read("size", &mut self.font.size, font_size);
         });
+        if written < u64::from(VERSION) && self.font.family == OLD_GRID_FONT {
+            self.font.family = GRID_FONT.into();
+        }
     }
 
     /// The text of the file, indented so that it can be edited by hand.

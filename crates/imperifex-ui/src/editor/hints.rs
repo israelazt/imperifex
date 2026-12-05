@@ -28,7 +28,7 @@ pub fn draw(
     into: &mut DrawList,
 ) {
     let ink = |color| Ink {
-        font: UiFont::Text,
+        font: UiFont::TEXT,
         size: metrics::px(metrics::SECONDARY_TEXT, model.scale),
         color,
     };

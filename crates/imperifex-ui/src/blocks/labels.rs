@@ -58,12 +58,12 @@ pub fn place<'a>(
     let words = |said: &str, font| measure.width(said, font, sizes.letters);
     let mut width = sizes.icon;
     if ran.code != 0 {
-        width += sizes.tight + words(&ran.code.to_string(), UiFont::Mono);
+        width += sizes.tight + words(&ran.code.to_string(), UiFont::MONO);
     }
     if let Some(took) = &ran.took {
-        width += sizes.gap + words(took, UiFont::Text);
+        width += sizes.gap + words(took, UiFont::TEXT);
     }
-    let copy = words(text(model.language, Text::CopyOutput), UiFont::Text);
+    let copy = words(text(model.language, Text::CopyOutput), UiFont::TEXT);
     let button_width = sizes.padding * 2 + sizes.icon + sizes.tight + copy;
     if block.selected {
         width += sizes.gap + button_width;
@@ -151,7 +151,7 @@ impl Labels<'_> {
             glyph.centred(Icon::Copy, strip(x, sizes.icon), measure, into);
             let after = x.saturating_add(signed(sizes.icon + sizes.tight));
             let words = text(model.language, Text::CopyOutput).to_string();
-            letters(UiFont::Text, palette.text).beside(
+            letters(UiFont::TEXT, palette.text).beside(
                 after,
                 strip(after, 0),
                 words,
@@ -165,7 +165,7 @@ impl Labels<'_> {
         if failed {
             color = palette.error_text;
             let code = self.ran.code.to_string();
-            let number = letters(UiFont::Mono, color);
+            let number = letters(UiFont::MONO, color);
             x = x.saturating_sub(signed(measure.width(&code, number.font, number.size)));
             number.beside(x, strip(x, 0), code, measure, into);
             x = x.saturating_sub(signed(sizes.tight));
@@ -175,7 +175,7 @@ impl Labels<'_> {
         let glyph = ink(UiFont::Icons, sizes.icon, color);
         glyph.centred(result, strip(x, sizes.icon), measure, into);
         if let Some(took) = &self.ran.took {
-            let grey = letters(UiFont::Text, palette.muted);
+            let grey = letters(UiFont::TEXT, palette.muted);
             let width = measure.width(took, grey.font, grey.size);
             x = x.saturating_sub(signed(width + sizes.gap));
             grey.beside(x, strip(x, width), took.clone(), measure, into);

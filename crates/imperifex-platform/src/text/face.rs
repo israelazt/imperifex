@@ -1,5 +1,6 @@
 //! A face: a family in one weight and style, and what it says of its glyphs.
 
+use imperifex_domain::draw::Weight;
 use imperifex_domain::font::FontMetrics;
 use windows::core::{Interface, BOOL, PCWSTR};
 use windows::Win32::Graphics::DirectWrite::{
@@ -123,6 +124,35 @@ impl Face {
         }
         .map_err(failed("GetFirstMatchingFont"))?;
         Self::of_font(&font)
+    }
+
+    /// The member of `family` closest to `weight`, upright.
+    pub fn weighted(family: &IDWriteFontFamily, weight: Weight) -> Result<Self, String> {
+        let weight = DWRITE_FONT_WEIGHT(match weight {
+            Weight::Medium => 500,
+            Weight::SemiBold => 600,
+            Weight::Bold => 700,
+            Weight::ExtraBold => 800,
+        });
+        // SAFETY: plain values.
+        let font = unsafe {
+            family.GetFirstMatchingFont(
+                weight,
+                DWRITE_FONT_STRETCH_NORMAL,
+                DWRITE_FONT_STYLE_NORMAL,
+            )
+        }
+        .map_err(failed("GetFirstMatchingFont"))?;
+        Self::of_font(&font)
+    }
+
+    /// How far the pen moves after the widest of the ten figures, in design
+    /// units.
+    pub fn widest_figure(&self) -> Result<f32, String> {
+        ('0'..='9').try_fold(0.0f32, |widest, figure| {
+            let units = design_advance(&self.face, self.glyph(figure)?)?;
+            Ok(widest.max(units as f32))
+        })
     }
 
     pub fn of_font(font: &IDWriteFont) -> Result<Self, String> {

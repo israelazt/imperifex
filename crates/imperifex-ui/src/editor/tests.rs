@@ -75,7 +75,7 @@ fn the_prompt_is_over_the_command_in_a_raised_box_with_the_accent_around() {
     assert_eq!(command.y - prompt.y, 28, "a row and (S)");
     assert_eq!(prompt.color, model.palette.accent_text);
     assert_eq!(command.color, model.palette.text);
-    assert_eq!((prompt.font, prompt.size), (UiFont::Mono, 16));
+    assert_eq!((prompt.font, prompt.size), (UiFont::MONO, 16));
     let colours: Vec<_> = found.rounded.iter().map(|shape| shape.color).collect();
     let palette = model.palette;
     assert_eq!(colours[..2], [palette.accent_text, palette.raised]);

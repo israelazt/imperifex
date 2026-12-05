@@ -211,7 +211,7 @@ fn moving_over_the_strip_does_not_change_what_is_drawn() {
 fn icons(list: &DrawList) -> Vec<&TextRun> {
     list.texts
         .iter()
-        .filter(|run| run.font == UiFont::Icons && run.size == 10)
+        .filter(|run| run.font == UiFont::Icons && run.x >= 862)
         .collect()
 }
 
@@ -228,9 +228,9 @@ fn each_button_has_its_icon_in_its_middle_and_maximized_offers_to_restore() {
     let maximized = drawn(&model(1.0, true), &Pointer::default());
     let expected = of([Icon::Minimize, Icon::Restore, Icon::Close]);
     assert_eq!(characters(&maximized), expected);
-    // The fake font's icon is 10 wide and 14 high, in a button of 46 by 40.
+    // The fake font's icon is 16 wide and 20 high, in a button of 46 by 40.
     let found: Vec<_> = icons(&normal).iter().map(|run| (run.x, run.y)).collect();
-    assert_eq!(found, [(880, 13), (926, 13), (972, 13)]);
+    assert_eq!(found, [(877, 10), (923, 10), (969, 10)]);
 }
 
 #[test]

@@ -170,7 +170,7 @@ impl Screen<'_> {
         if chosen {
             self.raised(place.area, palette.raised, into);
         }
-        let words = self.ink(UiFont::Text, metrics::TEXT, palette.text);
+        let words = self.ink(UiFont::TEXT, metrics::TEXT, palette.text);
         let x = place.area.x + signed(Space::M.px(self.model.scale));
         words.beside(x, place.area, row.label.clone(), self.measure, into);
         self.button(place.back, Icon::Back, into);
@@ -183,7 +183,7 @@ impl Screen<'_> {
     /// What is said under the rows, one line each, from `at`.
     fn notes(&self, view: &SettingsView, at: Point, into: &mut DrawList) {
         let palette = self.model.palette;
-        let dim = self.ink(UiFont::Text, metrics::SECONDARY_TEXT, palette.muted);
+        let dim = self.ink(UiFont::TEXT, metrics::SECONDARY_TEXT, palette.muted);
         let alarm = Ink {
             color: palette.warning,
             ..dim
@@ -217,7 +217,7 @@ pub fn draw(
         pointer,
         measure,
     };
-    let title = screen.ink(UiFont::Text, metrics::TITLE_TEXT, model.palette.text);
+    let title = screen.ink(UiFont::TEXT, metrics::TITLE_TEXT, model.palette.text);
     let said = text(model.language, Text::Settings).to_string();
     title.beside(found.title.x, found.title, said, measure, into);
     screen.button(found.close, Icon::Close, into);

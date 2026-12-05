@@ -595,3 +595,9 @@ Release con el código de `2fe80c2` y el perfil `imperifex`; Windows PowerShell 
   - Para mirar al aprobar: en oscuro ya no se ven las líneas entre bloques (las quita R3.2); en claro el cursor menta sobre blanco se ve tenue (lo pide la guía; unos 1,6:1).
 - [x] R1.2 (2026-12-04): `domain/scale.rs`; `layout::inset` y `row` aceptan las dos escalas con el rasgo `Step`. Sin cambios visibles.
 - [x] R1.3 (2026-12-04): `domain/logo.rs` (flecha y guion bajo rellenos en una caja de 24, medidos sobre la imagen principal) e `Icon::Logo`; lo coloca R2.2. La prueba de dibujo a 1,0 y 1,5 es de `platform/src/text` (todavía no sale en ninguna captura).
+- [ ] R1.4 hecha, falta aprobar 📷 (2026-12-04): Saira Condensed, Iosevka Charon Mono y Lucide dentro del programa (`platform/src/text/embedded.rs`), de `google/fonts` en `4662aa00` y `lucide-static` 1.85.0. `UiFont` es `Ui(Weight)`, `Mono { bold }`, `Icons`; las cifras de Saira avanzan todas lo que la más ancha; ajustes en versión 2.
+  - **Saira va sin recortar:** su licencia reserva el nombre para la fuente sin cambios (las cuatro suman 385 KB). Iosevka se recorta (297 y 296 KB; originales de 1,4 MB en `assets/fonts/full/`).
+  - Windows agrupa Saira Condensed en la familia «Saira», como anchura condensada.
+  - El espaciado entre letras queda para R1.5, que es quien trae los estilos. Las cifras anchas se aplican a todo texto en Saira y quedan a la izquierda de su hueco: se ve en «0,1 s» (para mirar al aprobar).
+  - Los iconos de los botones de ventana y de `+` pasan de 10 y 12 a 16 px (Lucide a 10 px se ve diminuto).
+  - Medido: `imperifex.exe` 2 057 728 bytes, de los que unos 980 KB son fuentes. Celda a 12 pt: 8×20 a 100 %, 10×26 a 125 %, 12×31 a 150 % (Cascadia Mono daba 9×19, 12×23 y 14×28). **Sin medir:** el arranque hasta la primera imagen, que abre la ventana (🖥).

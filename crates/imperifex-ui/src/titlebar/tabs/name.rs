@@ -36,7 +36,7 @@ pub fn draw_field(
     into: &mut DrawList,
 ) {
     let letters = Ink {
-        font: UiFont::Text,
+        font: UiFont::TEXT,
         size: metrics::px(metrics::TAB_TEXT, model.scale),
         color: model.palette.text,
     };

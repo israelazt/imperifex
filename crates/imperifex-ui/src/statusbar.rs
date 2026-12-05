@@ -17,7 +17,7 @@ pub fn height(scale: f32) -> u32 {
 fn warning(model: &Model, area: Rect, measure: &dyn TextMeasure, into: &mut DrawList) {
     let Some(said) = &model.warning else { return };
     let letters = Ink {
-        font: UiFont::Text,
+        font: UiFont::TEXT,
         size: metrics::px(metrics::SECONDARY_TEXT, model.scale),
         color: model.palette.warning,
     };
@@ -47,7 +47,7 @@ pub fn draw(model: &Model, area: Rect, measure: &dyn TextMeasure, into: &mut Dra
     };
     glyph.centred(Icon::Shell, icon_area, measure, into);
     let letters = Ink {
-        font: UiFont::Text,
+        font: UiFont::TEXT,
         size: metrics::px(metrics::SECONDARY_TEXT, scale),
         color: model.palette.muted,
     };

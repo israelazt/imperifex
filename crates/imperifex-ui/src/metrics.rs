@@ -13,7 +13,7 @@ pub const TAB_WIDEST: f32 = 220.0;
 /// The button that opens a tab and that of the menu of profiles.
 pub const ADD_WIDTH: f32 = 32.0;
 pub const MORE_WIDTH: f32 = 24.0;
-pub const ADD_ICON: f32 = 12.0;
+pub const ADD_ICON: f32 = 16.0;
 pub const MENU_WIDTH: f32 = 220.0;
 /// The search box.
 pub const SEARCH_WIDTH: f32 = 360.0;
@@ -34,7 +34,7 @@ pub const BORDER: f32 = 1.0;
 pub const TEXT: f32 = 13.0;
 pub const TITLE_TEXT: f32 = 20.0;
 pub const SECONDARY_TEXT: f32 = 12.0;
-pub const BUTTON_ICON: f32 = 10.0;
+pub const BUTTON_ICON: f32 = 16.0;
 pub const TAB_ICON: f32 = 14.0;
 pub const TAB_TEXT: f32 = 12.0;
 pub const STATUS_ICON: f32 = 12.0;

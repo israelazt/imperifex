@@ -17,15 +17,15 @@ fn chosen() -> Settings {
 }
 
 #[test]
-fn the_defaults_follow_the_system_and_use_cascadia_mono_at_12_points() {
+fn the_defaults_follow_the_system_and_use_the_carried_font_at_12_points() {
     let settings = Settings::default();
     assert_eq!(settings.theme, ThemeChoice::System);
     assert_eq!(settings.language, LanguageChoice::System);
-    assert_eq!(settings.font.family, "Cascadia Mono");
+    assert_eq!(settings.font.family, "Iosevka Charon Mono");
     assert_eq!(settings.font.size, 12.0);
     assert_eq!(settings.shell, None);
     assert!(settings.adjust_contrast);
-    assert_eq!(settings.version, 1);
+    assert_eq!(settings.version, 2);
 }
 
 #[test]
@@ -46,7 +46,7 @@ fn what_is_written_is_read_back_the_same() {
 fn the_names_in_the_file_are_a_contract() {
     let value: Value = serde_json::from_str(&chosen().write()).unwrap();
     let expected = serde_json::json!({
-        "version": 1,
+        "version": 2,
         "theme": "light",
         "language": "english",
         "font": { "family": "Consolas", "size": 11.5 },
@@ -56,6 +56,22 @@ fn the_names_in_the_file_are_a_contract() {
         "command_editor": false,
     });
     assert_eq!(value, expected);
+}
+
+#[test]
+fn the_old_default_font_becomes_the_new_one_only_in_an_old_file() {
+    let family = |text| Settings::read(text).settings.font.family;
+    let old = r#"{ "version": 1, "font": { "family": "Cascadia Mono" } }"#;
+    assert_eq!(family(old), GRID_FONT);
+    assert_eq!(
+        family(r#"{ "font": { "family": "Cascadia Mono" } }"#),
+        GRID_FONT
+    );
+    // Chosen again after the change, it stays.
+    let new = r#"{ "version": 2, "font": { "family": "Cascadia Mono" } }"#;
+    assert_eq!(family(new), "Cascadia Mono");
+    let other = r#"{ "version": 1, "font": { "family": "Consolas" } }"#;
+    assert_eq!(family(other), "Consolas");
 }
 
 #[test]
@@ -135,7 +151,7 @@ fn a_font_size_from_6_to_72_is_accepted_and_no_other() {
 fn a_wrong_font_family_keeps_the_chosen_size() {
     let read = Settings::read(r#"{ "font": { "family": "", "size": 20 } }"#);
     assert!(read.damaged);
-    assert_eq!(read.settings.font.family, "Cascadia Mono");
+    assert_eq!(read.settings.font.family, GRID_FONT);
     assert_eq!(read.settings.font.size, 20.0);
 }
 

@@ -17,7 +17,7 @@ fn window_keeping(store: FakeStore) -> (Core, FakeLauncher, FakeStore) {
     let (service, _) = SettingsService::load(Box::new(store.clone()));
     core.keep_settings(service);
     core.offer(
-        vec!["Cascadia Mono".into(), "Consolas".into()],
+        vec!["Iosevka Charon Mono".into(), "Consolas".into()],
         Some("es-MX".into()),
     );
     core.open_settings();

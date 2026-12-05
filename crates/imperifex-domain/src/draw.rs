@@ -11,16 +11,40 @@ pub struct Rect {
     pub height: u32,
 }
 
+/// The weights of the interface's letters that the program carries.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Weight {
+    Medium,
+    SemiBold,
+    Bold,
+    ExtraBold,
+}
+
+impl Weight {
+    pub const ALL: [Self; 4] = [Self::Medium, Self::SemiBold, Self::Bold, Self::ExtraBold];
+}
+
 /// The fonts of the interface; the grid has the one chosen in the settings.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum UiFont {
-    Text,
+    /// The words, in Saira Condensed. All its figures are as wide as the
+    /// widest, so that numbers that change do not move.
+    Ui(Weight),
     Icons,
     /// That of the output, for what is written as in it.
-    Mono,
+    Mono {
+        bold: bool,
+    },
 }
 
-/// The icons of the interface, as characters of its icon font. The one of a
+impl UiFont {
+    /// That of the interface's words.
+    pub const TEXT: Self = Self::Ui(Weight::SemiBold);
+    /// That of what is written as in the output.
+    pub const MONO: Self = Self::Mono { bold: false };
+}
+
+/// The icons of the interface, as characters of its icon font, Lucide. The one of a
 /// shell and the logo are not in it: they are drawn by [`crate::prompt_icon`]
 /// and [`crate::logo`], and their characters only name them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -69,23 +93,23 @@ impl Icon {
         matches!(self, Self::Shell | Self::Logo)
     }
 
-    /// The same in Segoe Fluent Icons and in Segoe MDL2 Assets.
+    /// Its code point in Lucide; of those drawn, only a name.
     pub fn character(self) -> char {
         match self {
-            Self::Minimize => '\u{E921}',
-            Self::Maximize => '\u{E922}',
-            Self::Restore => '\u{E923}',
-            Self::Close => '\u{E8BB}',
+            Self::Minimize => '\u{e11c}',
+            Self::Maximize => '\u{e167}',
+            Self::Restore => '\u{e4a2}',
+            Self::Close => '\u{e1b2}',
             Self::Shell => '\u{F8FF}',
+            Self::Check => '\u{e06c}',
+            Self::Cross => '\u{e084}',
+            Self::Copy => '\u{e09e}',
+            Self::Add => '\u{e13d}',
+            Self::More => '\u{e06d}',
+            Self::Up => '\u{e070}',
+            Self::Back => '\u{e06e}',
+            Self::Forward => '\u{e06f}',
             Self::Logo => '\u{F8FE}',
-            Self::Check => '\u{E73E}',
-            Self::Cross => '\u{E711}',
-            Self::Copy => '\u{E8C8}',
-            Self::Add => '\u{E710}',
-            Self::More => '\u{E70D}',
-            Self::Up => '\u{E70E}',
-            Self::Back => '\u{E76B}',
-            Self::Forward => '\u{E76C}',
         }
     }
 }

@@ -41,7 +41,7 @@ fn rectangles_and_letters_reach_the_pixels_in_their_colours() {
             y: 2,
             text: "H".into(),
             color: Rgb::WHITE,
-            font: UiFont::Text,
+            font: UiFont::TEXT,
             size: 24,
         }],
         ..DrawList::default()

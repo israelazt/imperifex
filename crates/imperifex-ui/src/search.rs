@@ -140,7 +140,7 @@ fn written(
 ) {
     let palette = model.palette;
     let ink = |logical, color| Ink {
-        font: UiFont::Text,
+        font: UiFont::TEXT,
         size: metrics::px(logical, model.scale),
         color,
     };

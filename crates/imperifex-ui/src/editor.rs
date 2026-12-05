@@ -38,12 +38,12 @@ fn sizes(model: &Model, view: &EditorView, measure: &dyn TextMeasure) -> Sizes {
     let taken = (Space::L.px(scale) + Space::M.px(scale)) * 2;
     let room = model.window.0.saturating_sub(taken);
     // Every character of a font of the output is as wide as this one.
-    let one = measure.width(&'0'.to_string(), UiFont::Mono, view.letters);
+    let one = measure.width(&'0'.to_string(), UiFont::MONO, view.letters);
     let secondary = metrics::px(metrics::SECONDARY_TEXT, scale);
     Sizes {
         border: metrics::px(metrics::BORDER, scale).max(1),
-        line: measure.line_height(UiFont::Mono, view.letters),
-        hints: measure.line_height(UiFont::Text, secondary),
+        line: measure.line_height(UiFont::MONO, view.letters),
+        hints: measure.line_height(UiFont::TEXT, secondary),
         per_row: usize::try_from(room / one.max(1)).unwrap_or(1).max(1),
     }
 }
@@ -109,7 +109,7 @@ pub fn place_at(
     let last = layout.command.rows.len().checked_sub(1)?;
     let row = usize::try_from(down).unwrap_or(last).min(last);
     let text = &layout.command.rows[row];
-    let one = measure.width(&'0'.to_string(), UiFont::Mono, view.letters);
+    let one = measure.width(&'0'.to_string(), UiFont::MONO, view.letters);
     // Past the middle of a letter is after it.
     let along = u32::try_from(x.saturating_sub(layout.left)).unwrap_or(0) + one / 2;
     let column = usize::try_from(along / one.max(1)).unwrap_or(0);
@@ -146,7 +146,7 @@ pub fn draw(
     frame(model, area, sizes.border, into);
 
     let ink = |color| Ink {
-        font: UiFont::Mono,
+        font: UiFont::MONO,
         size: view.letters,
         color,
     };
@@ -215,7 +215,7 @@ impl Written {
         into: &mut DrawList,
     ) {
         let ink = |color| Ink {
-            font: UiFont::Mono,
+            font: UiFont::MONO,
             size: view.letters,
             color,
         };
@@ -230,7 +230,7 @@ impl Written {
             .get(row)
             .map(|text| text.chars().take(column).collect())
             .unwrap_or_default();
-        let along = measure.width(&before, UiFont::Mono, view.letters);
+        let along = measure.width(&before, UiFont::MONO, view.letters);
         let at = (self.left.saturating_add(signed(along)), self.row_top(row));
         if !command.suggestion.is_empty() {
             let grey = ink(model.palette.suggestion);

@@ -1,6 +1,9 @@
-//! The letters of Windows, with DirectWrite (T-D14): it measures them for the
-//! interface and pictures them for the renderer.
+//! The letters, with DirectWrite (T-D14): it measures them for the interface and
+//! pictures them for the renderer. The interface's words, its icons and the
+//! grid's font by default are the program's own ([`embedded`]); the rest are
+//! those of Windows.
 
+mod embedded;
 mod face;
 mod fallback;
 mod raster;
@@ -9,33 +12,31 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 
 use imperifex_domain::atlas::GlyphKey;
-use imperifex_domain::draw::{Icon, UiFont};
+use imperifex_domain::draw::{Icon, UiFont, Weight};
 use imperifex_domain::font::{cell_size, CellSize};
 use imperifex_domain::log_warn;
 use imperifex_domain::ports::TextMeasure;
 use imperifex_domain::{logo, prompt_icon};
 use windows::Win32::Graphics::DirectWrite::{
-    DWriteCreateFactory, IDWriteFactory2, IDWriteFontCollection, DWRITE_FACTORY_TYPE_SHARED,
+    DWriteCreateFactory, IDWriteFactory2, IDWriteFontCollection, IDWriteFontFamily,
+    DWRITE_FACTORY_TYPE_SHARED,
 };
 
 use crate::instances::{GlyphSource, GridLook, Picture, Shaped};
 use face::{Face, Look};
 
-/// The font of the interface's words: the one of Windows 11, or else the one of
-/// Windows 10.
-const WORDS: [&str; 2] = ["Segoe UI Variable Text", "Segoe UI"];
-/// That of its icons: the one of Windows 11, or else the one of Windows 10.
-const ICONS: [&str; 2] = ["Segoe Fluent Icons", "Segoe MDL2 Assets"];
-/// What the grid uses when the chosen font is not installed.
+/// What the words and the icons use if the program's fonts cannot be loaded.
+const SPARE_WORDS: [&str; 2] = ["Arial Narrow", "Segoe UI"];
+/// What the grid uses when the chosen font is neither carried nor installed.
 const SPARE: &str = "Consolas";
 
-/// Where each face is in the list: its number in a [`GlyphKey`].
-const WORDS_FACE: u32 = 0;
-const ICONS_FACE: u32 = 1;
+/// Where each face is in the list: its number in a [`GlyphKey`]. The first four
+/// are those of the words, in the order of [`Weight::ALL`].
+const ICONS_FACE: u32 = 4;
 /// Not a face of Windows: what is drawn by the program itself.
 const DRAWN_FACE: u32 = u32::MAX;
 /// The first of the grid's four, in the order of [`Look::ALL`].
-const GRID_FACES: u32 = 2;
+const GRID_FACES: u32 = 5;
 
 /// For a character and the face that does not have it: the face that stands
 /// in, and by how much to scale its letters; `None` when no font has it.
@@ -47,7 +48,13 @@ pub struct DirectWriteText {
     /// The first ones are fixed; those of fallback are added as needed.
     faces: RefCell<Vec<Face>>,
     stand_ins: RefCell<StandIns>,
+    /// For each face of the words, how far the pen moves after its widest
+    /// figure, in design units.
+    figures: [f32; 4],
     found: bool,
+    /// The program's own fonts, if they could be loaded. Last, so that the
+    /// faces go before what reads their files.
+    own: Option<embedded::Embedded>,
 }
 
 impl DirectWriteText {
@@ -58,18 +65,32 @@ impl DirectWriteText {
         let factory: IDWriteFactory2 = unsafe { DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED) }
             .map_err(failed("DWriteCreateFactory"))?;
         let collection = face::system_fonts(&factory)?;
-        let wanted = face::family(&collection, grid_family)?;
+        let own = embedded::Embedded::load(&factory)
+            .map_err(|error| log_warn!("the program's fonts: {error}"))
+            .ok();
+        let carried = own.as_ref().map(|own| &own.collection);
+        let wanted = either(carried, &collection, grid_family)?;
         let found = wanted.is_some();
         let grid = match wanted {
             Some(family) => family,
             None => face::installed(&collection, &[SPARE])?,
         };
-        let words = face::installed(&collection, &WORDS)?;
-        let icons = face::installed(&collection, &ICONS)?;
-        let mut faces = vec![
-            Face::of(&words, Look::REGULAR)?,
-            Face::of(&icons, Look::REGULAR)?,
-        ];
+        let words = match either(carried, &collection, embedded::WORDS)? {
+            Some(family) => family,
+            None => face::installed(&collection, &SPARE_WORDS)?,
+        };
+        let icons = match either(carried, &collection, embedded::ICONS)? {
+            Some(family) => family,
+            None => words.clone(),
+        };
+        let mut faces = Vec::new();
+        let mut figures = [0.0; 4];
+        for (weight, widest) in Weight::ALL.into_iter().zip(&mut figures) {
+            let face = Face::weighted(&words, weight)?;
+            *widest = face.widest_figure()?;
+            faces.push(face);
+        }
+        faces.push(Face::of(&icons, Look::REGULAR)?);
         for look in Look::ALL {
             faces.push(Face::of(&grid, look)?);
         }
@@ -78,7 +99,9 @@ impl DirectWriteText {
             collection,
             faces: RefCell::new(faces),
             stand_ins: RefCell::default(),
+            figures,
             found,
+            own,
         })
     }
 
@@ -86,9 +109,11 @@ impl DirectWriteText {
         self.found
     }
 
-    /// Whether a family is installed; one that cannot be asked about is not.
+    /// Whether a family is carried or installed; one that cannot be asked about
+    /// is not.
     pub fn has_family(&self, name: &str) -> bool {
-        face::family(&self.collection, name)
+        let carried = self.own.as_ref().map(|own| &own.collection);
+        either(carried, &self.collection, name)
             .map_err(|error| log_warn!("{name}: {error}"))
             .is_ok_and(|found| found.is_some())
     }
@@ -170,10 +195,28 @@ impl DirectWriteText {
 
 fn number_of(font: UiFont) -> u32 {
     match font {
-        UiFont::Text => WORDS_FACE,
+        // In the order of [`Weight::ALL`].
+        UiFont::Ui(Weight::Medium) => 0,
+        UiFont::Ui(Weight::SemiBold) => 1,
+        UiFont::Ui(Weight::Bold) => 2,
+        UiFont::Ui(Weight::ExtraBold) => 3,
         UiFont::Icons => ICONS_FACE,
-        UiFont::Mono => GRID_FACES,
+        UiFont::Mono { bold } => GRID_FACES + u32::from(bold),
     }
+}
+
+/// The family `name` among those carried, or else among those installed.
+fn either(
+    carried: Option<&IDWriteFontCollection>,
+    installed: &IDWriteFontCollection,
+    name: &str,
+) -> Result<Option<IDWriteFontFamily>, String> {
+    if let Some(carried) = carried {
+        if let Some(found) = face::family(carried, name)? {
+            return Ok(Some(found));
+        }
+    }
+    face::family(installed, name)
 }
 
 fn face_at(faces: &[Face], number: u32) -> Result<&Face, String> {
@@ -211,9 +254,18 @@ impl GlyphSource for DirectWriteText {
         if let Some(icon) = drawn(font, character) {
             return Some(shape_drawn(icon, size));
         }
-        self.shape_in(number_of(font), character, size as f32)
+        let number = number_of(font);
+        let mut shaped = self
+            .shape_in(number, character, size as f32)
             .map_err(|error| log_warn!("{character:?} cannot be drawn: {error}"))
-            .ok()
+            .ok()?;
+        if matches!(font, UiFont::Ui(_)) && character.is_ascii_digit() {
+            let widest = usize::try_from(number)
+                .ok()
+                .and_then(|at| self.figures.get(at))?;
+            shaped.advance = self.of_ui(font)?.pixels(*widest, size as f32);
+        }
+        Some(shaped)
     }
 
     fn shape_grid(&self, character: char, look: GridLook, size: f32) -> Option<Shaped> {
@@ -266,7 +318,13 @@ impl TextMeasure for DirectWriteText {
 
     fn line_height(&self, font: UiFont, size: u32) -> u32 {
         self.of_ui(font).map_or(0, |metrics| {
-            let line = metrics.pixels(metrics.line_units(), size as f32);
+            // An icon is its square: the gap the file asks between lines would
+            // move it off the middle.
+            let units = match font {
+                UiFont::Icons => f32::from(metrics.ascent) + f32::from(metrics.descent),
+                _ => metrics.line_units(),
+            };
+            let line = metrics.pixels(units, size as f32);
             line.ceil().max(0.0) as u32
         })
     }

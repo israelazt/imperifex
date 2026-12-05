@@ -3,11 +3,12 @@
 //! way or the other, and around.
 
 use crate::i18n::{fill, text, Language, LanguageChoice, Text};
-use crate::settings::{Settings, FONT_SIZES};
+use crate::settings::{Settings, FONT_SIZES, GRID_FONT};
 use crate::theme::ThemeChoice;
 
 /// The monospaced fonts offered, if they are installed.
-pub const FONTS: [&str; 8] = [
+pub const FONTS: [&str; 9] = [
+    GRID_FONT,
     "Cascadia Mono",
     "Cascadia Code",
     "Consolas",
@@ -164,7 +165,7 @@ mod tests {
 
     fn choices() -> Choices {
         Choices {
-            fonts: vec!["Cascadia Mono".into(), "Consolas".into()],
+            fonts: vec!["Iosevka Charon Mono".into(), "Consolas".into()],
             shells: vec![
                 ("powershell".into(), "Windows PowerShell".into()),
                 ("cmd".into(), "Command Prompt".into()),
@@ -194,7 +195,7 @@ mod tests {
         let shell = through(Field::Shell, &from, true, 3);
         assert_eq!(shell, ["Windows PowerShell", "Command Prompt", "Automatic"]);
         let font = through(Field::Font, &from, true, 2);
-        assert_eq!(font, ["Consolas", "Cascadia Mono"]);
+        assert_eq!(font, ["Consolas", "Iosevka Charon Mono"]);
         assert_eq!(through(Field::Contrast, &from, true, 2), ["No", "Yes"]);
     }
 
@@ -204,7 +205,7 @@ mod tests {
         from.font.family = "My Font".into();
         from.shell = Some("nu.exe".into());
         let font = through(Field::Font, &from, true, 3);
-        assert_eq!(font[0], "Cascadia Mono");
+        assert_eq!(font[0], "Iosevka Charon Mono");
         let value = Field::Shell.value(&from, &choices(), Language::English);
         assert_eq!(value, "nu.exe");
         assert_eq!(through(Field::Shell, &from, true, 1), ["Automatic"]);

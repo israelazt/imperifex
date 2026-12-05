@@ -1,7 +1,7 @@
 //! Against the fonts installed in Windows, only with those that every Windows
 //! has. No window and no graphics card.
 
-use imperifex_domain::draw::Icon;
+use imperifex_domain::draw::{Icon, Weight};
 
 use super::*;
 
@@ -10,8 +10,60 @@ fn text_with(family: &str) -> DirectWriteText {
 }
 
 fn letter(text: &DirectWriteText, character: char) -> Picture {
-    let shaped = text.shape(UiFont::Text, character, 32).expect("a glyph");
+    let shaped = text.shape(UiFont::TEXT, character, 32).expect("a glyph");
     text.picture(shaped.key).expect("its picture")
+}
+
+#[test]
+fn the_fonts_the_program_carries_are_found_without_being_installed() {
+    let text = text_with("Iosevka Charon Mono");
+    assert!(text.found_grid_font());
+    let own = text.own.as_ref().expect("the program's fonts");
+    for name in [embedded::WORDS, "Iosevka Charon Mono", embedded::ICONS] {
+        assert!(
+            face::family(&own.collection, name).unwrap().is_some(),
+            "{name}"
+        );
+    }
+    // The weights are four faces that draw differently.
+    let heavy = Weight::ALL.map(|weight| {
+        let shaped = text.shape(UiFont::Ui(weight), 'H', 48).expect("a glyph");
+        assert_eq!(shaped.key.face, number_of(UiFont::Ui(weight)));
+        text.picture(shaped.key)
+            .expect("its picture")
+            .coverage
+            .iter()
+            .map(|&c| u64::from(c))
+            .sum::<u64>()
+    });
+    assert!(heavy.windows(2).all(|two| two[0] < two[1]), "{heavy:?}");
+    // And the grid's bold is Iosevka's.
+    let ink = |bold| {
+        let shaped = text.shape(UiFont::Mono { bold }, 'H', 48).expect("a glyph");
+        text.picture(shaped.key).expect("its picture").coverage
+    };
+    assert_ne!(ink(false), ink(true));
+}
+
+#[test]
+fn every_figure_of_the_words_is_as_wide_as_the_widest() {
+    let text = text_with("Consolas");
+    for weight in Weight::ALL {
+        let width = |words| text.width(words, UiFont::Ui(weight), 40);
+        assert_eq!(width("1111111111"), width("0000000000"), "{weight:?}");
+        // Letters keep their own widths.
+        assert!(width("iiiiiiiiii") < width("WWWWWWWWWW"));
+    }
+}
+
+#[test]
+fn the_grids_font_keeps_what_a_terminal_draws() {
+    let text = text_with("Iosevka Charon Mono");
+    for character in "aÑ€λЖ→≤⌘─│┼╭▀▄█▓■✓✗⠿\u{E0B0}".chars() {
+        let shaped = text.shape(UiFont::MONO, character, 20).expect("a glyph");
+        assert_eq!(shaped.key.face, GRID_FACES, "{character:?}");
+        assert_ne!(shaped.key.glyph, 0, "{character:?}");
+    }
 }
 
 #[test]
@@ -49,14 +101,14 @@ fn a_letter_has_a_picture_above_the_baseline_and_a_space_has_none() {
 #[test]
 fn words_measure_the_sum_of_their_letters_and_grow_with_the_scale() {
     let text = text_with("Consolas");
-    let width = |words, size| text.width(words, UiFont::Text, size);
+    let width = |words, size| text.width(words, UiFont::TEXT, size);
     assert_eq!(width("", 13), 0);
     assert!(width("W", 13) > width("i", 13));
     assert!(width("Minimizar", 13) > width("Cerrar", 13));
     assert!(width("Cerrar", 26) > width("Cerrar", 13));
-    let line = text.line_height(UiFont::Text, 12);
+    let line = text.line_height(UiFont::TEXT, 12);
     assert!((12..=24).contains(&line), "{line}");
-    let ascent = text.ascent(UiFont::Text, 12);
+    let ascent = text.ascent(UiFont::TEXT, 12);
     assert!(ascent > 0 && ascent < line as i32, "{ascent}");
 }
 
@@ -114,12 +166,12 @@ fn the_logo_is_drawn_at_the_size_of_each_scale_and_is_not_the_shells_icon() {
 #[test]
 fn a_character_the_font_does_not_have_comes_from_another_one() {
     let text = text_with("Consolas");
-    let shaped = text.shape(UiFont::Text, '漢', 32).expect("a glyph");
+    let shaped = text.shape(UiFont::TEXT, '漢', 32).expect("a glyph");
     assert!(shaped.key.face >= GRID_FACES + 4, "{shaped:?}");
     assert_ne!(shaped.key.glyph, 0);
     assert!(text.picture(shaped.key).expect("its picture").width > 10);
     // Another character of the same font is the same face, not one more.
-    let again = text.shape(UiFont::Text, '字', 32).expect("a glyph");
+    let again = text.shape(UiFont::TEXT, '字', 32).expect("a glyph");
     assert_eq!(again.key.face, shaped.key.face);
 }
 
