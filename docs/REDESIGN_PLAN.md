@@ -593,3 +593,4 @@ Release con el código de `2fe80c2` y el perfil `imperifex`; Windows PowerShell 
   - El paso 5 (OSC 10 y 11) no aplica: nunca se programó porque ConPTY borra la consulta (`TERMINAL_PLAN.md`, «Hechos medidos»).
   - Lo viejo con menta: prompt, borde del editor y borde de la búsqueda usan `accent_text`; los cursores, `accent` (la letra bajo el cursor de bloque, `on_accent`). Lo que se encendía con `line` en Ajustes y en la equis de pestaña usa `card`, porque en oscuro `line` = `canvas`.
   - Para mirar al aprobar: en oscuro ya no se ven las líneas entre bloques (las quita R3.2); en claro el cursor menta sobre blanco se ve tenue (lo pide la guía; unos 1,6:1).
+- [x] R1.2 (2026-12-04): `domain/scale.rs`; `layout::inset` y `row` aceptan las dos escalas con el rasgo `Step`. Sin cambios visibles.

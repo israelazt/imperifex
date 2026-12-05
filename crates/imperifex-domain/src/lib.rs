@@ -31,6 +31,7 @@ pub mod processes;
 pub mod prompt_icon;
 pub mod resize_wait;
 pub mod row_gaps;
+pub mod scale;
 pub mod scrollback;
 pub mod search;
 pub mod selection;

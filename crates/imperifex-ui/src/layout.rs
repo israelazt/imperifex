@@ -1,13 +1,30 @@
-//! Placing things. Every margin and padding is a step of the spacing scale: these
-//! functions take a [`Space`], never a number.
+//! Placing things. Every margin and padding is a step of a spacing scale: these
+//! functions take a [`Step`], never a number.
 
 use imperifex_domain::draw::Rect;
-use imperifex_domain::space::Space;
+use imperifex_domain::{scale, space};
+
+/// A step of the Arena scale, or of the one before it, which goes in R8.2.
+pub trait Step: Copy {
+    fn pixels(self, scale: f32) -> u32;
+}
+
+impl Step for scale::Space {
+    fn pixels(self, scale: f32) -> u32 {
+        self.px(scale)
+    }
+}
+
+impl Step for space::Space {
+    fn pixels(self, scale: f32) -> u32 {
+        self.px(scale)
+    }
+}
 
 /// `outer` with `space` taken off every side. What does not fit is left empty,
 /// never negative.
-pub fn inset(outer: Rect, space: Space, scale: f32) -> Rect {
-    let padding = space.px(scale);
+pub fn inset(outer: Rect, space: impl Step, scale: f32) -> Rect {
+    let padding = space.pixels(scale);
     let shift = |size: u32| signed(padding.min(size / 2));
     Rect {
         x: outer.x.saturating_add(shift(outer.width)),
@@ -19,8 +36,8 @@ pub fn inset(outer: Rect, space: Space, scale: f32) -> Rect {
 
 /// Items of the `widths` given, side by side from the left of `outer`, as tall
 /// as it, with `gap` between them. What goes past its right side is cut.
-pub fn row(outer: Rect, widths: &[u32], gap: Space, scale: f32) -> Vec<Rect> {
-    let gap = gap.px(scale);
+pub fn row(outer: Rect, widths: &[u32], gap: impl Step, scale: f32) -> Vec<Rect> {
+    let gap = gap.pixels(scale);
     let mut used = 0u32;
     widths
         .iter()
@@ -44,6 +61,7 @@ fn signed(pixels: u32) -> i32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use imperifex_domain::space::Space;
 
     fn rect(x: i32, y: i32, width: u32, height: u32) -> Rect {
         Rect {
@@ -72,6 +90,15 @@ mod tests {
         let found = row(rect(4, 8, 100, 30), &[20, 30, 10], Space::S, 1.0);
         let expected = [rect(4, 8, 20, 30), rect(32, 8, 30, 30), rect(70, 8, 10, 30)];
         assert_eq!(found, expected);
+    }
+
+    #[test]
+    fn the_arena_steps_place_things_too() {
+        let outer = rect(0, 0, 200, 100);
+        let found = inset(outer, scale::Space::Two, 1.5);
+        assert_eq!(found, rect(48, 48, 104, 4));
+        let found = row(outer, &[20, 30], scale::Space::Half, 1.0);
+        assert_eq!(found, [rect(0, 0, 20, 100), rect(28, 0, 30, 100)]);
     }
 
     #[test]
