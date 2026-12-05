@@ -15,6 +15,7 @@ fn model(blocks: Vec<BlockView>) -> Model {
         active_tab: 0,
         renaming: None,
         menu: None,
+        focus: Default::default(),
         settings: None,
         search: None,
         on_link: false,

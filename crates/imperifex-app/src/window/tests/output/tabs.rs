@@ -1,6 +1,8 @@
 //! The tabs inside the window.
 
+use imperifex_domain::view::Focus;
 use imperifex_domain::view::MenuView;
+use imperifex_domain::view::Pointer;
 use std::time::Duration;
 
 use std::cell::RefCell;
@@ -312,4 +314,52 @@ fn a_notice_goes_by_itself_and_with_it_what_it_asked() {
     // Asked again, it is not yet a yes.
     core.close_tab(0);
     assert_eq!(seen(&core).0.len(), 2);
+}
+
+fn key(named: NamedKey) -> KeyInput {
+    KeyInput {
+        key: Some(named),
+        ..KeyInput::default()
+    }
+}
+
+#[test]
+fn f6_goes_to_the_header_where_arrows_move_and_escape_comes_back() {
+    let (mut core, launcher) = two_tabs();
+    assert_eq!(
+        core.typed(&key(NamedKey::Function(6))),
+        [WindowCommand::Redraw]
+    );
+    assert_eq!(core.model().focus, Focus::Tab);
+    // The second is seen: to the first, around to the buttons, and on.
+    core.typed(&key(NamedKey::Left));
+    assert_eq!((core.model().focus, seen(&core).1), (Focus::Tab, 0));
+    core.typed(&key(NamedKey::Left));
+    assert_eq!(core.model().focus, Focus::Close);
+    for expected in [Focus::Tab, Focus::Tab, Focus::AddTab, Focus::Minimize] {
+        core.typed(&key(NamedKey::Right));
+        assert_eq!(core.model().focus, expected);
+    }
+    assert_eq!(core.typed(&key(NamedKey::Enter)), [WindowCommand::Minimize]);
+    core.typed(&key(NamedKey::Escape));
+    assert_eq!(core.model().focus, Focus::Terminal);
+    assert!(
+        launcher.asked.borrow().written.is_empty(),
+        "nothing reached it"
+    );
+}
+
+#[test]
+fn a_press_of_the_mouse_takes_the_keyboard_back_to_the_terminal() {
+    let (mut core, _) = two_tabs();
+    core.typed(&key(NamedKey::Function(6)));
+    let moved = Pointer {
+        position: Some((5, 5)),
+        ..Pointer::default()
+    };
+    core.apply(Action::Output(moved));
+    assert_eq!(core.model().focus, Focus::Tab);
+    let asked = core.apply(Action::SelectTab(0));
+    assert!(asked.contains(&WindowCommand::Redraw));
+    assert_eq!(core.model().focus, Focus::Terminal);
 }

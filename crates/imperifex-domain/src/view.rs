@@ -18,6 +18,7 @@ pub struct Model {
     pub renaming: Option<RenamingView>,
     /// The menu of the header, while one is open.
     pub menu: Option<MenuView>,
+    pub focus: Focus,
     /// The settings screen, while it is open: it takes the output's place.
     pub settings: Option<SettingsView>,
     /// The search box, while it is open.
@@ -55,6 +56,20 @@ pub enum MenuView {
     Profiles(Vec<String>),
     /// The tabs that do not fit.
     HiddenTabs,
+}
+
+/// What has the keyboard: the terminal, or a control of the header, gone to
+/// with `F6` (P13).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Focus {
+    #[default]
+    Terminal,
+    /// The tab seen.
+    Tab,
+    AddTab,
+    Minimize,
+    Maximize,
+    Close,
 }
 
 /// The settings screen as it is to be drawn.

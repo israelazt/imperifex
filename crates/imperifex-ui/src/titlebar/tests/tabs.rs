@@ -1,7 +1,7 @@
 //! The tabs, the buttons after them and the menu of profiles.
 
 use imperifex_domain::theme::Rgb;
-use imperifex_domain::view::{Button as MouseButton, MenuView, RenamingView};
+use imperifex_domain::view::{Button as MouseButton, Focus, MenuView, RenamingView};
 
 use super::*;
 use crate::titlebar::tabs::{menu_items, places, TabPlace};
@@ -130,6 +130,26 @@ fn the_button_of_the_rest_says_how_many_and_opens_their_list() {
     // On its own button the press waits, and letting go closes it.
     assert_eq!(press(&open, more), None);
     assert_eq!(click(&open, more), Some(Action::ToggleHiddenTabs));
+}
+
+#[test]
+fn the_control_with_the_keyboard_has_a_line_inside_it() {
+    let rings = |focus| {
+        let model = Model { focus, ..two() };
+        let before = drawn(&two(), &Pointer::default()).rects.len();
+        drawn(&model, &Pointer::default()).rects.split_off(before)
+    };
+    assert!(rings(Focus::Terminal).is_empty());
+    let found = places(&two(), &FixedWidth);
+    for (focus, area) in [
+        (Focus::Tab, found.tabs[0].area),
+        (Focus::AddTab, found.add.expect("add")),
+        (Focus::Close, button_area(Button::Close, 1000, 1.0)),
+    ] {
+        let lines = rings(focus);
+        assert_eq!(lines.len(), 4, "{focus:?}");
+        assert_eq!(lines[0].0.x, area.x + 6, "{focus:?}");
+    }
 }
 
 #[test]

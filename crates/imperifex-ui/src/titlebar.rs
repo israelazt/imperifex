@@ -4,9 +4,10 @@
 use imperifex_domain::draw::{DrawList, Rect};
 use imperifex_domain::ports::TextMeasure;
 use imperifex_domain::theme::{Palette, Rgb};
-use imperifex_domain::view::{Action, CursorIcon, Edge, Model, Point, Pointer};
+use imperifex_domain::view::{Action, CursorIcon, Edge, Focus, Model, Point, Pointer};
 
 use crate::metrics;
+use crate::parts::focus_ring;
 
 mod brand;
 mod labels;
@@ -184,6 +185,28 @@ pub fn draw(model: &Model, pointer: &Pointer, measure: &dyn TextMeasure, into: &
             into.rects.push((area, back));
         }
         labels::icon(button, model, area, ink, measure, into);
+    }
+    focus(model, &places, into);
+}
+
+/// The line inside the control of the header that has the keyboard.
+fn focus(model: &Model, places: &tabs::Places, into: &mut DrawList) {
+    let window = |button| Some(button_area(button, model.window.0, model.scale));
+    let text = model.palette.text;
+    let (area, color) = match model.focus {
+        Focus::Terminal => (None, text),
+        Focus::Tab => {
+            let mut seen = places.tabs.iter();
+            let active = seen.find(|place| place.tab == model.active_tab);
+            (active.map(|place| place.area), model.palette.on_accent)
+        }
+        Focus::AddTab => (places.add, text),
+        Focus::Minimize => (window(Button::Minimize), text),
+        Focus::Maximize => (window(Button::Maximize), text),
+        Focus::Close => (window(Button::Close), text),
+    };
+    if let Some(area) = area {
+        focus_ring(area, model.scale, color, into);
     }
 }
 

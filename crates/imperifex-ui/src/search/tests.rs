@@ -12,6 +12,7 @@ fn model(view: SearchView) -> Model {
         active_tab: 0,
         renaming: None,
         menu: None,
+        focus: Default::default(),
         settings: None,
         search: Some(view),
         on_link: false,

@@ -3,6 +3,7 @@
 
 mod blocks;
 mod clipboard;
+mod focus;
 mod notices;
 mod output;
 mod pointing;
@@ -19,7 +20,7 @@ use imperifex_domain::i18n::{text, Language, Text};
 use imperifex_domain::ports::SystemAppearance;
 use imperifex_domain::settings::Settings;
 use imperifex_domain::theme::Theme;
-use imperifex_domain::view::{Action, Edge, Model};
+use imperifex_domain::view::{Action, Edge, Focus, Model};
 use imperifex_domain::zoom::Zoom;
 use system::{current_theme, Looks};
 
@@ -62,6 +63,7 @@ pub struct Core {
     output: output::Output,
     typing: typing::Typing,
     pasting: clipboard::Pasting,
+    focus: Focus,
     notices: notices::Notices,
     /// The block of the output the user chose.
     chosen_block: Option<u32>,
@@ -85,6 +87,7 @@ impl Core {
         let typing = typing::Typing::new(settings.command_editor);
         Self {
             pasting: clipboard::Pasting::default(),
+            focus: Focus::default(),
             notices: notices::Notices::default(),
             chosen_block: None,
             pointing: pointing::Pointing::default(),
@@ -115,6 +118,7 @@ impl Core {
             active_tab: self.output.active,
             renaming: self.renaming_view(),
             menu: self.strip.menu(),
+            focus: self.focus,
             settings: self.settings_view(),
             search: self.search_view(),
             on_link: self.is_on_link(),
@@ -168,12 +172,13 @@ impl Core {
 
     /// What the user asked through the interface, as orders for the window.
     pub fn apply(&mut self, action: Action) -> Vec<WindowCommand> {
+        let left = self.leave_header(&action);
         let accepted = self.leaves_the_field(action) && self.finish_renaming();
         let mut commands = match self.of_the_real_window(action) {
             Some(command) => vec![command],
             None => self.of_the_core(action),
         };
-        if accepted && commands.is_empty() {
+        if (accepted || left) && commands.is_empty() {
             commands = redraw_if(true);
         }
         commands
