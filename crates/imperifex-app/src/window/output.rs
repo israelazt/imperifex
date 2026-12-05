@@ -145,6 +145,7 @@ impl Core {
     pub fn read_output(&mut self, clock: &dyn Clock) -> Vec<WindowCommand> {
         let waiting = self.must_wait_for_the_frame();
         let active = self.output.active;
+        self.facts.now = clock.monotonic();
         let mut redraw = false;
         let mut ended = Vec::new();
         for (index, tab) in self.output.tabs.iter_mut().enumerate() {
@@ -154,6 +155,7 @@ impl Core {
             }
             let read = tab.shell.read(clock);
             tab.unread = read.more && !read.ended;
+            self.facts.stamp(tab.shell.terminal_mut());
             if index == active {
                 self.pointing.check(tab.shell.terminal());
                 if read.redraw {

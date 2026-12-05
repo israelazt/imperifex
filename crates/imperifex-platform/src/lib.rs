@@ -16,6 +16,7 @@ mod instances;
 mod language;
 #[cfg(windows)]
 mod links;
+mod local_time;
 mod log_console;
 mod parser;
 mod programs;
@@ -23,6 +24,7 @@ mod programs;
 mod pty;
 #[cfg(windows)]
 mod render;
+mod repository;
 #[cfg(windows)]
 mod running;
 mod settings_file;
@@ -44,6 +46,7 @@ pub use history_file::FileCommandHistory;
 pub use language::WindowsLanguage;
 #[cfg(windows)]
 pub use links::WindowsLinks;
+pub use local_time::WindowsLocalTime;
 pub use log_console::install_stderr_log;
 pub use parser::VteParser;
 pub use programs::PathPrograms;
@@ -51,6 +54,7 @@ pub use programs::PathPrograms;
 pub use pty::ConPtyLauncher;
 #[cfg(windows)]
 pub use render::{snapshot, D3dRenderer};
+pub use repository::GitFiles;
 #[cfg(windows)]
 pub use running::WindowsProcesses;
 pub use settings_file::FileSettingsStore;

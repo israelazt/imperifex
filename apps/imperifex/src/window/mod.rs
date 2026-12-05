@@ -20,8 +20,9 @@ use imperifex_domain::settings_page::FONTS;
 use imperifex_domain::view::{Action, Button, Pointer};
 use imperifex_domain::{log_error, log_info, log_warn};
 use imperifex_platform::{
-    D3dRenderer, DirectWriteText, DiskFolders, FileCommandHistory, PathPrograms, SystemClock,
-    WindowsAppearance, WindowsClipboard, WindowsLanguage, WindowsLinks, WindowsProcesses,
+    D3dRenderer, DirectWriteText, DiskFolders, FileCommandHistory, GitFiles, PathPrograms,
+    SystemClock, WindowsAppearance, WindowsClipboard, WindowsLanguage, WindowsLinks,
+    WindowsLocalTime, WindowsProcesses,
 };
 use winit::application::ApplicationHandler;
 use winit::dpi::PhysicalPosition;
@@ -55,6 +56,8 @@ pub fn run(
     }
     let mut core = Core::new(settings, language, Box::new(WindowsAppearance));
     core.use_clipboard(Box::new(WindowsClipboard));
+    let home = std::env::var("USERPROFILE").ok();
+    core.describe_blocks(Box::new(WindowsLocalTime), Box::new(GitFiles), home);
     core.use_folders(Box::new(DiskFolders));
     core.use_programs(Box::new(PathPrograms));
     core.watch_processes(Box::new(WindowsProcesses));

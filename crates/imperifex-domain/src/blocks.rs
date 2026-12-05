@@ -1,12 +1,16 @@
 //! The blocks of a terminal (T5.2): each command of a shell with the
 //! integration, from its prompt to the next one.
 
+mod facts;
+
 use std::collections::BTreeMap;
 
 use crate::grid::{Cell, Grid, Mark};
 use crate::i18n::number::decimal;
 use crate::i18n::Language;
 use crate::terminal::Terminal;
+
+pub use facts::{Facts, Started};
 
 /// How many results are kept: as many as rows of history.
 const KEPT: usize = 10_000;
@@ -29,12 +33,16 @@ pub struct Blocks {
     /// That of the command running.
     running: Option<u32>,
     ran: BTreeMap<u32, Ran>,
+    facts: BTreeMap<u32, Facts>,
+    /// Those that started and have no time yet.
+    unstamped: Vec<u32>,
 }
 
 impl Blocks {
-    /// A prompt starts: the mark for its row.
-    pub fn prompt(&mut self) -> Mark {
+    /// A prompt starts in `folder`: the mark for its row.
+    pub fn prompt(&mut self, folder: Option<String>) -> Mark {
         self.last = self.last.wrapping_add(1);
+        self.keep_folder(self.last, folder);
         Mark::Prompt {
             id: self.last,
             silent: None,
@@ -44,6 +52,7 @@ impl Blocks {
     /// Its command starts to write: the mark for that row.
     pub fn output(&mut self) -> Mark {
         self.running = Some(self.last);
+        self.unstamped.push(self.last);
         Mark::Output(self.last)
     }
 

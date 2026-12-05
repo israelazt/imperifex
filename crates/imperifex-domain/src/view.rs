@@ -109,7 +109,20 @@ pub struct BlockView {
     /// The row of its command, if it is in view.
     pub command: Option<CommandRow>,
     pub ran: Option<RanView>,
+    pub facts: BlockFacts,
     pub selected: bool,
+}
+
+/// What is said of a block over its command.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct BlockFacts {
+    /// As it is shown.
+    pub folder: Option<String>,
+    pub branch: Option<String>,
+    /// The time it started at, as it is shown.
+    pub at: Option<String>,
+    /// How long it has been running, while it runs.
+    pub running: Option<String>,
 }
 
 /// The row of a command.

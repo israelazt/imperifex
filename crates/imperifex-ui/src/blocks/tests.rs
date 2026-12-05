@@ -51,6 +51,7 @@ fn block(free: u32, code: i32) -> BlockView {
             code,
             took: Some("0,1 s".into()),
         }),
+        facts: Default::default(),
         selected: false,
     }
 }

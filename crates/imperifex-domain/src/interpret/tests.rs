@@ -497,3 +497,14 @@ fn the_folder_a_shell_says_it_is_in_is_kept_whole_even_with_a_semicolon_in_it() 
     apply(&mut terminal, Sequence::Osc(&other));
     assert_eq!(terminal.folder.as_deref(), Some("C:\\a;b"));
 }
+
+#[test]
+fn the_folder_of_a_file_address_is_read_as_a_path() {
+    let mut terminal = Terminal::new(80, 24);
+    let url: &[&[u8]] = &[b"7", b"file://pc/C:/a%20b/c"];
+    apply(&mut terminal, Sequence::Osc(url));
+    assert_eq!(terminal.folder.as_deref(), Some("C:\\a b\\c"));
+    let linux: &[&[u8]] = &[b"7", b"file:///home/u"];
+    apply(&mut terminal, Sequence::Osc(linux));
+    assert_eq!(terminal.folder.as_deref(), Some("/home/u"));
+}

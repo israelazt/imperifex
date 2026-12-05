@@ -3,6 +3,7 @@
 
 mod blocks;
 mod clipboard;
+mod facts;
 mod focus;
 mod notices;
 mod output;
@@ -63,6 +64,7 @@ pub struct Core {
     output: output::Output,
     typing: typing::Typing,
     pasting: clipboard::Pasting,
+    facts: facts::Facts,
     focus: Focus,
     notices: notices::Notices,
     /// The block of the output the user chose.
@@ -87,6 +89,7 @@ impl Core {
         let typing = typing::Typing::new(settings.command_editor);
         Self {
             pasting: clipboard::Pasting::default(),
+            facts: facts::Facts::default(),
             focus: Focus::default(),
             notices: notices::Notices::default(),
             chosen_block: None,

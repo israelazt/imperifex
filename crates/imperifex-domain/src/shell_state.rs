@@ -66,7 +66,7 @@ impl Terminal {
                 let screen = self.screen();
                 let column = screen.cursor().column;
                 self.shell = ShellState::Prompting(cursor_row(screen), column);
-                let mark = self.blocks.prompt();
+                let mark = self.blocks.prompt(self.folder.clone());
                 self.screen_mut().set_mark(mark);
             }
             b"B" => {

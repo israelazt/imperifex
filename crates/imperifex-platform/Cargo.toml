@@ -37,6 +37,8 @@ windows = { workspace = true, features = [
     "Win32_System_Pipes",
     "Win32_System_ProcessStatus",
     "Win32_System_Registry",
+    # The time on the wall (R3.1).
+    "Win32_System_SystemInformation",
     "Win32_System_Threading",
     # Whether the high contrast is on (R1.7).
     "Win32_UI_Accessibility",

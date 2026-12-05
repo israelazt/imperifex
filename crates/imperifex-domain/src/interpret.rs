@@ -36,6 +36,9 @@ pub fn apply(terminal: &mut Terminal, sequence: Sequence<'_>) {
         Sequence::Osc([code, kind, path @ ..]) if *code == b"9" && *kind == b"9" => {
             terminal.folder = folder_named(path);
         }
+        Sequence::Osc([code, url @ ..]) if *code == b"7" => {
+            terminal.folder = folder_of_url(url);
+        }
         Sequence::Esc { .. } | Sequence::Osc(_) => {}
     }
 }
@@ -63,6 +66,38 @@ fn folder_named(parts: &[&[u8]]) -> Option<String> {
     let path = String::from_utf8_lossy(&parts.join(&b';')).into_owned();
     let path = path.trim_matches('"');
     (!path.is_empty()).then(|| path.to_string())
+}
+
+/// The path of an OSC 7, a `file://` address with its host and with some bytes
+/// written as `%` and two digits. A path of Windows comes as `/C:/…`.
+fn folder_of_url(parts: &[&[u8]]) -> Option<String> {
+    let url = parts.join(&b';');
+    let after = url.strip_prefix(b"file://")?;
+    let from = after.iter().position(|&byte| byte == b'/')?;
+    let path = String::from_utf8(unescaped(&after[from..])).ok()?;
+    if path.chars().any(char::is_control) {
+        return None;
+    }
+    let drive = path.as_bytes().get(2) == Some(&b':');
+    Some(if drive {
+        path[1..].replace('/', "\\")
+    } else {
+        path
+    })
+}
+
+fn unescaped(written: &[u8]) -> Vec<u8> {
+    let mut found = Vec::with_capacity(written.len());
+    let mut at = 0;
+    while let Some(&byte) = written.get(at) {
+        let digits = written.get(at + 1..at + 3).filter(|_| byte == b'%');
+        let value = digits
+            .and_then(|digits| std::str::from_utf8(digits).ok())
+            .and_then(|digits| u8::from_str_radix(digits, 16).ok());
+        found.push(value.unwrap_or(byte));
+        at += if value.is_some() { 3 } else { 1 };
+    }
+    found
 }
 
 fn control(screen: &mut Grid, byte: u8) {

@@ -60,6 +60,7 @@ impl Core {
     /// What was waiting for a time that has come: the window's new size, the
     /// scrolling of a selection and the end of a notice.
     pub fn time_passed(&mut self, now: Duration) -> Vec<WindowCommand> {
+        self.facts.now = now;
         let mut commands = self.settle_size(now);
         commands.extend(self.autoscroll());
         commands.extend(self.age_notice(now));

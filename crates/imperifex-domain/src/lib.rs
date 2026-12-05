@@ -31,6 +31,7 @@ pub mod png;
 pub mod ports;
 pub mod processes;
 pub mod prompt_icon;
+pub mod repository;
 pub mod resize_wait;
 pub mod row_gaps;
 pub mod scale;

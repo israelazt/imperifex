@@ -58,6 +58,7 @@ impl Core {
                     code: ran.code,
                     took: ran.millis.map(|millis| duration(self.language, millis)),
                 }),
+                facts: self.block_facts(terminal, block.id),
                 selected: self.chosen_block == Some(block.id),
             }
         };

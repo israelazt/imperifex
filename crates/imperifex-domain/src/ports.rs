@@ -19,6 +19,19 @@ pub trait Clock {
     fn sleep(&self, time: Duration);
 }
 
+/// The time on the wall, where the computer is.
+pub trait LocalTime {
+    /// The hour, of 24, and the minute.
+    fn now(&self) -> (u8, u8);
+}
+
+/// The git repository a folder is in.
+pub trait Repository {
+    /// The branch checked out, or the start of the commit; `None` outside a
+    /// repository, or where it is not read.
+    fn head(&self, folder: &str) -> Option<String>;
+}
+
 /// Cutting what a shell writes into sequences.
 ///
 /// The bytes may be cut anywhere, even inside a character: what is left over
