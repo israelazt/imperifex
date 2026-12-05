@@ -5,35 +5,30 @@
 //! The console knows nothing of it: it keeps its rows and columns, and what no
 //! longer fits goes out of sight at the top.
 
-/// Which rows of a view have room above them, and how much.
+/// Which rows of a view have room above them, and how much each.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct RowGaps {
-    gap: u32,
-    /// Rows of the view, from the top down.
-    above: Vec<usize>,
+    /// Rows of the view, from the top down, with the room over each.
+    above: Vec<(usize, u32)>,
 }
 
 impl RowGaps {
-    pub fn new(gap: u32, above: Vec<usize>) -> Self {
-        Self { gap, above }
+    pub fn new(above: Vec<(usize, u32)>) -> Self {
+        Self { above }
     }
 
     /// The room above the row `row` itself.
     pub fn before(&self, row: usize) -> u32 {
-        if self.above.contains(&row) {
-            self.gap
-        } else {
-            0
-        }
+        let found = self.above.iter().find(|&&(at, _)| at == row);
+        found.map_or(0, |&(_, room)| room)
     }
 
     /// From the top of the view to the top of the row `row`, `tall` each.
     pub fn top(&self, row: usize, tall: u32) -> u32 {
-        let gaps = self.above.iter().take_while(|&&at| at <= row).count();
-        let pixels = |count: usize| u32::try_from(count).unwrap_or(u32::MAX);
-        pixels(row)
-            .saturating_mul(tall)
-            .saturating_add(pixels(gaps).saturating_mul(self.gap))
+        let over = self.above.iter().take_while(|&&(at, _)| at <= row);
+        let room = over.fold(0u32, |all, &(_, room)| all.saturating_add(room));
+        let rows = u32::try_from(row).unwrap_or(u32::MAX);
+        rows.saturating_mul(tall).saturating_add(room)
     }
 
     /// How many rows end within `room`.
@@ -69,7 +64,6 @@ pub struct Anchor {
     /// Pixels there are for the rows.
     pub room: u32,
     pub tall: u32,
-    pub gap: u32,
     /// The most rows that are shown at once: those of the screen.
     pub most: usize,
 }
@@ -89,34 +83,36 @@ pub struct Anchored {
 
 impl Anchor {
     /// How many of `rows`, taken in that order, fit.
-    fn fit(&self, rows: impl Iterator<Item = isize>, starts: &dyn Fn(isize) -> bool) -> usize {
+    fn fit(&self, rows: impl Iterator<Item = isize>, room_over: &dyn Fn(isize) -> u32) -> usize {
         let mut used = 0u32;
         rows.take(self.most)
             .take_while(|&row| {
-                let gap = if starts(row) { self.gap } else { 0 };
-                used = used.saturating_add(self.tall).saturating_add(gap);
+                used = used
+                    .saturating_add(self.tall)
+                    .saturating_add(room_over(row));
                 used <= self.room
             })
             .count()
     }
 
     /// The last rows that fit before where the view was moved to; at the top of
-    /// the history, the first ones. `starts` says whether a row has room above.
-    pub fn rows(&self, starts: &dyn Fn(isize) -> bool) -> Anchored {
-        let from_the_top = self.fit(self.oldest..self.end, starts);
+    /// the history, the first ones. `room_over` says what room a row has above.
+    pub fn rows(&self, room_over: &dyn Fn(isize) -> u32) -> Anchored {
+        let from_the_top = self.fit(self.oldest..self.end, room_over);
         let back = isize::try_from(self.back).unwrap_or(isize::MAX);
         let bottom = self.end.saturating_sub(back).max(self.oldest);
-        let upward = self.fit((self.oldest..bottom).rev(), starts);
+        let upward = self.fit((self.oldest..bottom).rev(), room_over);
         let mut first = bottom.saturating_sub_unsigned(upward);
         let mut count = upward;
         if first == self.oldest {
             count = from_the_top;
         }
         first = first.max(self.oldest);
-        let above: Vec<usize> = (0..count)
-            .filter(|&row| starts(first.saturating_add_unsigned(row)))
+        let above = (0..count)
+            .map(|row| (row, room_over(first.saturating_add_unsigned(row))))
+            .filter(|&(_, room)| room > 0)
             .collect();
-        let gaps = RowGaps::new(self.gap, above);
+        let gaps = RowGaps::new(above);
         let height = match count.checked_sub(1) {
             Some(last) => gaps.top(last, self.tall).saturating_add(self.tall),
             None => 0,
@@ -146,14 +142,13 @@ mod tests {
             back,
             room: 200,
             tall: 20,
-            gap: 16,
             most: 24,
         }
     }
 
     #[test]
     fn each_row_is_lower_by_the_room_left_above_it_and_those_before() {
-        let gaps = RowGaps::new(16, vec![0, 3]);
+        let gaps = RowGaps::new(vec![(0, 16), (3, 16)]);
         let tops: Vec<_> = (0..5).map(|row| gaps.top(row, 20)).collect();
         assert_eq!(tops, [16, 36, 56, 92, 112]);
         assert_eq!(gaps.rows_in(112, 20), 4);
@@ -167,7 +162,7 @@ mod tests {
 
     #[test]
     fn with_no_blocks_all_that_fits_is_shown_down_to_the_end() {
-        let found = anchor(-30, 5, 0).rows(&|_| false);
+        let found = anchor(-30, 5, 0).rows(&|_| 0);
         assert_eq!((found.first, found.height), (-5, 200));
         // As without gaps: five rows of the screen are the end of it.
         assert_eq!(found.hidden, 0);
@@ -175,16 +170,16 @@ mod tests {
 
     #[test]
     fn the_room_between_blocks_pushes_rows_out_at_the_top() {
-        let starts = |row| row == 4 || row == 6;
+        let starts = |row| if row == 4 || row == 6 { 16 } else { 0 };
         let found = anchor(0, 12, 0).rows(&starts);
         // 200 hold eight rows of 20 and two gaps of 16, not the ten of before.
         assert_eq!((found.first, found.height), (4, 192));
-        assert_eq!(found.gaps, RowGaps::new(16, vec![0, 2]));
+        assert_eq!(found.gaps, RowGaps::new(vec![(0, 16), (2, 16)]));
     }
 
     #[test]
     fn however_many_the_gaps_moving_back_reaches_the_oldest_row() {
-        let starts = |row: isize| row.rem_euclid(2) == 0;
+        let starts = |row: isize| if row.rem_euclid(2) == 0 { 16 } else { 0 };
         let all = anchor(-6, 14, 0);
         let hidden = all.rows(&starts).hidden;
         let furthest = Anchor {
@@ -201,11 +196,19 @@ mod tests {
 
     #[test]
     fn what_all_fits_stays_whole_wherever_the_view_was_moved() {
-        let starts = |row| row == 0;
+        let starts = |row| if row == 0 { 16 } else { 0 };
         for back in [0, 1, 50] {
             let found = anchor(0, 4, back).rows(&starts);
             assert_eq!((found.first, found.height), (0, 96), "{back}");
             assert_eq!(found.hidden, 0);
         }
+    }
+
+    #[test]
+    fn each_row_may_have_its_own_room() {
+        let gaps = RowGaps::new(vec![(0, 80), (1, 8)]);
+        assert_eq!([0, 1, 2].map(|row| gaps.top(row, 20)), [80, 108, 128]);
+        assert_eq!((gaps.before(0), gaps.before(1)), (80, 8));
+        assert_eq!(gaps.rows_in(128, 20), 2);
     }
 }

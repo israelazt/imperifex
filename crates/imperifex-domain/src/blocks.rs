@@ -2,6 +2,7 @@
 //! integration, from its prompt to the next one.
 
 mod facts;
+pub mod room;
 
 use std::collections::BTreeMap;
 

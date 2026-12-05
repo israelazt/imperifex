@@ -1,7 +1,8 @@
 //! The blocks of the window: where each one in view is, which one is chosen
 //! and copying what its command wrote.
 
-use imperifex_domain::blocks::{duration, output, seen, SeenBlock};
+use imperifex_domain::blocks::{duration, output, room, seen, SeenBlock};
+use imperifex_domain::row_gaps::RowGaps;
 use imperifex_domain::view::{BlockView, CommandRow, RanView};
 
 use super::output::Layout;
@@ -30,15 +31,9 @@ impl Core {
             let pixels = i32::try_from(pixels).unwrap_or(i32::MAX);
             area.y.saturating_add(pixels)
         };
-        // With room between blocks, each takes half of it on either side.
-        let margin = |row: usize| gaps.before(row) / 2;
+        let scale = self.scale;
         let view = |block: SeenBlock| {
-            let (from, last) = (block.from, block.to.saturating_sub(1));
-            let over = if block.starts_here { margin(from) } else { 0 };
-            let top = gaps.top(from, tall).saturating_sub(over);
-            // The last one in view has no next to share the room with.
-            let under = if block.to < rows { margin(block.to) } else { 0 };
-            let bottom = gaps.top(last, tall) + tall + under;
+            let (top, bottom) = span(&block, &gaps, tall, scale);
             BlockView {
                 id: block.id,
                 top: down(top),
@@ -80,4 +75,19 @@ impl Core {
         }
         copied
     }
+}
+
+/// From where to where a block goes, from the top of the output: its rows and,
+/// with room between blocks, the room that is its own around them.
+fn span(block: &SeenBlock, gaps: &RowGaps, tall: u32, scale: f32) -> (u32, u32) {
+    let (from, last) = (block.from, block.to.saturating_sub(1));
+    let head = room::head(scale).min(gaps.before(from));
+    let over = if block.starts_here { head } else { 0 };
+    let under = if *gaps == RowGaps::default() {
+        0
+    } else {
+        room::foot(scale)
+    };
+    let top = gaps.top(from, tall).saturating_sub(over);
+    (top, gaps.top(last, tall) + tall + under)
 }

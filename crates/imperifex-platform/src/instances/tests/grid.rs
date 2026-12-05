@@ -183,7 +183,7 @@ fn a_row_with_room_above_it_is_drawn_that_much_lower_and_so_are_those_after() {
     window.terminal.screen_mut().move_to(1, 0);
     window.write("b");
     window.frame();
-    window.gaps = RowGaps::new(8, vec![1]);
+    window.gaps = RowGaps::new(vec![(1, 8)]);
     let found = glyphs(&window.frame_with(&untouched()));
     assert_eq!(found, [[101.0, 60.0, 4.0, 6.0], [101.0, 88.0, 4.0, 6.0]]);
 }

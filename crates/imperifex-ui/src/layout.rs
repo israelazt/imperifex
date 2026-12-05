@@ -34,6 +34,17 @@ pub fn inset(outer: Rect, space: impl Step, scale: f32) -> Rect {
     }
 }
 
+/// `outer` with `across` taken from each of its sides, and `down` from its top
+/// and its bottom.
+pub fn margins(outer: Rect, (across, down): (impl Step, impl Step), scale: f32) -> Rect {
+    let (wide, tall) = (inset(outer, across, scale), inset(outer, down, scale));
+    Rect {
+        y: tall.y,
+        height: tall.height,
+        ..wide
+    }
+}
+
 /// Items of the `widths` given, side by side from the left of `outer`, as tall
 /// as it, with `gap` between them. What goes past its right side is cut.
 pub fn row(outer: Rect, widths: &[u32], gap: impl Step, scale: f32) -> Vec<Rect> {

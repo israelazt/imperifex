@@ -3,15 +3,15 @@
 
 use std::time::Duration;
 
+use imperifex_domain::blocks::room;
 use imperifex_domain::draw::Rect;
 use imperifex_domain::font::{pixels_of_points, CellSize};
-use imperifex_domain::grid::{Damage, Mark};
+use imperifex_domain::grid::Damage;
 use imperifex_domain::log_warn;
 use imperifex_domain::picture::TerminalPicture;
 use imperifex_domain::ports::{Clock, PtyLauncher, SequenceParser, Wake};
 use imperifex_domain::row_gaps::{Anchor, RowGaps};
 use imperifex_domain::shell_state::ShellState;
-use imperifex_domain::space::Space;
 use imperifex_domain::view::Point;
 
 use super::tabs::Tab;
@@ -282,14 +282,11 @@ impl Core {
             back: tab.back(),
             room: seen.height,
             tall: cell.height.max(1),
-            // The same over and under the line that goes between two blocks.
-            gap: 2 * Space::S.px(self.scale),
             most: screen.rows(),
         }
         .rows(&|row| {
             let line = history.checked_add_signed(row);
-            let mark = line.and_then(|line| screen.mark_of(line));
-            matches!(mark, Some(Mark::Prompt { .. }))
+            room::over(line.and_then(|line| screen.mark_of(line)), self.scale)
         });
         let under = seen.height.saturating_sub(found.height);
         Some(Layout {

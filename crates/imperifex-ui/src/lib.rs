@@ -20,6 +20,7 @@ pub mod titlebar;
 
 use imperifex_domain::draw::{DrawList, Rect};
 use imperifex_domain::ports::TextMeasure;
+use imperifex_domain::scale::Space as Margin;
 use imperifex_domain::space::Space;
 use imperifex_domain::view::{Action, CursorIcon, Model, Pointer};
 
@@ -57,7 +58,7 @@ pub fn frame(model: &Model, pointer: &Pointer, measure: &dyn TextMeasure) -> Fra
     let terminal_area = if model.full_screen {
         below
     } else {
-        layout::inset(below, Space::L, model.scale)
+        layout::margins(below, (Margin::Two, Margin::One), model.scale)
     };
     let mut draw = DrawList::default();
     draw.rects.push((window, model.palette.background));

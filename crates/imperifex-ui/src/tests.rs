@@ -43,9 +43,9 @@ fn without_the_mouse_nothing_is_asked() {
 fn the_output_goes_under_the_header_with_the_base_space_around_it() {
     let found = frame(&model(Theme::Dark), &Pointer::default(), &FixedWidth);
     let expected = Rect {
-        x: 20,
+        x: 40,
         y: 80,
-        width: 760,
+        width: 720,
         height: 500,
     };
     assert_eq!(found.terminal_area, expected);
@@ -104,7 +104,7 @@ fn each_line_of_a_notice_is_written_where_the_output_goes() {
         .collect();
     let error = model.palette.error_text;
     // At 125 % the lines of the fake font are 29 high.
-    assert_eq!(said, [(20, 80, "first", error), (20, 109, "second", error)]);
+    assert_eq!(said, [(40, 80, "first", error), (40, 109, "second", error)]);
 }
 
 #[test]
