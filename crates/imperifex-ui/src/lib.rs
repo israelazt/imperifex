@@ -54,7 +54,7 @@ pub fn frame(model: &Model, pointer: &Pointer, measure: &dyn TextMeasure) -> Fra
         ..window
     };
     // The editor stands as far from the bottom as from the sides.
-    let bottom = i32::try_from(height.saturating_sub(Space::L.px(model.scale))).unwrap_or(0);
+    let bottom = i32::try_from(height.saturating_sub(Margin::Two.px(model.scale))).unwrap_or(0);
     let terminal_area = if model.full_screen {
         below
     } else {

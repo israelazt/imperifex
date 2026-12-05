@@ -265,6 +265,22 @@ fn tab_completes_the_paths_of_the_shells_folder_without_reaching_the_shell() {
     assert_eq!(sent(&launcher), "");
 }
 
+#[test]
+fn what_tab_would_write_is_said_before_it_is_pressed() {
+    let (mut core, _) = waiting(&FakeHistory::default());
+    let there = vec![("src", true), ("setup.md", false)];
+    core.use_folders(Box::new(FakeFolders(vec![("C:\\app\\", there)])));
+    let tab = core.output.tab_mut().expect("a shell");
+    tab.terminal_mut().folder = Some("C:\\app".into());
+    let said = |core: &Core| core.model().editor.expect("shown").completion;
+    core.typed(&typed("cat s"));
+    assert_eq!(said(&core).as_deref(), Some("setup.md"));
+    core.typed(&key(NamedKey::Tab, false));
+    assert_eq!(said(&core), None, "it goes through them now");
+    core.typed(&typed(" "));
+    assert_eq!(said(&core), None, "there is no word");
+}
+
 /// A shell that ran `ls`, which wrote two lines, and waits again.
 fn ran_ls(history: &FakeHistory) -> Core {
     let (mut core, _) = window(history, powershell());

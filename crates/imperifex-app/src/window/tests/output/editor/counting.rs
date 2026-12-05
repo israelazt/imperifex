@@ -39,8 +39,8 @@ fn counting(settings: Settings) -> (Core, Counts) {
 #[test]
 fn the_changes_are_asked_once_for_a_prompt_and_never_while_writing() {
     let (mut core, counts) = counting(powershell());
-    core.ask_changes();
-    core.ask_changes();
+    core.look_at_folders();
+    core.look_at_folders();
     core.typed(&typed("g"));
     assert_eq!(*counts.asked.borrow(), ["C:\\repo"]);
     counts
@@ -62,6 +62,6 @@ fn turned_off_in_the_settings_nothing_is_asked() {
         git_changes: false,
         ..powershell()
     });
-    core.ask_changes();
+    core.look_at_folders();
     assert!(counts.asked.borrow().is_empty());
 }

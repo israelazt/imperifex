@@ -4,6 +4,7 @@
 mod blocks;
 mod changes;
 mod clipboard;
+mod completion;
 mod facts;
 mod focus;
 mod notices;

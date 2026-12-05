@@ -15,6 +15,8 @@ pub(super) struct Changes {
     asked: HashMap<u32, (String, u32)>,
     /// By folder.
     known: HashMap<String, u32>,
+    /// By folder, as last read.
+    branches: HashMap<String, String>,
 }
 
 impl Core {
@@ -23,14 +25,9 @@ impl Core {
         self.changes.port = Some(counts);
     }
 
-    /// Asks about the shells that wait with a prompt not asked about yet.
-    pub(super) fn ask_changes(&mut self) {
-        let Some(port) = self.changes.port.as_mut() else {
-            return;
-        };
-        if !self.settings.git_changes {
-            return;
-        }
+    /// Reads the branch, and asks about the changes, of the shells that wait
+    /// with a prompt not looked at yet.
+    pub(super) fn look_at_folders(&mut self) {
         for tab in &self.output.tabs {
             let terminal = tab.shell.terminal();
             let waits = matches!(terminal.shell, ShellState::Waiting(_));
@@ -38,11 +35,23 @@ impl Core {
                 continue;
             };
             let now = (folder.clone(), terminal.blocks.newest());
-            if self.changes.asked.get(&tab.id) != Some(&now) {
+            if self.changes.asked.get(&tab.id) == Some(&now) {
+                continue;
+            }
+            self.changes.asked.insert(tab.id, now);
+            match self.facts.head(folder) {
+                Some(branch) => self.changes.branches.insert(folder.clone(), branch),
+                None => self.changes.branches.remove(folder),
+            };
+            let port = self.changes.port.as_mut();
+            if let Some(port) = port.filter(|_| self.settings.git_changes) {
                 port.ask(folder);
-                self.changes.asked.insert(tab.id, now);
             }
         }
+    }
+
+    pub(super) fn branch_of(&self, folder: Option<&str>) -> Option<String> {
+        self.changes.branches.get(folder?).cloned()
     }
 
     /// Some counts were answered.

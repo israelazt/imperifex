@@ -24,6 +24,14 @@ pub(super) struct Facts {
 }
 
 impl Facts {
+    pub fn head(&self, folder: &str) -> Option<String> {
+        self.repository.as_deref()?.head(folder)
+    }
+
+    pub fn shown(&self, folder: &str) -> String {
+        shown_folder(folder, self.home.as_deref())
+    }
+
     /// Gives their time and branch to the blocks of `terminal` that started.
     pub fn stamp(&self, (terminal, sent): (&mut Terminal, &mut Option<String>)) {
         if !terminal.blocks.has_unstamped() {

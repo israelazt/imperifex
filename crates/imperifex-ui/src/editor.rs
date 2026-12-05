@@ -1,16 +1,25 @@
-//! The command editor under the output (T-D22): a box with the shell's prompt
-//! and the command, and under it what its keys do.
+//! The command editor at the foot of the output (T-D22), from the guide's 6.3:
+//! a panel with a row that says where the shell is, and under it the command
+//! after a mark, with what `Tab` would write at its right.
 
 use imperifex_domain::draw::{DrawList, Rect, Rounded, UiFont};
+use imperifex_domain::i18n::{fill, Text};
 use imperifex_domain::ports::TextMeasure;
-use imperifex_domain::space::Space;
+use imperifex_domain::scale::Space;
+use imperifex_domain::type_style::TextStyle;
 use imperifex_domain::view::{EditorView, Model};
 
 use crate::metrics;
+use crate::parts::piece;
 use crate::text::Ink;
 
-mod hints;
+mod context;
 mod wrap;
+
+/// What goes before the command.
+const MARK: char = '\u{203a}';
+/// The font of the mark and the command.
+const COMMAND: UiFont = UiFont::Mono { bold: true };
 
 fn signed(pixels: u32) -> i32 {
     i32::try_from(pixels).unwrap_or(i32::MAX)
@@ -20,73 +29,61 @@ fn count(rows: usize) -> u32 {
     u32::try_from(rows).unwrap_or(u32::MAX)
 }
 
-/// The sizes of what is drawn, in physical pixels.
-struct Sizes {
-    /// The line around a box, and between the output and the editor.
-    border: u32,
-    /// A row of the prompt or the command.
-    line: u32,
-    /// The line of the keys.
-    hints: u32,
-    /// How many characters fit in a row of the box.
-    per_row: usize,
-}
-
-fn sizes(model: &Model, view: &EditorView, measure: &dyn TextMeasure) -> Sizes {
-    let scale = model.scale;
-    // The box has the base space at its sides, and inside it (`M`) more.
-    let taken = (Space::L.px(scale) + Space::M.px(scale)) * 2;
-    let room = model.window.0.saturating_sub(taken);
-    // Every character of a font of the output is as wide as this one.
-    let one = measure.width(&'0'.to_string(), UiFont::MONO, view.letters);
-    let secondary = metrics::px(metrics::SECONDARY_TEXT, scale);
-    Sizes {
-        border: metrics::px(metrics::BORDER, scale).max(1),
-        line: measure.line_height(UiFont::MONO, view.letters),
-        hints: measure.line_height(UiFont::TEXT, secondary),
-        per_row: usize::try_from(room / one.max(1)).unwrap_or(1).max(1),
-    }
-}
-
 /// Where the parts of the editor are, against `bottom`.
 struct Layout {
-    sizes: Sizes,
-    prompt: Vec<String>,
     command: wrap::Command,
-    top: i32,
-    /// The box.
+    /// The panel.
     area: Rect,
+    /// A row of the command, and its width of a character.
+    line: u32,
+    one: u32,
+    /// The row that says where the shell is.
+    context: Rect,
     /// Where the first row of the command is.
     left: i32,
     first_row: i32,
 }
 
 fn layout(model: &Model, view: &EditorView, bottom: i32, measure: &dyn TextMeasure) -> Layout {
-    let sizes = sizes(model, view, measure);
-    let command = wrap::command(view, sizes.per_row);
-    let prompt = wrap::all(&view.prompt, sizes.per_row);
     let scale = model.scale;
-    let (small, middle) = (Space::S.px(scale), Space::M.px(scale));
-    let rows = count(prompt.len() + command.rows.len());
-    let inside = middle * 2 + rows * sizes.line + small;
-    let total = sizes.border + middle + inside + small + sizes.hints + middle;
-    let top = bottom.saturating_sub(signed(total));
-    let side = Space::L.px(scale);
+    let (half, rem, side) = (
+        Space::Half.px(scale),
+        Space::One.px(scale),
+        Space::Two.px(scale),
+    );
+    let inside_left = Space::Three.px(scale);
+    let width = model.window.0.saturating_sub(side * 2);
+    // Every character of a font of the output is as wide as this one.
+    let one = measure
+        .width(&'0'.to_string(), COMMAND, view.letters)
+        .max(1);
+    let mark = one * 2;
+    let room = width.saturating_sub(inside_left + side + mark);
+    let command = wrap::command(view, usize::try_from(room / one).unwrap_or(1).max(1));
+    let line = measure.line_height(COMMAND, view.letters);
+    let meta = TextStyle::Meta;
+    let said = measure.line_height(meta.font(), meta.px(scale));
+    let height = rem + said + half + count(command.rows.len()) * line + rem;
     let area = Rect {
         x: signed(side),
-        y: top.saturating_add(signed(sizes.border + middle)),
-        width: model.window.0.saturating_sub(side * 2),
-        height: inside,
+        y: bottom.saturating_sub(signed(height)),
+        width,
+        height,
     };
-    let above = middle + count(prompt.len()) * sizes.line + small;
+    let context = Rect {
+        x: area.x.saturating_add(signed(inside_left)),
+        y: area.y.saturating_add(signed(rem)),
+        width: width.saturating_sub(inside_left + side),
+        height: said,
+    };
     Layout {
-        left: area.x.saturating_add(signed(middle)),
-        first_row: area.y.saturating_add(signed(above)),
-        sizes,
-        prompt,
+        left: context.x.saturating_add(signed(mark)),
+        first_row: context.y.saturating_add(signed(said + half)),
         command,
-        top,
         area,
+        line,
+        one,
+        context,
     }
 }
 
@@ -104,15 +101,15 @@ pub fn place_at(
     if y < layout.area.y || y >= end || x < layout.area.x {
         return None;
     }
-    let line = layout.sizes.line.max(1);
+    let line = layout.line.max(1);
     let down = u32::try_from(y.saturating_sub(layout.first_row)).unwrap_or(0) / line;
     let last = layout.command.rows.len().checked_sub(1)?;
     let row = usize::try_from(down).unwrap_or(last).min(last);
     let text = &layout.command.rows[row];
-    let one = measure.width(&'0'.to_string(), UiFont::MONO, view.letters);
+    let one = layout.one;
     // Past the middle of a letter is after it.
     let along = u32::try_from(x.saturating_sub(layout.left)).unwrap_or(0) + one / 2;
-    let column = usize::try_from(along / one.max(1)).unwrap_or(0);
+    let column = usize::try_from(along / one).unwrap_or(0);
     let (of_line, before) = *layout.command.starts.get(row)?;
     Some((of_line, before + column.min(text.chars().count())))
 }
@@ -126,71 +123,28 @@ pub fn draw(
     measure: &dyn TextMeasure,
     into: &mut DrawList,
 ) -> i32 {
-    let Layout {
-        sizes,
-        prompt,
-        command,
-        top,
-        area,
-        left,
-        first_row,
-    } = layout(model, view, bottom, measure);
-    let (small, middle) = (Space::S.px(model.scale), Space::M.px(model.scale));
-    let separator = Rect {
-        x: 0,
-        y: top,
-        width: model.window.0,
-        height: sizes.border,
-    };
-    into.rects.push((separator, model.palette.line));
-    frame(model, area, sizes.border, into);
-
-    let ink = |color| Ink {
-        font: UiFont::MONO,
+    let layout = layout(model, view, bottom, measure);
+    piece(layout.area, model.palette.panel, into);
+    context::draw(model, view, layout.context, measure, into);
+    let mark = Ink {
+        font: COMMAND,
         size: view.letters,
-        color,
+        color: model.palette.accent_text,
     };
-    let mut y = area.y.saturating_add(signed(middle));
-    for row in prompt {
-        into.texts
-            .push(ink(model.palette.accent_text).run((left, y), row));
-        y = y.saturating_add(signed(sizes.line));
-    }
+    let at = (layout.context.x, layout.first_row);
+    into.texts.push(mark.run(at, MARK.to_string()));
     let written = Written {
-        left,
-        top: first_row,
-        line: sizes.line,
+        left: layout.left,
+        top: layout.first_row,
+        line: layout.line,
     };
-    written.draw(model, view, &command, measure, into);
-
-    let under = area.y.saturating_add(signed(area.height + small));
-    hints::draw(model, view, (area.x, under), measure, into);
-    top
-}
-
-/// The box: raised, with a line around it that shows it has the keyboard.
-fn frame(model: &Model, area: Rect, border: u32, into: &mut DrawList) {
-    let radius = metrics::px(metrics::EDITOR_RADIUS, model.scale);
-    let around = if model.focused {
-        model.palette.accent_text
-    } else {
-        model.palette.line
-    };
-    into.rounded.push(Rounded {
-        area,
-        radius,
-        color: around,
-    });
-    into.rounded.push(Rounded {
-        area: Rect {
-            x: area.x.saturating_add(signed(border)),
-            y: area.y.saturating_add(signed(border)),
-            width: area.width.saturating_sub(border * 2),
-            height: area.height.saturating_sub(border * 2),
-        },
-        radius: radius.saturating_sub(border),
-        color: model.palette.raised,
-    });
+    written.draw(model, view, &layout.command, measure, into);
+    let end = layout
+        .context
+        .x
+        .saturating_add(signed(layout.context.width));
+    written.say_completion(model, view, &layout.command, end, measure, into);
+    layout.area.y
 }
 
 /// Where the rows of the command are.
@@ -215,7 +169,7 @@ impl Written {
         into: &mut DrawList,
     ) {
         let ink = |color| Ink {
-            font: UiFont::MONO,
+            font: COMMAND,
             size: view.letters,
             color,
         };
@@ -230,10 +184,10 @@ impl Written {
             .get(row)
             .map(|text| text.chars().take(column).collect())
             .unwrap_or_default();
-        let along = measure.width(&before, UiFont::MONO, view.letters);
+        let along = measure.width(&before, COMMAND, view.letters);
         let at = (self.left.saturating_add(signed(along)), self.row_top(row));
         if !command.suggestion.is_empty() {
-            let grey = ink(model.palette.suggestion);
+            let grey = ink(model.palette.text_secondary);
             into.texts.push(grey.run(at, command.suggestion.clone()));
         }
         if model.focused {
@@ -248,6 +202,46 @@ impl Written {
                 radius: 0,
                 color: model.palette.accent,
             });
+        }
+    }
+
+    /// What `Tab` would write, against `end` on the first row, where it covers
+    /// nothing of the command.
+    fn say_completion(
+        &self,
+        model: &Model,
+        view: &EditorView,
+        command: &wrap::Command,
+        end: i32,
+        measure: &dyn TextMeasure,
+        into: &mut DrawList,
+    ) {
+        let Some(completion) = &view.completion else {
+            return;
+        };
+        let words = fill(model.language, Text::TabCompletes, &[completion]);
+        let ink = Ink {
+            font: TextStyle::Meta.font(),
+            size: TextStyle::Meta.px(model.scale),
+            color: model.palette.text_secondary,
+        };
+        let x = end.saturating_sub(signed(measure.width(&words, ink.font, ink.size)));
+        let mut written = command.rows.first().cloned().unwrap_or_default();
+        if command.cursor.0 == 0 {
+            written.push_str(&command.suggestion);
+        }
+        let taken = measure.width(&written, COMMAND, view.letters);
+        let clear = self
+            .left
+            .saturating_add(signed(taken + Space::Two.px(model.scale)));
+        if x >= clear {
+            let row = Rect {
+                x,
+                y: self.top,
+                width: 0,
+                height: self.line,
+            };
+            ink.beside(x, row, words, measure, into);
         }
     }
 }

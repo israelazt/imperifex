@@ -169,7 +169,7 @@ impl Core {
                 ended.push(tab.id);
             }
         }
-        self.ask_changes();
+        self.look_at_folders();
         for id in ended {
             let index = self.output.tabs.iter().position(|tab| tab.id == id);
             if let Some(index) = index {

@@ -164,6 +164,11 @@ pub struct EditorView {
     pub letters: u32,
     /// How many files of the folder's repository have changes, if any do.
     pub changes: Option<u32>,
+    /// The shell's folder, as it is shown, and its branch.
+    pub folder: Option<String>,
+    pub branch: Option<String>,
+    /// What `Tab` would write for the word at the cursor.
+    pub completion: Option<String>,
 }
 
 /// A place in physical pixels from the top left of the window.

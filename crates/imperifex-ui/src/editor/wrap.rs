@@ -18,13 +18,6 @@ fn pieces(line: &str, per_row: usize) -> Vec<String> {
         .collect()
 }
 
-pub fn all(lines: &[String], per_row: usize) -> Vec<String> {
-    lines
-        .iter()
-        .flat_map(|line| pieces(line, per_row))
-        .collect()
-}
-
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Command {
     /// The rows seen.

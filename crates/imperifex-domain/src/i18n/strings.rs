@@ -141,6 +141,18 @@ crate::strings! {
         es: "Fuente de la terminal",
         en: "Terminal font",
     },
+    ChangesOne {
+        es: "1 cambio",
+        en: "1 change",
+    },
+    ChangesMany {
+        es: "{} cambios",
+        en: "{} changes",
+    },
+    TabCompletes {
+        es: "Tab completa: {}",
+        en: "Tab completes: {}",
+    },
     SettingChanges {
         es: "Cambios de git",
         en: "Git changes",

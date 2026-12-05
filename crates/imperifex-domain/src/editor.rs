@@ -111,6 +111,20 @@ impl Editor {
         &self.text
     }
 
+    /// The word that `Tab` would complete now; `None` while it is already
+    /// going through what one can be.
+    pub fn pending_word(&self) -> Option<Word> {
+        if self.completing.is_some() {
+            return None;
+        }
+        word_before(&self.text, self.cursor)
+    }
+
+    /// What is written of the word that starts at `start`, up to the cursor.
+    pub fn written_since(&self, start: usize) -> &str {
+        self.text.get(start..self.cursor).unwrap_or_default()
+    }
+
     /// The command run last.
     pub fn last(&self) -> Option<&str> {
         self.history.last().map(String::as_str)

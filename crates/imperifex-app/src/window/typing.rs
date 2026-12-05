@@ -14,6 +14,7 @@ use imperifex_domain::shell::profile_of;
 use imperifex_domain::shell_state::ShellState;
 use imperifex_domain::view::EditorView;
 
+use super::completion::Hint;
 use super::{redraw_if, Core, WindowCommand};
 use crate::shell_tab::ShellTab;
 
@@ -39,6 +40,7 @@ pub(super) struct Typing {
     store: Option<Box<dyn CommandHistory>>,
     /// Where `Tab` looks for names.
     folders: Option<Box<dyn Folders>>,
+    hint: Hint,
 }
 
 impl Typing {
@@ -153,7 +155,14 @@ impl Core {
     pub(super) fn editor_view(&self) -> Option<EditorView> {
         let tab = self.output.tab()?;
         let prompt = self.typing.prompt(tab)?;
-        let changes = self.changes_of(tab.terminal().folder.as_deref());
+        let terminal = tab.terminal();
+        let current = terminal.folder.as_deref();
+        let completion = self.typing.hint.of(
+            &self.typing.draft.editor,
+            self.typing.folders.as_deref(),
+            current,
+            terminal.blocks.newest(),
+        );
         let editor = &self.typing.draft.editor;
         let letters = pixels_of_points(self.font_points(), self.scale);
         Some(EditorView {
@@ -164,7 +173,10 @@ impl Core {
             refused: self.typing.draft.refused,
             // A size of letters is far inside what these hold, never negative.
             letters: letters.round().max(0.0) as u32,
-            changes,
+            changes: self.changes_of(current),
+            folder: current.map(|folder| self.facts.shown(folder)),
+            branch: self.branch_of(current),
+            completion,
         })
     }
 

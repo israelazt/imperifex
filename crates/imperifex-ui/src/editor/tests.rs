@@ -62,29 +62,52 @@ fn the_console_keeps_its_size_and_the_output_ends_over_the_editor() {
     let without = frame_of(&without);
     assert_eq!(with.terminal_area, without.terminal_area);
     assert_eq!(without.output_area, without.terminal_area);
-    // From 16 over the bottom, at 584: 1 + 12 + (24 + 2 rows of 20 + 8) + 8 + 20
-    // + 12 is 125, and 12 more over it.
+    // From 32 over the bottom, at 568: 16, a row of 20, 8, one of 20 and 16 is
+    // 80, and the base gap over it.
     let area = with.output_area;
-    assert_eq!((area.y, area.y + area.height as i32), (64, 447));
+    assert_eq!((area.y, area.y + area.height as i32), (64, 476));
 }
 
 #[test]
-fn the_prompt_is_over_the_command_in_a_raised_box_with_the_accent_around() {
-    let model = model(view("git"));
+fn the_command_goes_after_its_mark_in_a_straight_panel_under_where_the_shell_is() {
+    let mut said = view("git");
+    said.folder = Some("~".into());
+    said.branch = Some("main".into());
+    said.changes = Some(2);
+    let model = model(said);
     let found = frame_of(&model).draw;
-    let prompt = run(&found, "PS>");
-    let command = run(&found, "git");
-    assert_eq!((prompt.x, command.x), (28, 28));
-    assert_eq!(command.y - prompt.y, 28, "a row and (S)");
-    assert_eq!(prompt.color, model.palette.accent_text);
-    assert_eq!(command.color, model.palette.text);
-    assert_eq!((prompt.font, prompt.size), (UiFont::MONO, 16));
-    let colours: Vec<_> = found.rounded.iter().map(|shape| shape.color).collect();
     let palette = model.palette;
-    assert_eq!(colours[..2], [palette.accent_text, palette.raised]);
-    assert_eq!(found.rounded[0].area.x, 16);
-    assert_eq!(found.rounded[0].area.width, 768);
-    assert_eq!((found.rounded[0].radius, found.rounded[1].radius), (8, 7));
+    let panel = Rect {
+        x: 32,
+        y: 488,
+        width: 736,
+        height: 80,
+    };
+    assert!(found.rects.contains(&(panel, palette.panel)));
+    let folder = run(&found, "~");
+    let (branch, changes) = (run(&found, "main"), run(&found, "2 cambios"));
+    assert_eq!((folder.x, folder.y), (80, 504));
+    assert_eq!(folder.color, palette.accent_text);
+    assert_eq!(branch.color, palette.text_secondary);
+    assert_eq!((branch.x, changes.x), (112, 192));
+    let (mark, command) = (run(&found, &MARK.to_string()), run(&found, "git"));
+    assert_eq!((mark.x, command.x, command.y), (80, 112, 532));
+    assert_eq!(mark.color, palette.accent_text);
+    assert_eq!(
+        (command.font, command.size),
+        (UiFont::Mono { bold: true }, 16)
+    );
+    // The prompt of the shell is not written.
+    assert!(found.texts.iter().all(|run| run.text != "PS>"));
+}
+
+#[test]
+fn a_shell_that_has_not_said_where_it_is_still_shows_its_prompt() {
+    let mut one = view("a");
+    one.changes = Some(1);
+    let found = frame_of(&model(one)).draw;
+    assert_eq!(run(&found, "PS>").x, 80);
+    run(&found, "1 cambio");
 }
 
 #[test]
@@ -95,50 +118,60 @@ fn the_cursor_is_a_bar_after_what_is_before_it_and_the_suggestion_starts_there()
     let found = frame_of(&model).draw;
     let bar = found.rounded.last().expect("the cursor");
     let command = run(&found, "git");
-    assert_eq!((bar.area.x, bar.area.y), (28 + 48, command.y));
+    assert_eq!((bar.area.x, bar.area.y), (112 + 48, command.y));
     assert_eq!((bar.area.width, bar.area.height, bar.radius), (2, 20, 0));
     let grey = run(&found, " push");
     assert_eq!((grey.x, grey.y), (bar.area.x, command.y));
-    assert_eq!(grey.color, model.palette.suggestion);
+    assert_eq!(grey.color, model.palette.text_secondary);
 }
 
 #[test]
-fn without_the_keyboard_there_is_no_cursor_and_the_box_dims_its_line() {
+fn without_the_keyboard_there_is_no_cursor() {
     let mut unfocused = model(view("x"));
     unfocused.focused = false;
-    let found = frame_of(&unfocused).draw;
-    let colours: Vec<_> = found.rounded.iter().map(|shape| shape.color).collect();
-    assert_eq!(colours, [unfocused.palette.line, unfocused.palette.raised]);
+    assert!(frame_of(&unfocused).draw.rounded.is_empty());
 }
 
 #[test]
-fn a_line_more_makes_the_box_a_row_taller() {
+fn what_tab_would_write_is_said_at_the_right_unless_the_command_reaches_there() {
+    let mut near = view("cd s");
+    near.completion = Some("source".into());
+    let words = "Tab completa: source";
+    let model_near = model(near.clone());
+    let found = frame_of(&model_near).draw;
+    let said = run(&found, words);
+    // Against 32 from the right of the panel, with letters 16 wide.
+    assert_eq!(said.x + 16 * words.chars().count() as i32, 736);
+    assert_eq!(said.color, model_near.palette.text_secondary);
+    near.lines = vec!["x".repeat(30)];
+    near.cursor = (0, 30);
+    let found = frame_of(&model(near)).draw;
+    assert!(found.texts.iter().all(|run| run.text != words));
+}
+
+#[test]
+fn a_line_more_makes_the_panel_a_row_taller() {
     let one = frame_of(&model(view("a"))).output_area.height;
-    let two = frame_of(&model(view("a\nb"))).output_area.height;
+    let two = frame_of(&model(view(
+        "a
+b",
+    )))
+    .output_area
+    .height;
     assert_eq!(one - two, 20);
 }
 
 #[test]
-fn under_the_box_the_keys_are_told_in_the_language_or_why_it_was_not_sent() {
-    for language in [Language::Spanish, Language::English] {
-        let mut model = model(view("a"));
-        model.language = language;
-        let found = frame_of(&model).draw;
-        let key = run(&found, text(language, Text::KeyShiftEnter));
-        let does = run(&found, text(language, Text::EditorNewLine));
-        assert_eq!(key.color, model.palette.text);
-        assert_eq!(does.color, model.palette.muted);
-        assert_eq!(key.y, does.y);
-        assert!(does.x > key.x);
-    }
-    let mut refused = view("a\nb");
+fn why_a_command_was_not_sent_is_said_in_the_row_over_it() {
+    let mut refused = view(
+        "a
+b",
+    );
     refused.refused = true;
     let model = model(refused);
     let found = frame_of(&model).draw;
     let why = run(&found, text(Language::Spanish, Text::EditorRefused));
     assert_eq!(why.color, model.palette.warning);
-    let run_hint = text(Language::Spanish, Text::EditorRun);
-    assert!(found.texts.iter().all(|run| run.text != run_hint));
 }
 
 #[test]
@@ -158,8 +191,8 @@ fn a_press_in_the_box_asks_for_the_cursor_at_the_closest_place_of_the_text() {
     let place = |line, column| vec![Action::PlaceCursor { line, column }];
     // Letters are 16 wide: past the middle of the second is after it.
     assert_eq!(press(second.x + 25, second.y + 5), place(1, 2));
-    assert_eq!(press(second.x + 700, second.y + 5), place(1, 5));
-    // On the prompt, over the command, it is the first row.
+    assert_eq!(press(second.x + 600, second.y + 5), place(1, 5));
+    // On the row over the command it is the first one.
     assert_eq!(press(second.x, second.y - 40), place(0, 0));
     let above = press(400, 100);
     assert!(
