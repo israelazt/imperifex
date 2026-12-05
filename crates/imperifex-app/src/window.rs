@@ -16,6 +16,7 @@ mod tabs;
 mod typing;
 mod zoom;
 
+use imperifex_domain::blocks::chosen::Chosen;
 use imperifex_domain::draw::DrawList;
 use imperifex_domain::i18n::{text, Language, Text};
 use imperifex_domain::ports::SystemAppearance;
@@ -68,7 +69,7 @@ pub struct Core {
     focus: Focus,
     notices: notices::Notices,
     /// The block of the output the user chose.
-    chosen_block: Option<u32>,
+    chosen: Chosen,
     pointing: pointing::Pointing,
     strip: tabs::Strip,
     page: settings::Page,
@@ -92,7 +93,7 @@ impl Core {
             facts: facts::Facts::default(),
             focus: Focus::default(),
             notices: notices::Notices::default(),
-            chosen_block: None,
+            chosen: Chosen::default(),
             pointing: pointing::Pointing::default(),
             strip: tabs::Strip::default(),
             page: settings::Page::default(),

@@ -8,6 +8,7 @@ use imperifex_domain::shell_state::ShellState;
 use imperifex_domain::terminal::MouseTracking;
 use imperifex_domain::view::Pointer;
 
+mod choosing;
 mod running;
 
 use super::*;

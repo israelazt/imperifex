@@ -1,6 +1,7 @@
 //! The blocks of a terminal (T5.2): each command of a shell with the
 //! integration, from its prompt to the next one.
 
+pub mod chosen;
 mod facts;
 pub mod room;
 

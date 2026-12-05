@@ -199,6 +199,12 @@ impl Core {
     }
 
     fn key_to_editor_or_shell(&mut self, input: &KeyInput) -> Vec<WindowCommand> {
+        let tab = self.output.tab();
+        if tab.is_some_and(|tab| self.typing.prompt(tab).is_some()) {
+            if let Some(done) = self.key_on_blocks(input) {
+                return done;
+            }
+        }
         let Some(tab) = self.output.tab_mut() else {
             return Vec::new();
         };
@@ -256,7 +262,7 @@ impl Core {
         }
         tab.sent = Some(command);
         tab.running();
-        self.chosen_block = None;
+        self.chosen.clear();
         redraw_if(true)
     }
 
@@ -277,7 +283,7 @@ impl Core {
             return Vec::new();
         }
         self.typing.draft.refused = false;
-        self.chosen_block = None;
+        self.chosen.clear();
         let kept = self.typing.remember(command);
         self.typing.draft.editor.sent(kept);
         // An empty one only gets another prompt.

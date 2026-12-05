@@ -1,6 +1,7 @@
 //! The tabs of the window: opening them, going from one to another, closing
 //! them, which asks first if something runs in one, and the menu of profiles.
 
+use imperifex_domain::blocks::chosen::Chosen;
 use imperifex_domain::i18n::{fill, Language, Text};
 use imperifex_domain::log_warn;
 use imperifex_domain::ports::{Processes, Programs};
@@ -22,7 +23,7 @@ use crate::shell_tab::{Opening, ShellTab};
 pub(super) struct Aside {
     draft: Draft,
     pointing: Pointing,
-    chosen_block: Option<u32>,
+    chosen: Chosen,
 }
 
 pub(super) struct Tab {
@@ -187,7 +188,7 @@ impl Core {
         // What belongs to the tab seen goes with it before another comes.
         self.swap_aside();
         self.pointing = Pointing::default();
-        self.chosen_block = None;
+        self.chosen.clear();
         self.pasting.forget();
         self.finding.close();
         self.finding.forget_link();
@@ -212,7 +213,7 @@ impl Core {
             return;
         };
         std::mem::swap(&mut self.pointing, &mut tab.aside.pointing);
-        std::mem::swap(&mut self.chosen_block, &mut tab.aside.chosen_block);
+        std::mem::swap(&mut self.chosen, &mut tab.aside.chosen);
         self.typing.swap(&mut tab.aside.draft);
     }
 
@@ -274,7 +275,7 @@ impl Core {
         self.output.tabs.remove(index);
         // What the core holds was of the tab that left.
         self.pointing = Pointing::default();
-        self.chosen_block = None;
+        self.chosen.clear();
         self.typing.swap(&mut Draft::default());
         self.pasting.forget();
         self.output.active = index.min(self.output.tabs.len().saturating_sub(1));

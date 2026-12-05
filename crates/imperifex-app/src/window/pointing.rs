@@ -174,7 +174,7 @@ impl Core {
         let screen = screen_of(tab.terminal());
         let before = self.pointing.selected.take();
         let several = pointer.double_click || pointer.triple_click;
-        let click = before.is_none() && !several && !pointer.keys.shift;
+        let click = before.is_none() && !several;
         let selection = match before {
             Some(mut selected) if pointer.keys.shift => {
                 selected.selection.reach(spot);
@@ -192,7 +192,7 @@ impl Core {
             }
         };
         if several {
-            self.chosen_block = None;
+            self.chosen.clear();
         }
         self.pointing.selected = Some(Selected {
             selection,
@@ -212,13 +212,13 @@ impl Core {
                 Vec::new()
             }
             Held::Selecting { click, .. } => {
-                self.end_selecting(at, click);
+                self.end_selecting(at, click, keys);
                 redraw_if(true)
             }
         }
     }
 
-    fn end_selecting(&mut self, at: Point, click: bool) {
+    fn end_selecting(&mut self, at: Point, click: bool, keys: Keys) {
         let Some(tab) = self.output.tab() else {
             return;
         };
@@ -232,21 +232,21 @@ impl Core {
             _ => {
                 self.pointing.selected = None;
                 if click {
-                    self.click_block(at);
+                    self.click_block(at, keys);
                 }
             }
         }
     }
 
     /// A click on a block that ran something chooses it.
-    fn click_block(&mut self, (_, y): Point) {
+    fn click_block(&mut self, (_, y): Point, keys: Keys) {
         let found = self.block_views().into_iter().find(|block| {
             let from = i64::from(y) - i64::from(block.top);
             (0..i64::from(block.height)).contains(&from)
         });
         let ran = found.filter(|block| block.command.is_some() || block.ran.is_some());
         if let Some(block) = ran {
-            self.choose_block(block.id);
+            self.choose_block(block.id, keys);
         }
     }
 
